@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weight tracker</title>
-<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, and Me for goal and health profile with BMI and calories. Clean white and energetic emerald green fitness app design, like a mobile weight loss journal.">
+<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, a Tips tab with a 16:8 fasting timer and low-calorie vegetarian food ideas, and Me for goal, reminders and health profile with BMI and calories. Clean white and energetic emerald green fitness app design, like a mobile weight loss journal.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e9f6e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -81,6 +83,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .msg span{color:var(--mute);font-size:15px}
 .cele{background:var(--acc);color:#fff;border-radius:16px;padding:18px;margin-top:16px}
 .cele button{background:#fff;color:#1f1715;margin-top:10px}
+.near{margin-top:14px;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#f59e0b,#ef5b2a);color:#fff}
+.near b{display:block;font:800 19px Manrope,Inter,sans-serif;margin-bottom:2px}
 </style>
 <main class="app">
 <section id="v-home">
@@ -97,6 +101,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
   <div id="goalin"></div>
  </div>
  <div id="cele"></div>
+ <div class="near" id="near" hidden></div>
  <div class="three">
   <div class="tile"><div class="sub">Aa week</div><div class="num" id="s7">—</div></div>
   <div class="tile"><div class="sub">Aa mahino</div><div class="num" id="s30">—</div></div>
@@ -137,6 +142,45 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 </section>
 
 <style>
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.plan .st .num{font-size:20px}
+.fast{display:flex;gap:16px;align-items:center;margin-top:12px}
+.fast .ringb .rf{stroke:var(--hero)}
+.fast.eat .ringb .rf{stroke:#f59e0b}
+.frow{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:6px}.frow>div{flex:1;min-width:140px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.chips button{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:38px;padding:0 12px;font-size:13px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--hero);color:#fff;border-color:var(--hero)}
+.fl{list-style:none;margin:0;padding:0}
+.fl li{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.fl .k{font:800 16px Manrope,Inter,sans-serif;text-align:right;color:var(--hero)}
+.fl .bar{grid-column:1/-1;height:5px;background:var(--soft);border-radius:9px;overflow:hidden}.fl .bar i{display:block;height:100%;background:var(--hero);border-radius:9px;opacity:.7}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sw .from{color:var(--up)}.sw .to{color:var(--hero);font-weight:600;text-align:right}
+.tipnow{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;border:0}
+.tipnow .sub{color:#fff;opacity:.85}
+.tipnow b{display:block;font:700 19px/1.35 Manrope,Inter,sans-serif;margin-top:6px}
+</style>
+<section id="v-tips" hidden>
+ <div class="card tipnow" style="margin-top:20px"><div class="sub">Aa kalak ni tip</div><b id="tipnow"></b></div>
+ <div class="card"><h2>Aaj no plan</h2><div class="sub">Tamara profile ane weight parthi.</div><div class="plan" id="plan"></div></div>
+ <div class="card">
+  <h2>16:8 fasting</h2>
+  <div class="sub">8 kalak khavanu, 16 kalak fasting. Fasting ma paani, green tea, black coffee chale.</div>
+  <div class="fast" id="fastbox"><div class="ringb"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" id="fring" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg><span id="fpct"></span></div><div><div class="sub" id="fstate"></div><div class="num" style="font-size:24px;font-weight:800;margin:2px 0" id="fleft"></div><div class="sub" id="fwin"></div></div></div>
+  <div class="frow"><div><label for="fstart">Khavanu kyare sharu karo cho?</label><input id="fstart" type="time" value="12:00"></div><button type="button" id="fsave2" class="ghost">Save</button></div>
+  <p class="sub" style="margin-bottom:0">Diabetes, BP ke biji dava chalti hoy to fasting pehla doctor ne puchjo.</p>
+ </div>
+ <div class="card">
+  <h2>Ochhi calorie vala veg khorak</h2>
+  <div class="sub">Ochhi thi vadhu calorie na kram ma. Andaajit calorie, ek serving ni.</div>
+  <div class="chips" id="fcat"></div>
+  <ul class="fl" id="foods"></ul>
+ </div>
+ <div class="card"><h2>Aa badlo, calorie bachavo</h2><div id="swaps"></div></div>
+</section>
+
+<style>
 .hl{list-style:none;margin:0;padding:0}
 .hl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .hl .w{font:800 22px Manrope,Inter,sans-serif}
@@ -156,7 +200,13 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 form button[type=submit]{margin-top:16px}
 </style>
 <section id="v-me" hidden>
- <form class="card" id="goalf" style="margin-top:20px">
+<div class="card" id="notifc" style="margin-top:20px">
+  <h2>Reminders ane tips</h2>
+  <div class="sub" id="nstat">Darek 2 kalake (8 AM thi 10 PM) tips, fasting reminder ane goal update.</div>
+  <button type="button" id="nbtn" style="margin-top:14px">Notifications chalu karo</button>
+  <p class="sub" style="margin-bottom:0">iPhone par: pehla Safari ma Share → "Add to Home Screen" karo, pachi e icon thi app kholi ne aa button dabavo.</p>
+ </div>
+ <form class="card" id="goalf">
   <h2>Maro goal</h2>
   <div class="sub">Jyare pan badlvo hoy tyare badli shako.</div>
   <label>Mode</label>
@@ -203,6 +253,7 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 <nav class="tabs">
  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
  <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Progress</a>
+ <a href="#tips" data-v="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Tips</a>
  <a href="#history" data-v="history"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>History</a>
  <a href="#me" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
 </nav>
@@ -247,6 +298,29 @@ function streak(s){const set=new Set(s.map(e=>e.t.slice(0,10)));const d=new Date
 function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return'hamna j';if(m<60)return m+' min pehla';const h=Math.round(m/60);if(h<24)return h+' kalak pehla';const dd=Math.round(h/24);return dd+' divas pehla'}
 const chg=(s,days)=>{if(!s.length)return null;const cur=s[s.length-1];const b=days?(atOrBefore(s,parse(cur.t).getTime()-days*DAY)||s[0]):s[0];return b&&b!==cur?cur.w-b.w:null};
 
+const TIPS=['Roj ~500 kcal ochhu khao — week ma ~0.5 kg ochhu thay.','Aaje 8,000–10,000 steps no target. Jamya pachi 10 minute chalo.','Jamva pehla 1 glass paani pivo — pet jaldi bharay.','Darek meal ma protein rakho: dal, paneer, tofu, chana, dahi.','Bhookh lage to papaya, jamfal ke safarjan khao — 60–100 kcal.','Samosa (~260 kcal) ni jagya e 2 dhokla (~150 kcal).','Cold drink ni jagya e chaas ke lemon water (khaand vagar).','Biscuit ni jagya e shekela chana ke makhana.','Plate rule: ardhi plate shaak/salad, 1/4 dal-paneer, 1/4 roti-bhaat.','Chaa ma khaand ochhi karo — 2 cup ma ~60 kcal bachshe.','Tadka ma tel mapi ne nakho — 1 chamcha tel ~120 kcal.','Dheme dheme jamo — pet bharayu che e magaj ne 20 minute pachi khabar pade.','Jamva pehla ek katori salad khao.','7–8 kalak ni oongh puri karo — oongh ochhi to bhookh vadhe.','Lift ni jagya e daadra vaparo.','Raat nu jaman halku ane vehlu rakho.','Thali ma tali hui vastu hafta ma ek j vaar.','Kantalo aave to 10 minute chalo, pachi nakki karo ke bhookh che ke nahi.'];
+const FOODS=[['Green tea','1 cup',2,'d'],['Black coffee','1 cup',2,'d'],['Lemon water (khaand vagar)','1 glass',6,'d'],['Kakdi','1 cup',16,'s'],['Tameta','1 medium',22,'s'],['Chaas','1 glass',40,'d'],['Nariyal paani','1 glass',45,'d'],['Tarbuch','1 cup',46,'f'],['Papaya','1 cup',60,'f'],['Jamfal','1 medium',60,'f'],['Santra','1 medium',60,'f'],['Low-fat dahi','1 katori',60,'p'],['Phulka (tel vagar)','1',70,'n'],['Dudhi nu shaak','1 katori',70,'s'],['Mixed veg soup','1 bowl',70,'s'],['Dadam','1/2 cup',72,'f'],['Palak nu shaak','1 katori',90,'s'],['Shekela makhana','25 g',90,'n'],['Safarjan','1 medium',95,'f'],['Fangavela mag salad','1 katori',100,'p'],['Jowar roti','1',100,'n'],['Shekela chana','30 g',110,'p'],['Brown rice','1/2 cup',110,'n'],['Mag ni dal','1 katori',120,'p'],['Mag nu chilla','1',120,'p'],['Tofu','100 g',120,'p'],['Idli','2',120,'n'],['Paneer','50 g',130,'p'],['Dhokla','2 piece',150,'n'],['Poha','1 plate',250,'n'],['Upma','1 plate',250,'n']];
+const FCATS=[['a','Badhu'],['f','Fruit'],['s','Shaak/Salad'],['p','Protein'],['n','Nashta/Anaj'],['d','Drinks']];
+const SWAPS=[['Samosa',260,'2 Dhokla',150],['Cold drink',140,'Chaas',40],['Biscuit 4',180,'Makhana 25 g',90],['Bhaat 1 plate',260,'Jowar roti 1',100],['Mithai 1',200,'Papaya 1 cup',60],['Chaa khaand vali 2 cup',140,'Chaa ochhi khaand',80],['Farsan 50 g',270,'Shekela chana 30 g',110]];
+let fcat='a';
+function kcalPlan(cur){const p=settings.profile,h=+p.height,a=+p.age;if(!(h&&a&&cur))return null;const bmr=10*cur.w+6.25*h-5*a+(p.sex==='f'?-161:5),td=bmr*(+p.act||1.2);return{td:Math.round(td),loss:Math.round(Math.max(p.sex==='f'?1200:1500,td-500))}}
+function fastInfo(){const st=(settings.fast&&settings.fast.start)||'12:00';const[sh,sm]=st.split(':').map(Number);const es=sh*60+sm,ee=(es+480)%1440;const n=new Date(),nm=n.getHours()*60+n.getMinutes();const inEat=es<ee?(nm>=es&&nm<ee):(nm>=es||nm<ee);const fm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);const until=t=>(t-nm+1440)%1440;return{st,eat:inEat,left:inEat?until(ee):until(es),win:fm(es)+' – '+fm(ee)}}
+function renderFast(){const f=fastInfo(),tot=f.eat?480:960,done=tot-f.left,pc=Math.max(0,Math.min(100,done/tot*100));$('fastbox').className='fast'+(f.eat?' eat':'');$('fring').setAttribute('stroke-dashoffset',226.2*(1-pc/100));$('fpct').textContent=Math.round(pc)+'%';$('fstate').textContent=f.eat?'Khavano samay chalu che':'Fasting chalu che';$('fleft').textContent=Math.floor(f.left/60)+'h '+pad(f.left%60)+'m baaki';$('fwin').textContent='Khavano samay: '+f.win}
+function renderTips(cur){
+ const d=new Date(),dq=Math.floor((d-new Date(d.getFullYear(),0,0))/DAY);$('tipnow').textContent=TIPS[(dq*24+d.getHours())%TIPS.length];
+ const k=kcalPlan(cur),pl=[['Calorie',k?k.loss+' kcal':'Profile bharo'],['Steps','8,000–10,000'],['Paani','2.5–3 litre'],['Oongh','7–8 kalak']];
+ $('plan').innerHTML=pl.map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+esc(b)+'</div></div>').join('');
+ $('fcat').innerHTML=FCATS.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===fcat)+'">'+n+'</button>').join('');
+ const L=FOODS.filter(x=>fcat==='a'||x[3]===fcat),mx=Math.max(...L.map(x=>x[2]));
+ $('foods').innerHTML=L.map(x=>'<li><div><b>'+x[0]+'</b> <span class="sub">'+x[1]+'</span></div><span class="k">'+x[2]+'</span><div class="bar"><i style="width:'+Math.max(3,x[2]/mx*100)+'%"></i></div></li>').join('');
+ $('swaps').innerHTML=SWAPS.map(([a,ak,b,bk])=>'<div class="sw"><span class="from">'+a+' <span class="sub">'+ak+'</span></span><span class="sub">→</span><span class="to">'+b+' <span class="sub">'+bk+'</span></span></div>').join('');
+ renderFast();
+}
+let pushApi=null,pushOn=false;
+function renderNotif(){const b=$('nbtn'),s=$('nstat');if(!pushApi){b.hidden=true;s.textContent='Notifications fakt myweighttraker.web.app par login karya pachi chale che.';return}b.hidden=false;
+ if(!pushApi.ready){b.disabled=true;s.textContent='Notification setup haju baaki che (VAPID key).';return}
+ b.disabled=false;b.textContent=pushOn?'Notifications bandh karo':'Notifications chalu karo';b.className=pushOn?'ghost':'';s.textContent=pushOn?'Chalu che: darek 2 kalake (8 AM – 10 PM) tips ane reminders aavshe.':'Darek 2 kalake (8 AM thi 10 PM) tips, fasting reminder ane goal update.'}
+
 function render(){
  const s=sorted(),g=settings.goal,p=settings.profile;
  const cur=s.length?s[s.length-1]:null,st=startW(s),tgt=g.target?+g.target:null,gm=g.mode||'lose',rg=g.range?+g.range:1;
@@ -274,7 +348,8 @@ function render(){
  $('qt').textContent=QUOTES[dq%QUOTES.length];
  const w7=chg(s,7);
  $('smart').textContent=!cur?'Pehli entry add karo — journey aaj thi sharu.':w7==null?(s.length===1?'Pehli entry thai gai! Roj ek j time e weight karo.':'Saras sharuaat. Thoda divas regular weight karo.'):w7<-0.05?'Chhella 7 divas ma '+f1(-w7)+' kg ochhu thayu. Aem j chalu rakho!':w7>0.05?'Aa week '+f1(w7)+' kg vadhyu — koi vaat nahi. Aaje paani vadhu ane ek walk.':'Aa week weight stable che. Stable rehvu pan ek skill che.';
- renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);draw();
+ const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>Target najik che!</b>Fakt '+esc(f1(nr))+' kg baaki. Aa week calorie ane steps par dhyan — tame kari shako cho.';
+ renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
 }
 
 function renderProgress(s,st,tgt,gm){
@@ -343,8 +418,8 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
 // tabs
-function route(){const v=(location.hash||'#home').slice(1);const ok=['home','progress','history','me'].includes(v)?v:'home';
- ['home','progress','history','me'].forEach(x=>$('v-'+x).hidden=x!==ok);document.body.dataset.v=ok;
+function route(){const v=(location.hash||'#home').slice(1);const ok=['home','progress','tips','history','me'].includes(v)?v:'home';
+ ['home','progress','tips','history','me'].forEach(x=>$('v-'+x).hidden=x!==ok);document.body.dataset.v=ok;
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(ok==='progress')draw();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -360,7 +435,7 @@ function flash(m,undo){$('tmsg').textContent=m;$('tundo').hidden=!undo;$('toast'
 function setMode(m){gmode=m;document.querySelectorAll('#gmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('gdw').hidden=m!=='lose';$('grw').hidden=m==='lose';$('gtl').textContent=m==='lose'?'Target weight (kg)':'Maintain weight (kg)'}
 function fillForms(){if(filled)return;filled=true;const g=settings.goal,p=settings.profile;
  $('gs').value=g.start??'';$('gt').value=g.target??'';$('gd').value=g.date??'';$('gr').value=g.range??'';setMode(g.mode||'lose');
- $('pn').value=p.name??'';$('pa').value=p.age??'';$('ps').value=p.sex||'m';$('ph').value=p.height??'';$('pact').value=p.act||'1.2'}
+ $('pn').value=p.name??'';$('pa').value=p.age??'';$('ps').value=p.sex||'m';$('ph').value=p.height??'';$('pact').value=p.act||'1.2';$('fstart').value=(settings.fast&&settings.fast.start)||'12:00'}
 function resetAdd(){const n=new Date();$('fw').value='';$('fd').value=dstr(n);$('ft').value=tstr(n);$('fn').value='';editId=null;$('editbar').hidden=true;$('fsave').textContent='Save';$('more').open=false}
 
 $('addf').addEventListener('submit',e=>{e.preventDefault();const w=parseFloat($('fw').value);if(!(w>0))return;
@@ -375,6 +450,10 @@ $('tundo').addEventListener('click',()=>{if(undoE){putEntry(undoE);undoE=null}$(
 $('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('gmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 const num=v=>v===''?null:+v;
+$('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcat=b.dataset.c;renderTips(sorted().slice(-1)[0])});
+$('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('Fasting samay save thayo')});
+$('nbtn').addEventListener('click',()=>{if(pushApi&&pushApi.ready)(pushOn?pushApi.off():pushApi.on())});
+setInterval(()=>{if(!$('v-tips').hidden)renderFast()},30000);
 $('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:gmode,start:num($('gs').value),target:num($('gt').value),date:$('gd').value||null,range:num($('gr').value)};saveSettings();$('gsaved').textContent='Goal save thayo';setTimeout(()=>$('gsaved').textContent='',2500)});
 $('hpf').addEventListener('submit',e=>{e.preventDefault();settings.profile={name:$('pn').value.trim().slice(0,40),age:num($('pa').value),sex:$('ps').value,height:num($('ph').value),act:$('pact').value};saveSettings();$('psaved').textContent='Profile save thayu';setTimeout(()=>$('psaved').textContent='',2500)});
 $('cele').addEventListener('click',e=>{if(e.target.id!=='tomaint')return;settings.goal={...settings.goal,mode:'maintain',range:settings.goal.range||1};filled=false;fillForms();saveSettings();flash('Maintain mode chalu!')});
@@ -384,18 +463,31 @@ function useLocal(){if(mode!=='loading')return;mode='local';api=null;loadLocal()
 // Firebase (when firebase-config.js has a config)
 async function startFirebase(cfg){
  const B='https://www.gstatic.com/firebasejs/10.12.2/';
- const [App,A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const [App,A,F,M]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-messaging.js').catch(()=>null)]);
  const app=App.initializeApp(cfg),auth=A.getAuth(app),fs=F.getFirestore(app);
  $('loginbtn').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>flash('Login na thayu: '+e.code));
  $('logout').onclick=()=>A.signOut(auth);
  let un=[];
- A.onAuthStateChanged(auth,u=>{
+ A.onAuthStateChanged(auth,async u=>{
   un.forEach(f=>f());un=[];entries=[];settings=norm();filled=false;api=null;
   if(!u){$('login').hidden=false;$('acct').hidden=true;mode='login';render();return}
   $('login').hidden=true;$('acct').hidden=false;$('acctname').textContent='Login: '+(u.email||u.displayName||'');
   const base='users/'+u.uid;
   api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s)};
   un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';render()},()=>flash('Data load na thayo')));
+  const pref=F.doc(fs,base+'/meta/push'),vk=self.FIREBASE_VAPID_KEY;
+  let ok=false;try{ok=!!(M&&'Notification' in window&&'serviceWorker' in navigator&&await M.isSupported())}catch(e){}
+  if(ok){
+   pushApi={ready:!!vk,
+    on:async()=>{try{const perm=await Notification.requestPermission();if(perm!=='granted'){flash('Browser e permission na aapi');return}
+     const reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js');const msg=M.getMessaging(app);
+     const token=await M.getToken(msg,{vapidKey:vk,serviceWorkerRegistration:reg});
+     await F.setDoc(pref,{on:true,tz:'Asia/Kolkata',tokens:F.arrayUnion(token),updated:Date.now()},{merge:true});flash('Notifications chalu thai gaya!')}catch(e){flash('Notification chalu na thayu: '+(e.code||e.message))}},
+    off:async()=>{try{await F.setDoc(pref,{on:false,updated:Date.now()},{merge:true});flash('Notifications bandh')}catch(e){flash('Save na thayu')}}};
+   try{const msg=M.getMessaging(app);M.onMessage(msg,p=>{const n=p.notification||{};flash((n.title||'')+' — '+(n.body||''))})}catch(e){}
+   un.push(F.onSnapshot(pref,sn=>{pushOn=!!(sn.exists()&&sn.data().on&&(sn.data().tokens||[]).length);renderNotif()},()=>{}));
+  }else{pushApi=null}
+  renderNotif();
   un.push(F.onSnapshot(F.doc(fs,base+'/meta/settings'),sn=>{if(sn.exists())settings=norm(sn.data());fillForms();render()},()=>{}));
  });
 }
@@ -414,7 +506,7 @@ async function startClaude(){
 }
 
 resetAdd();setMode('lose');route();render();
-const cfg=window.FIREBASE_CONFIG;
+const cfg=self.FIREBASE_CONFIG;
 if(cfg&&cfg.apiKey)startFirebase(cfg).catch(()=>{flash('Firebase load na thayu');useLocal()});else startClaude();
 }
 </script>

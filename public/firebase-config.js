@@ -1,4 +1,4 @@
-window.FIREBASE_CONFIG = {
+self.FIREBASE_CONFIG = {
   apiKey: "AIzaSyBf3Pf0Roy_LbZuvPz3flPT0FV14ZVvllU",
   authDomain: "myweighttraker.firebaseapp.com",
   projectId: "myweighttraker",
@@ -7,3 +7,5 @@ window.FIREBASE_CONFIG = {
   appId: "1:10198718467:web:61edd4c4ad92229befd636",
   measurementId: "G-WQFHXXJ0R9"
 };
+// Web Push key: Firebase console > Project settings > Cloud Messaging > Web Push certificates
+self.FIREBASE_VAPID_KEY = '';
