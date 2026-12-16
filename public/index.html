@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weight tracker</title>
-<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, and Me for goal and health profile with BMI and calories. Clean white and deep blue professional app design, like a mobile weight loss journal.">
+<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, and Me for goal and health profile with BMI and calories. Clean white and energetic emerald green fitness app design, like a mobile weight loss journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0e1014);--card:light-dark(#fff,#171a20);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#667085,#98a0ac);--line:light-dark(#e6e7ea,#272b33);--hero:light-dark(#1d4ed8,#3b6ff0);--acc:light-dark(#0f9d74,#34c79a);--up:light-dark(#d9572b,#ff8a5c);--soft:light-dark(#f2f4f7,#20242c);--tint:light-dark(#eef3ff,#18213a);--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0b100e);--card:light-dark(#fff,#141a18);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#667085,#98a0ac);--line:light-dark(#e4ebe7,#24302b);--hero:light-dark(#0e9f6e,#1fbf85);--hero2:light-dark(#0b7a72,#139182);--acc:light-dark(#0e9f6e,#34d399);--up:light-dark(#ef5b2a,#ff8a5c);--soft:light-dark(#f1f5f3,#1b2420);--tint:light-dark(#e8f7f0,#11271f);--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
 h1,h2,.num{font-family:Manrope,Inter,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 .app{max-width:640px;margin:0 auto;padding:0 16px}
+main.app{position:relative;z-index:2}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px;box-shadow:var(--sh)}
 .sub{color:var(--mute);font-size:14px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
@@ -32,7 +33,11 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 <body>
 
 <style>
-.top{background:var(--hero);color:#fff;padding:18px 0 72px}
+.top{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;padding:18px 0 72px;position:relative;overflow:hidden}
+.top::before,.top::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+.top::before{width:340px;height:340px;right:-110px;top:-150px}.top::after{width:220px;height:220px;left:-80px;bottom:-130px}
+.top .app{position:relative;z-index:1}
+#status{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600}
 .top .bar1{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;opacity:.95}
 .top h1{font-size:18px}
 .hi{margin-top:22px;opacity:.8;font-size:14px;font-weight:500}
@@ -54,7 +59,11 @@ body:not([data-v=home]) .top{padding-bottom:28px}
 .addc{margin-top:-52px;box-shadow:0 10px 30px rgba(16,24,40,.12)}
 .addrow{display:flex;gap:10px;align-items:stretch}
 .addrow input{font:700 28px Manrope,sans-serif;text-align:center;min-height:60px;flex:1}
-.addrow button{min-height:60px;padding:0 28px;font-size:16px}
+.addrow button{min-height:60px;padding:0 28px;font-size:16px;background:linear-gradient(135deg,var(--hero),var(--hero2));box-shadow:0 6px 16px color-mix(in srgb,var(--hero) 35%,transparent)}
+.gwrap{display:flex;gap:18px;align-items:center}.gwrap>div:last-child{flex:1}
+.ringb{position:relative;width:84px;height:84px;flex:none}.ringb svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ringb .rb{fill:none;stroke:var(--soft);stroke-width:8}.ringb .rf{fill:none;stroke:var(--hero);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.ringb span{position:absolute;inset:0;display:grid;place-items:center;font:800 18px Manrope,Inter,sans-serif}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}
 .editbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
@@ -62,9 +71,12 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .pbar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0 6px}
 .pbar i{display:block;height:100%;background:var(--hero);border-radius:999px;transition:width .6s}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;box-shadow:var(--sh)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.tile::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--hero),var(--hero2));opacity:.8}
 .tile .sub{font-size:13px}.tile .num{font-size:22px;font-weight:800;margin-top:6px}
-.msg{background:var(--tint);color:var(--ink);border-radius:16px;padding:20px;margin-top:14px;border-left:4px solid var(--hero)}
+.msg{background:linear-gradient(135deg,var(--tint),var(--card));color:var(--ink);border-radius:16px;padding:22px;margin-top:14px;border:1px solid var(--line);position:relative;overflow:hidden}
+.msg::before{content:'\201C';position:absolute;right:14px;top:-24px;font:800 130px/1 Manrope,serif;color:var(--hero);opacity:.13}
+.msg .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--hero);background:var(--card);border:1px solid var(--line);padding:3px 10px;border-radius:999px;margin-bottom:10px}
 .msg b{display:block;font:700 18px/1.35 Manrope,sans-serif;margin-bottom:8px}
 .msg span{color:var(--mute);font-size:15px}
 .cele{background:var(--acc);color:#fff;border-radius:16px;padding:18px;margin-top:16px}
@@ -90,7 +102,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
   <div class="tile"><div class="sub">Aa mahino</div><div class="num" id="s30">—</div></div>
   <div class="tile"><div class="sub">Total</div><div class="num" id="sall">—</div></div>
  </div>
- <div class="msg"><b id="qt"></b><span id="smart"></span></div>
+ <div class="msg"><span class="tag">Aaj nu motivation</span><b id="qt"></b><span id="smart"></span></div>
 </section>
 
 <style>
@@ -108,7 +120,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .st .num{font-size:22px;font-weight:800;margin-top:2px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px;margin-top:10px}
 .bd{border-radius:12px;padding:14px;background:var(--soft);color:var(--mute)}
-.bd.on{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hero)}.bd.on b{color:var(--hero)}
+.bd.on{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--hero) 25%,transparent)}.bd.on b{color:#fff}
 .bd b{font-family:Manrope,Inter,sans-serif;font-size:17px;display:block}
 .bd span{font-size:13px;opacity:.9}
 </style>
@@ -184,7 +196,7 @@ nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width
 nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:8px 8px 8px 18px;display:none;gap:10px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}.toast button{min-height:36px}
-.login{position:fixed;inset:0;background:var(--hero);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:20}
+.login{position:fixed;inset:0;background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:20}
 .login h1{font-size:34px}
 .login button{background:#fff;color:#1f1715;min-height:54px;padding:0 28px;font-size:17px}
 </style>
@@ -250,7 +262,7 @@ function render(){
  if(!tgt){gh='<h2>Goal set karo</h2><p class="sub" style="margin:4px 0 12px">Target hoy to journey easy lage.</p><a href="#me"><button type="button" tabindex="-1">Goal set karo</button></a>'}
  else if(gm==='lose'){
   const pc=cur&&st>tgt?Math.max(0,Math.min(100,(st-cur.w)/(st-tgt)*100)):0;
-  gh='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Goal: '+esc(f1(tgt))+' kg</b><span class="sub">'+(cur?(cur.w>tgt?esc(f1(cur.w-tgt))+' kg baaki':'Goal reached!'):'')+'</span></div><div class="pbar"><i style="width:'+pc+'%"></i></div><div class="sub">'+Math.round(pc)+'% raasto puro'+(g.date?' · target '+esc(fmtD(parse(g.date))):'')+'</div>';
+  const C=226.2;gh='<div class="gwrap"><div class="ringb"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" cx="42" cy="42" r="36" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pc/100))+'"/></svg><span>'+Math.round(pc)+'%</span></div><div><div class="sub">Tamaro goal</div><div class="num" style="font-size:26px;font-weight:800;margin:2px 0 4px">'+esc(f1(tgt))+' kg</div><div class="sub">'+(cur?(cur.w>tgt?'<b style="color:var(--hero)">'+esc(f1(cur.w-tgt))+' kg</b> baaki':'Goal reached!'):'')+(g.date?' · '+esc(fmtD(parse(g.date)))+' sudhi':'')+'</div></div></div>';
  }else{
   const off=cur?cur.w-tgt:0,inz=Math.abs(off)<=rg;
   gh='<b>Maintain: '+esc(f1(tgt-rg))+'–'+esc(f1(tgt+rg))+' kg</b><p class="sub" style="margin:6px 0 0">'+(!cur?'':inz?'Tame zone ma cho. Saras!':off>0?'Zone thi '+esc(f1(off-rg))+' kg upar — aa week thodu dhyan.':'Zone thi niche — thodu vadhu khao.')+'</p>';
@@ -316,11 +328,11 @@ function draw(){
  const pv=Math.max(.5,(hi-lo)*.15);lo-=pv;hi+=pv;
  const L=40,R=12,T=14,Bm=28,t0=parse(s[0].t).getTime(),t1=parse(s[s.length-1].t).getTime(),span=Math.max(t1-t0,DAY);
  const X=t=>s.length===1?(L+(W-L-R)/2):L+(t-t0)/span*(W-L-R),Y=w=>T+(hi-w)/(hi-lo)*(H-T-Bm);
- let o='';
+ let o='<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--hero)" stop-opacity=".28"/><stop offset="1" stop-color="var(--hero)" stop-opacity="0"/></linearGradient></defs>';
  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(1)+'</text>'}
  if(tgt!=null&&tgt>=lo&&tgt<=hi){const y=Y(tgt);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(W-R)+'" y="'+(y-6)+'" text-anchor="end" style="fill:var(--acc);font-weight:600">Goal '+tgt.toFixed(1)+'</text>'}
  const pts=s.map(e=>[X(parse(e.t).getTime()),Y(e.w)]);
- if(pts.length>1)o+='<path d="M'+pts[0][0]+','+(H-Bm)+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+','+(H-Bm)+'Z" fill="var(--hero)" opacity=".08"/>';if(pts.length>1)o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+ if(pts.length>1)o+='<path d="M'+pts[0][0]+','+(H-Bm)+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+','+(H-Bm)+'Z" fill="url(#ga)"/>';if(pts.length>1)o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
  if(pts.length<=60)pts.forEach(p=>{o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--card)" stroke="var(--hero)" stroke-width="2"/>'});
  const lp=pts[pts.length-1];o+='<circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="7" fill="var(--hero)"/>';
  o+='<text x="'+L+'" y="'+(H-6)+'">'+esc(fmtD(parse(s[0].t)))+'</text>';
