@@ -35,7 +35,7 @@
     '.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.sgrid .st .num{font-size:20px}' +
     '#schart{width:100%;height:220px;display:block;margin-top:8px}#schart text{font:11px Inter,sans-serif;fill:var(--mute)}' +
     '.mot{list-style:none;margin:8px 0 0;padding:0}.mot li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.5}.mot li:last-child{border:0}.mot .ic{font-size:20px;flex:none}' +
-    '.chal{margin-top:4px;border-radius:14px;padding:16px;background:linear-gradient(135deg,#f59e0b,#ef5b2a);color:#fff}.chal b{display:block;font:800 22px Manrope,Inter,sans-serif;margin:4px 0}' +
+    '.chal{margin-top:4px;border-radius:14px;padding:16px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}.chal b{display:block;font:800 22px Manrope,Inter,sans-serif;margin:4px 0}' +
     '.sbad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px;margin-top:10px}' +
     '.sbad div{border-radius:12px;padding:12px;background:var(--soft);color:var(--mute);font-size:13px}.sbad div b{display:block;font:800 15px Manrope,Inter,\'Hind Vadodara\',sans-serif}' +
     '.sbad div.on{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff}' +
@@ -182,7 +182,7 @@
       $('schsub').textContent = 'દરેક અઠવાડિયાની રોજની સરેરાશ';
     } else {
       for (var j = view - 1; j >= 0; j--) { var d = addD(today, -j), v = nOn(d), q = plan(d); bars.push({ v: v || 0, t: q.tgt, met: q.met, l: view === 7 ? d.toLocaleDateString(undefined, { weekday: 'short' }) : (j % 5 === 0 ? d.getDate() + '' : '') }); }
-      $('schsub').textContent = 'લીલું = target પૂરો · નારંગી = બાકી · તૂટક લાઇન = ' + fmt(g) + ' · નાની લાલ લાઇન = carry સાથેનો target';
+      $('schsub').textContent = 'નારંગી = target પૂરો · ગ્રે = બાકી · તૂટક લાઇન = ' + fmt(g) + ' · નાની જાંબલી લાઇન = carry સાથેનો target';
     }
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var L = 36, R = 8, T = 12, B = 24, raw = Math.max(g * 1.1, Math.max.apply(null, bars.map(function (b) { return Math.max(b.v, b.t || 0); })) * 1.05), stp = [500, 1000, 2000, 2500, 4000, 5000, 10000].filter(function (x) { return x * 4 >= raw; })[0] || Math.ceil(raw / 40000) * 10000, mx = stp * 4;
@@ -190,8 +190,8 @@
     for (var k = 0; k <= 4; k++) { var v = mx * k / 4, y = Y(v); o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 4) + '" y="' + (y + 4) + '" text-anchor="end">' + (v >= 1000 ? (v % 1000 ? (v / 1000).toFixed(1) : v / 1000) + 'k' : Math.round(v)) + '</text>'; }
     bars.forEach(function (b, i) {
       var x = L + i * bw + bw * 0.15, w = bw * 0.7, y = Y(b.v);
-      if (b.v > 0) o += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (H - B - y) + '" rx="' + Math.min(6, w / 2) + '" fill="' + ((b.met != null ? b.met : b.v >= g) ? 'var(--hero)' : '#f59e0b') + '"/>';
-      if (b.t && b.t > g) { var ty = Y(b.t); o += '<line x1="' + (x - 1) + '" x2="' + (x + w + 1) + '" y1="' + ty + '" y2="' + ty + '" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>'; }
+      if (b.v > 0) o += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (H - B - y) + '" rx="' + Math.min(6, w / 2) + '" fill="' + ((b.met != null ? b.met : b.v >= g) ? 'var(--hero)' : '#cbd5e1') + '"/>';
+      if (b.t && b.t > g) { var ty = Y(b.t); o += '<line x1="' + (x - 1) + '" x2="' + (x + w + 1) + '" y1="' + ty + '" y2="' + ty + '" stroke="#4338ca" stroke-width="2.5" stroke-linecap="round"/>'; }
       if (b.l) o += '<text x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(b.l) + '</text>';
     });
     var gy = Y(g); o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/>';

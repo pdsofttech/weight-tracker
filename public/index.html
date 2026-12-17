@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weight tracker</title>
-<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, backup and restore of all data, a Tips tab with a 16:8 fasting timer and low-calorie vegetarian food ideas, and Me for goal, reminders and health profile with BMI and calories. Clean white and energetic emerald green fitness app design, like a mobile weight loss journal.">
+<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, backup and restore of all data, a Tips tab with a 16:8 fasting timer and low-calorie vegetarian food ideas, and Me for goal, reminders and health profile with BMI and calories. Clean white and energetic coral orange fitness app design, like a mobile weight loss journal.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0e9f6e">
+<meta name="theme-color" content="#f97316">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Hind+Vadodara:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0b100e);--card:light-dark(#fff,#141a18);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#667085,#98a0ac);--line:light-dark(#e4ebe7,#24302b);--hero:light-dark(#0e9f6e,#1fbf85);--hero2:light-dark(#0b7a72,#139182);--acc:light-dark(#0e9f6e,#34d399);--up:light-dark(#ef5b2a,#ff8a5c);--soft:light-dark(#f1f5f3,#1b2420);--tint:light-dark(#e8f7f0,#11271f);--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05)}
+:root{color-scheme:light dark;--bg:light-dark(#faf7f5,#110d0b);--card:light-dark(#fff,#1a1411);--ink:light-dark(#1c1410,#f3eeea);--mute:light-dark(#6b625c,#a89e97);--line:light-dark(#efe6e0,#33261f);--hero:light-dark(#f97316,#fb8a3c);--hero2:light-dark(#e11d48,#f43f5e);--acc:light-dark(#ea580c,#fb923c);--up:light-dark(#64748b,#94a3b8);--soft:light-dark(#f7f1ed,#241b17);--tint:light-dark(#fff1e8,#2a1a10);--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,'Hind Vadodara',system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
@@ -87,12 +87,12 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .msg span{color:var(--mute);font-size:15px}
 .cele{background:var(--acc);color:#fff;border-radius:16px;padding:18px;margin-top:16px}
 .cele button{background:#fff;color:#1f1715;margin-top:10px}
-.near{margin-top:14px;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#f59e0b,#ef5b2a);color:#fff}
+.near{margin-top:14px;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
 .near b{display:block;font:800 19px Manrope,Inter,'Hind Vadodara',sans-serif;margin-bottom:2px}
 .dtip{border-left:4px solid var(--hero)}.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .dtip .tag{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--hero),var(--hero2));padding:3px 10px;border-radius:999px}
 .dtip b{display:block;font:700 19px/1.45 Manrope,Inter,'Hind Vadodara',sans-serif;margin-bottom:6px}
-.rcp .rtag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#f59e0b;padding:3px 10px;border-radius:999px}
+.rcp .rtag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--hero2);padding:3px 10px;border-radius:999px}
 .rcp h3{font:800 21px/1.3 Manrope,Inter,'Hind Vadodara',sans-serif;margin:10px 0 8px}
 .rmeta{display:flex;gap:6px;flex-wrap:wrap}.rmeta span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:4px 10px}
 .rcp .ring{margin:12px 0 0;font-size:14px;line-height:1.6}.rcp .ring b{color:var(--ink)}
@@ -102,7 +102,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .svn .bx{background:var(--soft);border-radius:12px;padding:12px;text-align:center}.svn .bx.now{background:var(--tint)}
 .svn .bx .num{font-size:26px;font-weight:800;margin:4px 0 2px}.svn .ar{font-size:22px;color:var(--mute);align-self:center}
 .svd{margin-top:12px;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff}
-.svd.bad{background:linear-gradient(135deg,#f59e0b,#ef5b2a)}.svd b{font:800 24px Manrope,Inter,sans-serif}.svd span{font-size:14px;opacity:.95}
+.svd.bad{background:linear-gradient(135deg,#64748b,#334155)}.svd b{font:800 24px Manrope,Inter,sans-serif}.svd span{font-size:14px;opacity:.95}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}.lg i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
 </style>
 <main class="app">
@@ -155,7 +155,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 <section id="v-progress" hidden>
  <div class="card" style="margin-top:20px">
   <h2 id="chtitle">Tamari journey</h2>
-  <div class="lg"><span><i style="background:var(--hero)"></i>રોજનું વજન</span><span><i style="background:#f59e0b"></i>7 દિવસની સરેરાશ</span><span><i style="background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)"></i>ગોલ</span></div>
+  <div class="lg"><span><i style="background:var(--hero)"></i>રોજનું વજન</span><span><i style="background:#6366f1"></i>7 દિવસની સરેરાશ</span><span><i style="background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)"></i>ગોલ</span></div>
   <div class="rng" id="rng"><button type="button" data-d="7" aria-pressed="false">7 divas</button><button type="button" data-d="30" aria-pressed="true">30 divas</button><button type="button" data-d="90" aria-pressed="false">90 divas</button><button type="button" data-d="0" aria-pressed="false">Badhu</button></div>
   <svg id="chart" role="img" aria-label="Weight chart"></svg>
  </div>
@@ -170,7 +170,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .plan .st .num{font-size:20px}
 .fast{display:flex;gap:16px;align-items:center;margin-top:12px}
 .fast .ringb .rf{stroke:var(--hero)}
-.fast.eat .ringb .rf{stroke:#f59e0b}
+.fast.eat .ringb .rf{stroke:#6366f1}
 .frow{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:6px}.frow>div{flex:1;min-width:140px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
 .chips button{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:38px;padding:0 12px;font-size:13px;border-radius:999px}
@@ -479,7 +479,7 @@ function draw(){
  if(pts.length>1)o+='<path d="M'+pts[0][0]+','+(H-Bm)+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+','+(H-Bm)+'Z" fill="url(#ga)"/>';if(pts.length>1)o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
  if(pts.length<=60)pts.forEach(p=>{o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--card)" stroke="var(--hero)" stroke-width="2"/>'});
  if(s.length>=3){const all=sorted(),av=s.map(e=>{const t=parse(e.t).getTime(),w=all.filter(x=>{const u=parse(x.t).getTime();return u<=t&&u>t-7*DAY});return[X(t),Math.max(T,Math.min(H-Bm,Y(w.reduce((q,x)=>q+x.w,0)/w.length)))]});
-  o+='<polyline points="'+av.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>'}
+  o+='<polyline points="'+av.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>'}
  const lp=pts[pts.length-1];o+='<circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="7" fill="var(--hero)"/>';
  o+='<text x="'+L+'" y="'+(H-6)+'">'+esc(fmtD(parse(s[0].t)))+'</text>';
  if(s.length>1)o+='<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(fmtD(parse(s[s.length-1].t)))+'</text>';
