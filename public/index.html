@@ -58,10 +58,14 @@ body:not([data-v=home]) .top{padding-bottom:28px}
 </div>
 
 <style>
-.addc{margin-top:-52px;box-shadow:0 10px 30px rgba(16,24,40,.12)}
-.addrow{display:flex;gap:10px;align-items:stretch}
-.addrow input{font:700 28px Manrope,'Hind Vadodara',sans-serif;text-align:center;min-height:60px;flex:1}
-.addrow button{min-height:60px;padding:0 28px;font-size:16px;background:linear-gradient(135deg,var(--hero),var(--hero2));box-shadow:0 6px 16px color-mix(in srgb,var(--hero) 35%,transparent)}
+.addc{margin-top:-52px;padding:14px 14px 8px;box-shadow:0 10px 30px rgba(16,24,40,.12)}
+.addc>label{font-size:13px;color:var(--mute);margin-bottom:6px}
+.addrow{display:flex;gap:8px;align-items:center}.addrow>*{margin:0}
+.addrow input{font:700 22px/1.2 Manrope,Inter,sans-serif;text-align:center;min-height:48px;height:48px;padding:0 12px;flex:1;background:var(--tint);border:1.5px solid transparent;color:var(--hero2);border-radius:12px}
+.addrow input::placeholder{color:color-mix(in srgb,var(--hero2) 35%,transparent)}
+.addrow input:focus{border-color:var(--hero);background:var(--card)}
+.addrow button{min-height:48px;padding:0 22px;font-size:15px;border-radius:12px;background:var(--hero);box-shadow:0 4px 10px color-mix(in srgb,var(--hero) 28%,transparent)}
+.addc summary{font-size:13px;min-height:30px;margin-top:2px}
 .gwrap{display:flex;gap:18px;align-items:center}.gwrap>div:last-child{flex:1}
 .ringb{position:relative;width:84px;height:84px;flex:none}.ringb svg{width:84px;height:84px;transform:rotate(-90deg)}
 .ringb .rb{fill:none;stroke:var(--soft);stroke-width:8}.ringb .rf{fill:none;stroke:var(--hero);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}
@@ -94,7 +98,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
  <form class="card addc" id="addf">
   <div class="editbar" id="editbar" hidden><span>Entry edit karo</span><button type="button" class="ghost" id="fcancel">Cancel</button></div>
   <label for="fw" style="margin-top:0">Aaj nu weight (kg)</label>
-  <div class="addrow"><input id="fw" type="number" step="0.1" min="20" max="400" inputmode="decimal" placeholder="72.5" required><button type="submit" id="fsave">Save</button></div>
+  <div class="addrow"><input id="fw" type="number" step="0.1" min="20" max="400" inputmode="decimal" placeholder="00.0" required><button type="submit" id="fsave">Save</button></div>
   <details id="more"><summary>Date, time ke note badlvo che?</summary>
    <div class="row2"><div><label for="fd">Date</label><input id="fd" type="date"></div><div><label for="ft">Time</label><input id="ft" type="time"></div></div>
    <label for="fn">Note</label><input id="fn" type="text" maxlength="120" placeholder="Savare, khali pet">
@@ -337,7 +341,7 @@ function render(){
  $('hello').textContent=p.name?'Hi '+p.name+', tamaru live weight':'Tamaru live weight';
  $('cur').innerHTML=(cur?esc(f1(cur.w)):'--')+'<small>kg</small>';
  const prev=s[s.length-2];
- $('last').textContent=cur?('Chhellu weight '+ago(parse(cur.t))+(prev?' · aagal karta '+sg(cur.w-prev.w)+' kg':'')):'Niche weight lakho ane Save dabavo.';
+ $('fw').placeholder=cur?f1(cur.w):'00.0';$('last').textContent=cur?('Chhellu weight '+ago(parse(cur.t))+(prev?' · aagal karta '+sg(cur.w-prev.w)+' kg':'')):'Niche weight lakho ane Save dabavo.';
  // tiles
  [['s7',7],['s30',30],['sall',0]].forEach(([id,d])=>{const v=d?chg(s,d):(cur&&st!=null&&s.length>1?cur.w-st:null);const el=$(id);el.textContent=v==null?'—':sg(v);el.className='num '+(v==null?'':v<=0?'dn':'up')});
  // goal card
