@@ -145,3 +145,81 @@ self.GU.dayTip = function (dayNum, k) {
   var n = self.GU.tips.length, i = ((dayNum + (k || 0) * 7) * 37) % n;
   return { n: ((i % n) + n) % n, text: self.GU.tips[((i % n) + n) % n] };
 };
+
+// More health tips by topic, shown at the bottom of the Tips tab.
+self.GU.health = [
+['હૃદય','રોજ 30 મિનિટ ઝડપી ચાલવું હૃદય માટે ઉત્તમ કસરત છે.'],
+['હૃદય','મીઠું ઓછું ખાઓ — આખા દિવસમાં 1 નાની ચમચી (આશરે 5 ગ્રામ) થી વધુ નહીં.'],
+['હૃદય','તળેલું ખાવાનું અને વનસ્પતિ ઘી (ડાલડા) ઓછું કરો.'],
+['હૃદય','30 વર્ષ પછી વર્ષમાં એક વાર BP, શુગર અને કોલેસ્ટ્રોલ ચેક કરાવો.'],
+['હૃદય','અખરોટ અને અળસી થોડી માત્રામાં લો — સારી ચરબી મળશે.'],
+['હૃદય','ધૂમ્રપાન અને તમાકુ હૃદયના સૌથી મોટા દુશ્મન છે — છોડવા જેવી પહેલી આદત.'],
+['પાચન','રોજ ફાઇબરવાળો ખોરાક લો: શાક, ફળ, આખાં અનાજ અને દાળ.'],
+['પાચન','દહીં અને છાશ પેટના સારા બેક્ટેરિયા માટે ફાયદાકારક છે.'],
+['પાચન','રાત્રે સૂવાના 2–3 કલાક પહેલાં જમી લો — એસિડિટી ઓછી થશે.'],
+['પાચન','એસિડિટી રહેતી હોય તો તીખું, તળેલું અને ચા-કૉફી ઓછાં કરો.'],
+['પાચન','કબજિયાતમાં પાણી, ફાઇબર અને ચાલવું — ત્રણેય વધારો.'],
+['પાચન','ખોરાક સારી રીતે ચાવો — પાચનની શરૂઆત મોંમાંથી જ થાય છે.'],
+['હાડકાં-સાંધા','રોજ 15–20 મિનિટ સવારનો કૂણો તડકો લો — વિટામિન D માટે.'],
+['હાડકાં-સાંધા','દૂધ, દહીં, પનીર, તલ અને રાગીમાં કેલ્શિયમ સારું હોય છે.'],
+['હાડકાં-સાંધા','લાંબો સમય બેસો ત્યારે કમર સીધી રાખો અને દર કલાકે સ્ટ્રેચ કરો.'],
+['હાડકાં-સાંધા','ભારે વસ્તુ ઉપાડતી વખતે કમરથી નહીં, ઘૂંટણ વાળીને ઉપાડો.'],
+['હાડકાં-સાંધા','દરેક કિલો વજન ઘટે તેમ ઘૂંટણ પરનો ભાર પણ ઘટે છે.'],
+['આંખ','20-20-20 નિયમ: દર 20 મિનિટે, 20 ફૂટ દૂર, 20 સેકન્ડ જુઓ.'],
+['આંખ','મોબાઇલ અને કમ્પ્યુટરની brightness રૂમના પ્રકાશ જેટલી રાખો.'],
+['આંખ','ગાજર, પાલક અને લીલાં શાકભાજી આંખ માટે સારાં છે.'],
+['આંખ','વર્ષમાં એક વાર આંખ ચેક કરાવો, ખાસ કરીને સ્ક્રીન પર વધારે કામ હોય તો.'],
+['દાંત','દિવસમાં બે વાર, 2 મિનિટ, fluoride ટૂથપેસ્ટથી બ્રશ કરો.'],
+['દાંત','રાત્રે સૂતા પહેલાં બ્રશ કરવાનું ક્યારેય ન ભૂલો.'],
+['દાંત','વારંવાર મીઠું અને ચીકણું ખાવાથી સડો થાય છે — ખાધા પછી પાણીથી કોગળા કરો.'],
+['દાંત','જીભ પણ સાફ કરો — મોંની દુર્ગંધ ઓછી થશે.'],
+['દાંત','દર 6 મહિને ડેન્ટલ ચેક-અપ કરાવો.'],
+['દાંત','પેઢામાંથી લોહી આવે તો અવગણશો નહીં — દાંતના ડૉક્ટરને બતાવો.'],
+['મન','રોજ 10 મિનિટ ધ્યાન કે પ્રાણાયામ કરો.'],
+['મન','અનુલોમ-વિલોમ અને ઊંડા શ્વાસ તણાવ ઓછો કરવામાં મદદ કરે છે.'],
+['મન','રોજ થોડો સમય મોબાઇલ વગર પરિવાર સાથે વિતાવો.'],
+['મન','રોજ રાત્રે 3 વાતો લખો જેના માટે તમે આભારી છો.'],
+['મન','અઠવાડિયે ગમતા શોખ માટે સમય કાઢો.'],
+['મન','મન બહુ ભારે લાગે તો મિત્ર, પરિવાર કે ડૉક્ટર સાથે વાત કરો — મદદ માગવી એ હિંમત છે.'],
+['રોગપ્રતિકારક','રંગબેરંગી ફળ-શાક ખાઓ — દરેક રંગમાં જુદાં પોષક તત્ત્વો હોય છે.'],
+['રોગપ્રતિકારક','આમળાં, લીંબુ, જામફળ અને સંતરાંમાં વિટામિન C ભરપૂર છે.'],
+['રોગપ્રતિકારક','જમતા પહેલાં અને બહારથી આવ્યા પછી સાબુથી 20 સેકન્ડ હાથ ધોવો.'],
+['રોગપ્રતિકારક','પૂરતી ઊંઘ શરીરની રોગ સામે લડવાની શક્તિ વધારે છે.'],
+['ત્વચા-વાળ','પૂરતું પાણી પીવાથી ત્વચા તાજી રહે છે.'],
+['ત્વચા-વાળ','લાંબો સમય તડકામાં રહેવાનું હોય તો sunscreen લગાવો.'],
+['ત્વચા-વાળ','પ્રોટીન ઓછું હોય તો વાળ ખરી શકે — રોજ પૂરતું પ્રોટીન લો.'],
+['ચેક-અપ','30 વર્ષ પછી વર્ષે એક વાર બ્લડ ટેસ્ટ (CBC, શુગર, કોલેસ્ટ્રોલ, થાઇરોઇડ, વિટામિન D, B12) ડૉક્ટરની સલાહથી કરાવો.'],
+['ચેક-અપ','દવા ડૉક્ટરે કહ્યા પ્રમાણે જ લો — જાતે બંધ કે ઓછી ન કરો.'],
+['ચેક-અપ','ઘરમાં BP મશીન હોય તો અઠવાડિયે એક વાર BP માપીને નોંધ રાખો.']
+];
+
+// Draws the "more health tips" card at the bottom of the Tips tab (app only).
+(function () {
+  if (typeof document === 'undefined') return;
+  var H = self.GU.health, cat = 'બધું';
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function draw(box) {
+    var cats = ['બધું'].concat(H.map(function (x) { return x[0]; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+    var list = H.filter(function (x) { return cat === 'બધું' || x[0] === cat; });
+    box.innerHTML = '<h2>સ્વાસ્થ્ય માટે વધુ ટિપ્સ</h2><div class="sub">' + H.length + ' ટિપ્સ — વિષય પસંદ કરો.</div>' +
+      '<div class="chips">' + cats.map(function (c) { return '<button type="button" data-hc="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+      '<ol class="hlist">' + list.map(function (x) { return '<li><span class="hcat">' + esc(x[0]) + '</span>' + esc(x[1]) + '</li>'; }).join('') + '</ol>' +
+      '<p class="sub" style="margin-bottom:0">આ સામાન્ય માહિતી છે, ડૉક્ટરની સલાહનો વિકલ્પ નથી.</p>';
+  }
+  function start() {
+    var tab = document.getElementById('v-tips');
+    if (!tab || document.getElementById('htips')) return;
+    var st = document.createElement('style');
+    st.textContent = '.hlist{list-style:none;margin:8px 0 0;padding:0;counter-reset:h}' +
+      '.hlist li{counter-increment:h;position:relative;padding:12px 0 12px 40px;border-bottom:1px solid var(--line);line-height:1.5}' +
+      '.hlist li::before{content:counter(h);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--hero);font:700 13px/28px Inter,sans-serif;text-align:center}' +
+      '.hcat{display:inline-block;font-size:12px;font-weight:700;color:var(--hero);background:var(--tint);border-radius:999px;padding:1px 8px;margin-right:6px}';
+    document.head.appendChild(st);
+    var box = document.createElement('div');
+    box.className = 'card'; box.id = 'htips';
+    tab.appendChild(box);
+    box.addEventListener('click', function (e) { var b = e.target.closest('button[data-hc]'); if (!b) return; cat = b.getAttribute('data-hc'); draw(box); });
+    draw(box);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
