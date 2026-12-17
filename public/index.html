@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, backup and restore of all data, a Tips tab with a 16:8 fasting timer and low-calorie vegetarian food ideas, and Me for goal, reminders and health profile with BMI and calories. Clean white and energetic coral orange fitness app design, like a mobile weight loss journal.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f97316">
+<script>try{var t0=localStorage.getItem('wt-theme');if(t0=='light'||t0=='dark')document.documentElement.dataset.theme=t0}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Hind+Vadodara:wght@400;500;600;700&display=swap">
 <style>
@@ -126,6 +127,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
   <div class="tile"><div class="sub">Aa mahino</div><div class="num" id="s30">—</div></div>
   <div class="tile"><div class="sub">Total</div><div class="num" id="sall">—</div></div>
  </div>
+ <div id="h-home"></div>
  <div class="card dtip"><div class="dtop"><span class="tag">આજની ટિપ</span><span class="sub" id="dtn"></span></div><b id="dtip"></b><div class="sub">કાલે નવી ટિપ આવશે.</div></div>
  <div class="card rcp" id="rcp"></div>
  <div class="msg"><span class="tag">આજનું મોટિવેશન</span><b id="qt"></b><span id="smart"></span></div>
@@ -160,6 +162,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
   <svg id="chart" role="img" aria-label="Weight chart"></svg>
  </div>
  <div class="card" id="svn"></div>
+ <div id="h-prog"></div>
  <div class="card"><h2>Ketla time ma ketlu badlayu</h2><div id="per"></div></div>
  <div class="card"><h2>Analysis</h2><div class="stats" id="stats"></div></div>
  <div class="card"><h2>Milestones</h2><div class="sub" id="bdsum"></div><div class="badges" id="badges"></div></div>
@@ -232,6 +235,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .seg button{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .seg{background:var(--soft);padding:4px;border-radius:12px}.seg button{border:0;min-height:42px}.seg button[aria-pressed=true]{background:var(--card);color:var(--hero);box-shadow:var(--sh)}
 .saved{font-size:14px;color:var(--acc);margin-left:10px}
+.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+label.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px;font-weight:500;margin:12px 0 0;min-height:32px}label.chk input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--hero);flex:none}
 .hres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 form button[type=submit]{margin-top:16px}
 .bkin{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;margin:0}
@@ -242,6 +247,15 @@ form button[type=submit]{margin-top:16px}
   <div class="sub" id="nstat">Darek 2 kalake (8 AM thi 10 PM) tips, fasting reminder ane goal update.</div>
   <button type="button" id="nbtn" style="margin-top:14px">Notifications chalu karo</button>
   <p class="sub" style="margin-bottom:0">iPhone par: pehla Safari ma Share → "Add to Home Screen" karo, pachi e icon thi app kholi ne aa button dabavo.</p>
+  <label for="rwt">Vajan lakhvani yaad (jo entry baaki hoy to)</label>
+  <select id="rwt"><option value="8">Savare 8 vage</option><option value="10">Savare 10 vage</option><option value="12">Bapore 12 vage</option><option value="0">Bandh</option></select>
+  <label class="chk"><input type="checkbox" id="rwa"> Paani ochhu hoy to 12 ane 6 vage yaad apavo</label>
+  <label class="chk"><input type="checkbox" id="rwk"> Dar ravivare saanje 8 vage weekly report</label>
+ </div>
+ <div class="card" id="thmc">
+  <h2>Dekhav (theme)</h2>
+  <div class="sub">Raat na dark mode aankh mate saru.</div>
+  <div class="seg seg3" id="thm" style="margin-top:12px"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">☀️ Light</button><button type="button" data-t="dark" aria-pressed="false">🌙 Dark</button></div>
  </div>
  <form class="card" id="goalf">
   <h2>Maro goal</h2>
@@ -307,6 +321,7 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 <script src="tips.js"></script>
 <script src="recipes.js"></script>
 <script src="steps.js"></script>
+<script src="health.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -322,7 +337,7 @@ const fmtD=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
 const fmtDT=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const norm=s=>{s=JSON.parse(JSON.stringify(s||{}));s.profile=s.profile||{};s.goal=s.goal||{};return s};
 
-let stepsArr=[],entries=[],settings=norm(),api=null,mode='loading',filled=false,range=30,editId=null,undoE=null,tt,gmode='lose';
+let dailyArr=[],measArr=[],stepsArr=[],entries=[],settings=norm(),api=null,mode='loading',filled=false,range=30,editId=null,undoE=null,tt,gmode='lose';
 const LK='wt-local-v1';
 
 const QUOTES=GU.quotes;
@@ -413,7 +428,7 @@ function render(){
  const w7=chg(s,7);
  $('smart').textContent=!cur?'પહેલી એન્ટ્રી ઉમેરો — સફર આજથી શરૂ.':w7==null?(s.length===1?'પહેલી એન્ટ્રી થઈ ગઈ! રોજ એક જ સમયે વજન કરો.':'સરસ શરૂઆત. થોડા દિવસ નિયમિત વજન કરો.'):w7<-0.05?'છેલ્લા 7 દિવસમાં '+f1(-w7)+' kg ઓછું થયું. આમ જ ચાલુ રાખો!':w7>0.05?'આ અઠવાડિયે '+f1(w7)+' kg વધ્યું — કોઈ વાંધો નહીં. આજે પાણી વધારે અને એક ચાલ.':'આ અઠવાડિયે વજન સ્થિર છે. સ્થિર રહેવું પણ એક આવડત છે.';
  const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>ટાર્ગેટ નજીક છે!</b>ફક્ત '+esc(f1(nr))+' kg બાકી. આ અઠવાડિયે calories અને steps પર ધ્યાન — તમે કરી શકો છો.';
- renderRecipe();renderSteps(cur);if(self.STEPS)STEPS.render({steps:stepsArr,settings,cur,flash,save:putStep,del:delStep,setGoal:g=>{settings.stepGoal=g;saveSettings()}});renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
+ renderRecipe();renderSteps(cur);if(self.STEPS)STEPS.render({steps:stepsArr,settings,cur,flash,save:putStep,del:delStep,setGoal:g=>{settings.stepGoal=g;saveSettings()}});if(self.HEALTH){const kp=kcalPlan(cur);HEALTH.render({daily:dailyArr,meas:measArr,steps:stepsArr,weights:s,settings,cur,flash,kcalTarget:kp?((settings.goal.mode||'lose')==='lose'?kp.loss:kp.td):null,saveDaily:putDaily,saveMeas:putMeas,delMeas:delMeas,setSettings:o=>{Object.assign(settings,o);saveSettings()}})}renderPrefs();renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
 }
 
 function renderProgress(s,st,tgt,gm){
@@ -492,18 +507,21 @@ const ro=new ResizeObserver(draw);ro.observe($('chart'));
 function route(){const v=(location.hash||'#home').slice(1);const ok=['home','steps','progress','tips','history','me'].includes(v)?v:'home';
  ['home','steps','progress','tips','history','me'].forEach(x=>$('v-'+x).hidden=x!==ok);document.body.dataset.v=ok;
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(ok==='progress')draw();if(ok==='steps'&&self.STEPS)STEPS.chart();window.scrollTo(0,0)}
+ if(ok==='progress'){draw();if(self.HEALTH)HEALTH.chart()}if(ok==='steps'&&self.STEPS)STEPS.chart();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 // storage
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({entries,steps:stepsArr,settings}))}catch(e){}}
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){entries=d.entries||[];stepsArr=d.steps||[];settings=norm(d.settings)}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({entries,steps:stepsArr,daily:dailyArr,meas:measArr,settings}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){entries=d.entries||[];stepsArr=d.steps||[];dailyArr=d.daily||[];measArr=d.meas||[];settings=norm(d.settings)}}catch(e){}}
 async function run(f,msg){if(!api){saveLocal();return}try{await f()}catch(e){flash(msg)}}
 function dedupe(keepId){const by={},del=[];entries.forEach(e=>{const d=e.t.slice(0,10);(by[d]=by[d]||[]).push(e)});
  for(const d in by){const g=by[d];if(g.length<2)continue;const keep=(keepId&&g.find(x=>x.id===keepId))||g.slice().sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:a.id<b.id?1:-1)[0];g.forEach(x=>{if(x!==keep)del.push(x.id)})}
  if(del.length){entries=entries.filter(x=>!del.includes(x.id));del.forEach(id=>run(()=>api.del(id),'Delete na thayu'))}return del.length}
 function putEntry(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);dedupe(e.id);render();run(()=>api.put(e),'Save na thayu — internet check karo')}
 function putStep(e){const i=stepsArr.findIndex(x=>x.d===e.d);if(i>=0)stepsArr[i]=e;else stepsArr.push(e);render();run(()=>api.sput(e),'Save na thayu — internet check karo')}
+function putDaily(e){const i=dailyArr.findIndex(x=>x.d===e.d);if(i>=0)dailyArr[i]=e;else dailyArr.push(e);render();run(()=>api.dput(e),'Save na thayu — internet check karo')}
+function putMeas(e){const i=measArr.findIndex(x=>x.d===e.d);if(i>=0)measArr[i]=e;else measArr.push(e);render();run(()=>api.mput(e),'Save na thayu — internet check karo')}
+function delMeas(d){measArr=measArr.filter(x=>x.d!==d);render();run(()=>api.mdel(d),'Delete na thayu')}
 function delStep(d){stepsArr=stepsArr.filter(x=>x.d!==d);render();run(()=>api.sdel(d),'Delete na thayu')}
 function delEntry(id){entries=entries.filter(x=>x.id!==id);render();run(()=>api.del(id),'Delete na thayu')}
 function saveSettings(){render();run(()=>api.set(JSON.parse(JSON.stringify(settings))),'Save na thayu')}
@@ -528,12 +546,19 @@ $('gmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 const num=v=>v===''?null:+v;
 $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcat=b.dataset.c;renderTips(sorted().slice(-1)[0])});
 $('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('ફાસ્ટિંગનો સમય સેવ થયો')});
-$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),steps:stepsArr,settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
+$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),steps:stepsArr,daily:dailyArr,meas:measArr,settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
 $('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(Array.isArray(d.steps))for(const x of d.steps){if(x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&+x.n>=0)putStep({id:x.d,d:x.d,n:Math.round(+x.n)})}
+ const okd=x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d);if(Array.isArray(d.daily))for(const x of d.daily)if(okd(x))putDaily(JSON.parse(JSON.stringify({...x,id:x.d})));if(Array.isArray(d.meas))for(const x of d.meas)if(okd(x))putMeas({...x,id:x.d});
  if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
 $('stpr').addEventListener('input',e=>{stepsN=+e.target.value;renderSteps(sorted().slice(-1)[0])});
 $('stpc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stepsN=+b.dataset.s;renderSteps(sorted().slice(-1)[0])});
 $('rcp').addEventListener('click',e=>{if(e.target.id!=='rnext')return;rk=(rk+1)%GU.recipes.length;renderRecipe()});
+function applyTheme(t){t=t||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('wt-theme',t)}catch(e){}}
+function renderPrefs(){let t=settings.theme;if(!t)try{t=localStorage.getItem('wt-theme')}catch(e){}t=t||'auto';const r=settings.remind||{};applyTheme(t);document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ if(document.activeElement!==$('rwt'))$('rwt').value=String(r.weight??8);$('rwa').checked=r.water!==false;$('rwk').checked=r.weekly!==false}
+$('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.t;saveSettings()});
+const saveRemind=()=>{settings.remind={weight:+$('rwt').value,water:$('rwa').checked,weekly:$('rwk').checked};saveSettings();flash('Reminder setting save thayu')};
+['rwt','rwa','rwk'].forEach(i=>$(i).addEventListener('change',saveRemind));
 $('nbtn').addEventListener('click',()=>{if(pushApi&&pushApi.ready)(pushOn?pushApi.off():pushApi.on())});
 setInterval(()=>{if(!$('v-tips').hidden)renderFast()},30000);
 $('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:gmode,start:num($('gs').value),target:num($('gt').value),date:$('gd').value||null,range:num($('gr').value)};saveSettings();$('gsaved').textContent='Goal save thayo';setTimeout(()=>$('gsaved').textContent='',2500)});
@@ -551,11 +576,13 @@ async function startFirebase(cfg){
  $('logout').onclick=()=>A.signOut(auth);
  let un=[];
  A.onAuthStateChanged(auth,async u=>{
-  un.forEach(f=>f());un=[];entries=[];stepsArr=[];settings=norm();filled=false;api=null;
+  un.forEach(f=>f());un=[];entries=[];stepsArr=[];dailyArr=[];measArr=[];settings=norm();filled=false;api=null;
   if(!u){$('login').hidden=false;$('acct').hidden=true;mode='login';render();return}
   $('login').hidden=true;$('acct').hidden=false;$('acctname').textContent='Login: '+(u.email||u.displayName||'');
   const base='users/'+u.uid;
-  api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s),sput:e=>F.setDoc(F.doc(fs,base+'/steps/'+e.d),e),sdel:d=>F.deleteDoc(F.doc(fs,base+'/steps/'+d))};
+  api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s),sput:e=>F.setDoc(F.doc(fs,base+'/steps/'+e.d),e),dput:e=>F.setDoc(F.doc(fs,base+'/daily/'+e.d),e),mput:e=>F.setDoc(F.doc(fs,base+'/meas/'+e.d),e),mdel:d=>F.deleteDoc(F.doc(fs,base+'/meas/'+d)),sdel:d=>F.deleteDoc(F.doc(fs,base+'/steps/'+d))};
+  un.push(F.onSnapshot(F.collection(fs,base+'/daily'),sn=>{dailyArr=sn.docs.map(d=>d.data());render()},()=>{}));
+  un.push(F.onSnapshot(F.collection(fs,base+'/meas'),sn=>{measArr=sn.docs.map(d=>d.data());render()},()=>{}));
   un.push(F.onSnapshot(F.collection(fs,base+'/steps'),sn=>{stepsArr=sn.docs.map(d=>d.data());render()},()=>{}));
   un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';dedupe();render()},()=>flash('Data load na thayo')));
   const pref=F.doc(fs,base+'/meta/push'),vk=self.FIREBASE_VAPID_KEY;
@@ -582,7 +609,9 @@ async function startClaude(){
   const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!d||!u)throw 0;const id=await u.id();if(!id)throw 0;
   const base='data/users/'+id;
-  api={put:e=>d.doc(base+'/lists/weights/'+e.id).set(e),del:x=>d.doc(base+'/lists/weights/'+x).delete(),set:s=>d.doc(base+'/lists/meta/settings').set(s),sput:e=>d.doc(base+'/lists/steps/'+e.d).set(e),sdel:x=>d.doc(base+'/lists/steps/'+x).delete()};
+  api={put:e=>d.doc(base+'/lists/weights/'+e.id).set(e),del:x=>d.doc(base+'/lists/weights/'+x).delete(),set:s=>d.doc(base+'/lists/meta/settings').set(s),sput:e=>d.doc(base+'/lists/steps/'+e.d).set(e),dput:e=>d.doc(base+'/lists/daily/'+e.d).set(e),mput:e=>d.doc(base+'/lists/meas/'+e.d).set(e),mdel:x=>d.doc(base+'/lists/meas/'+x).delete(),sdel:x=>d.doc(base+'/lists/steps/'+x).delete()};
+  d.collection(base+'/lists/daily').onSnapshot(sn=>{dailyArr=sn.docs.map(x=>({...x.data()}));render()},()=>{});
+  d.collection(base+'/lists/meas').onSnapshot(sn=>{measArr=sn.docs.map(x=>({...x.data()}));render()},()=>{});
   d.collection(base+'/lists/steps').onSnapshot(sn=>{stepsArr=sn.docs.map(x=>({...x.data()}));render()},()=>{});
   d.collection(base+'/lists/weights').onSnapshot(sn=>{clearTimeout(timer);entries=sn.docs.map(x=>({...x.data()}));mode='cloud';dedupe();render()},()=>{clearTimeout(timer);useLocal()});
   d.doc(base+'/lists/meta/settings').onSnapshot(sn=>{if(sn.exists)settings=norm(sn.data());fillForms();render()},()=>{});
