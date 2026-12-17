@@ -72,41 +72,46 @@ function message(st, ws) {
 }
 
 const users = await db.collection('users').listDocuments();
+console.log('Users found:', users.length);
 
-// One-time move of data from the Claude-hosted copy into Firebase (runs once, then marks itself done).
+// One-time move of data from the Claude-hosted copy into Firebase.
+// Goes into every account that has no profile yet; marks itself done per account.
 const MIG = new URL('./migrate.json', import.meta.url);
-if (existsSync(MIG) && users.length === 1) {
-  const u = users[0], mark = u.collection('meta').doc('migrated');
-  if (!(await mark.get()).exists) {
-    const mig = JSON.parse(readFileSync(MIG, 'utf8'));
-    for (const e of mig.weights) await u.collection('weights').doc(e.id).set(e, { merge: true });
-    const sRef = u.collection('meta').doc('settings'), cur = (await sRef.get()).data() || {};
-    const p = cur.profile || {}, g = cur.goal || {};
-    await sRef.set({
-      ...cur,
-      profile: p.name || p.height ? p : mig.settings.profile,
-      goal: g.target ? g : mig.settings.goal
-    });
-    await mark.set({ at: Date.now(), weights: mig.weights.length });
-    console.log('Migrated', mig.weights.length, 'entries and profile');
+if (existsSync(MIG)) {
+  const mig = JSON.parse(readFileSync(MIG, 'utf8'));
+  for (const u of users) {
+    try {
+      const mark = u.collection('meta').doc('migrated');
+      if ((await mark.get()).exists) { console.log(u.id.slice(0, 6), 'already migrated'); continue; }
+      const sRef = u.collection('meta').doc('settings');
+      const cur = (await sRef.get()).data() || {};
+      const p = cur.profile || {}, g = cur.goal || {};
+      for (const e of mig.weights) await u.collection('weights').doc(e.id).set(e, { merge: true });
+      await sRef.set({ ...cur, profile: (p.name || p.height) ? p : mig.settings.profile, goal: g.target ? g : mig.settings.goal });
+      await mark.set({ at: Date.now(), weights: mig.weights.length });
+      console.log(u.id.slice(0, 6), 'migrated', mig.weights.length, 'entries + profile');
+    } catch (e) { console.error(u.id.slice(0, 6), 'MIGRATION ERROR:', e.code || '', e.message); }
   }
-} else if (existsSync(MIG)) console.log('Migration skipped: users found =', users.length);
+}
 
 let sent = 0;
 for (const u of users) {
-  const pushRef = u.collection('meta').doc('push');
-  const push = (await pushRef.get()).data();
-  if (!push || !push.on || !(push.tokens || []).length) continue;
-  const st = (await u.collection('meta').doc('settings').get()).data() || {};
-  const ws = (await u.collection('weights').get()).docs.map(d => d.data()).filter(e => e && e.t).sort((a, b) => (a.t < b.t ? -1 : 1));
-  const m = message(st, ws);
-  const res = await admin.messaging().sendEachForMulticast({
-    tokens: push.tokens,
-    notification: m,
-    webpush: { notification: { icon: URL + '/icon.svg' }, fcmOptions: { link: URL } }
-  });
-  sent += res.successCount;
-  const bad = push.tokens.filter((t, i) => !res.responses[i].success && /not-registered|invalid-registration|invalid-argument/.test((res.responses[i].error || {}).code || ''));
-  if (bad.length) await pushRef.update({ tokens: admin.firestore.FieldValue.arrayRemove(...bad) });
+  try {
+    const pushRef = u.collection('meta').doc('push');
+    const push = (await pushRef.get()).data();
+    if (!push || !push.on || !(push.tokens || []).length) { console.log(u.id.slice(0, 6), 'notifications off'); continue; }
+    const st = (await u.collection('meta').doc('settings').get()).data() || {};
+    const ws = (await u.collection('weights').get()).docs.map(d => d.data()).filter(e => e && e.t).sort((a, b) => (a.t < b.t ? -1 : 1));
+    const m = message(st, ws);
+    const res = await admin.messaging().sendEachForMulticast({
+      tokens: push.tokens,
+      notification: m,
+      webpush: { notification: { icon: URL + '/icon.svg' }, fcmOptions: { link: URL } }
+    });
+    sent += res.successCount;
+    res.responses.forEach((r, i) => { if (!r.success) console.error(u.id.slice(0, 6), 'SEND ERROR:', r.error && r.error.code, r.error && r.error.message); });
+    const bad = push.tokens.filter((t, i) => !res.responses[i].success && /not-registered|invalid-registration|invalid-argument/.test((res.responses[i].error || {}).code || ''));
+    if (bad.length) await pushRef.update({ tokens: admin.firestore.FieldValue.arrayRemove(...bad) });
+  } catch (e) { console.error(u.id.slice(0, 6), 'ERROR:', e.code || '', e.message); }
 }
 console.log('IST slot', slot, '- notifications sent:', sent);
