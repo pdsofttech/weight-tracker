@@ -499,7 +499,10 @@ addEventListener('hashchange',route);
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({entries,steps:stepsArr,settings}))}catch(e){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){entries=d.entries||[];stepsArr=d.steps||[];settings=norm(d.settings)}}catch(e){}}
 async function run(f,msg){if(!api){saveLocal();return}try{await f()}catch(e){flash(msg)}}
-function putEntry(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);render();run(()=>api.put(e),'Save na thayu — internet check karo')}
+function dedupe(keepId){const by={},del=[];entries.forEach(e=>{const d=e.t.slice(0,10);(by[d]=by[d]||[]).push(e)});
+ for(const d in by){const g=by[d];if(g.length<2)continue;const keep=(keepId&&g.find(x=>x.id===keepId))||g.slice().sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:a.id<b.id?1:-1)[0];g.forEach(x=>{if(x!==keep)del.push(x.id)})}
+ if(del.length){entries=entries.filter(x=>!del.includes(x.id));del.forEach(id=>run(()=>api.del(id),'Delete na thayu'))}return del.length}
+function putEntry(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);dedupe(e.id);render();run(()=>api.put(e),'Save na thayu — internet check karo')}
 function putStep(e){const i=stepsArr.findIndex(x=>x.d===e.d);if(i>=0)stepsArr[i]=e;else stepsArr.push(e);render();run(()=>api.sput(e),'Save na thayu — internet check karo')}
 function delStep(d){stepsArr=stepsArr.filter(x=>x.d!==d);render();run(()=>api.sdel(d),'Delete na thayu')}
 function delEntry(id){entries=entries.filter(x=>x.id!==id);render();run(()=>api.del(id),'Delete na thayu')}
@@ -537,7 +540,7 @@ $('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:
 $('hpf').addEventListener('submit',e=>{e.preventDefault();settings.profile={name:$('pn').value.trim().slice(0,40),age:num($('pa').value),sex:$('ps').value,height:num($('ph').value),act:$('pact').value};saveSettings();$('psaved').textContent='Profile save thayu';setTimeout(()=>$('psaved').textContent='',2500)});
 $('cele').addEventListener('click',e=>{if(e.target.id!=='tomaint')return;settings.goal={...settings.goal,mode:'maintain',range:settings.goal.range||1};filled=false;fillForms();saveSettings();flash('Maintain mode chalu!')});
 
-function useLocal(){if(mode!=='loading')return;mode='local';api=null;loadLocal();fillForms();render()}
+function useLocal(){if(mode!=='loading')return;mode='local';api=null;loadLocal();if(dedupe())saveLocal();fillForms();render()}
 
 // Firebase (when firebase-config.js has a config)
 async function startFirebase(cfg){
@@ -554,7 +557,7 @@ async function startFirebase(cfg){
   const base='users/'+u.uid;
   api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s),sput:e=>F.setDoc(F.doc(fs,base+'/steps/'+e.d),e),sdel:d=>F.deleteDoc(F.doc(fs,base+'/steps/'+d))};
   un.push(F.onSnapshot(F.collection(fs,base+'/steps'),sn=>{stepsArr=sn.docs.map(d=>d.data());render()},()=>{}));
-  un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';render()},()=>flash('Data load na thayo')));
+  un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';dedupe();render()},()=>flash('Data load na thayo')));
   const pref=F.doc(fs,base+'/meta/push'),vk=self.FIREBASE_VAPID_KEY;
   let ok=false;try{ok=!!(M&&'Notification' in window&&'serviceWorker' in navigator&&await M.isSupported())}catch(e){}
   if(ok){
@@ -581,7 +584,7 @@ async function startClaude(){
   const base='data/users/'+id;
   api={put:e=>d.doc(base+'/lists/weights/'+e.id).set(e),del:x=>d.doc(base+'/lists/weights/'+x).delete(),set:s=>d.doc(base+'/lists/meta/settings').set(s),sput:e=>d.doc(base+'/lists/steps/'+e.d).set(e),sdel:x=>d.doc(base+'/lists/steps/'+x).delete()};
   d.collection(base+'/lists/steps').onSnapshot(sn=>{stepsArr=sn.docs.map(x=>({...x.data()}));render()},()=>{});
-  d.collection(base+'/lists/weights').onSnapshot(sn=>{clearTimeout(timer);entries=sn.docs.map(x=>({...x.data()}));mode='cloud';render()},()=>{clearTimeout(timer);useLocal()});
+  d.collection(base+'/lists/weights').onSnapshot(sn=>{clearTimeout(timer);entries=sn.docs.map(x=>({...x.data()}));mode='cloud';dedupe();render()},()=>{clearTimeout(timer);useLocal()});
   d.doc(base+'/lists/meta/settings').onSnapshot(sn=>{if(sn.exists)settings=norm(sn.data());fillForms();render()},()=>{});
  }catch(e){clearTimeout(timer);useLocal()}
 }
