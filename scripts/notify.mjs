@@ -1,6 +1,7 @@
 // Sends a personal tip to everyone who turned reminders on.
 // Run by GitHub Actions every 2 hours, 8 AM to 10 PM IST.
 import admin from 'firebase-admin';
+import { readFileSync, existsSync } from 'node:fs';
 
 const URL = 'https://myweighttraker.web.app';
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
@@ -71,6 +72,26 @@ function message(st, ws) {
 }
 
 const users = await db.collection('users').listDocuments();
+
+// One-time move of data from the Claude-hosted copy into Firebase (runs once, then marks itself done).
+const MIG = new URL('./migrate.json', import.meta.url);
+if (existsSync(MIG) && users.length === 1) {
+  const u = users[0], mark = u.collection('meta').doc('migrated');
+  if (!(await mark.get()).exists) {
+    const mig = JSON.parse(readFileSync(MIG, 'utf8'));
+    for (const e of mig.weights) await u.collection('weights').doc(e.id).set(e, { merge: true });
+    const sRef = u.collection('meta').doc('settings'), cur = (await sRef.get()).data() || {};
+    const p = cur.profile || {}, g = cur.goal || {};
+    await sRef.set({
+      ...cur,
+      profile: p.name || p.height ? p : mig.settings.profile,
+      goal: g.target ? g : mig.settings.goal
+    });
+    await mark.set({ at: Date.now(), weights: mig.weights.length });
+    console.log('Migrated', mig.weights.length, 'entries and profile');
+  }
+} else if (existsSync(MIG)) console.log('Migration skipped: users found =', users.length);
+
 let sent = 0;
 for (const u of users) {
   const pushRef = u.collection('meta').doc('push');

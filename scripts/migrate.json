@@ -1,0 +1,9 @@
+{
+  "weights": [
+    { "id": "wmxqd7dldlh1o", "w": 54, "t": "2026-12-16T22:17", "note": "Morning" }
+  ],
+  "settings": {
+    "goal": { "date": "2027-02-01", "mode": "lose", "range": 5, "start": null, "target": 49 },
+    "profile": { "act": "1.2", "age": 31, "height": 160, "name": "Milan", "sex": "m" }
+  }
+}
