@@ -150,6 +150,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .bd b{font-family:Manrope,Inter,'Hind Vadodara',sans-serif;font-size:17px;display:block}
 .bd span{font-size:13px;opacity:.9}
 </style>
+<section id="v-steps" hidden></section>
+
 <section id="v-progress" hidden>
  <div class="card" style="margin-top:20px">
   <h2 id="chtitle">Tamari journey</h2>
@@ -281,7 +283,7 @@ form button[type=submit]{margin-top:16px}
 
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav.tabs a{flex:1;max-width:160px;text-align:center;text-decoration:none;color:var(--mute);font-weight:600;font-size:12px;padding:6px 4px;border-radius:12px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs a{flex:1;max-width:160px;text-align:center;text-decoration:none;color:var(--mute);font-weight:600;font-size:11px;padding:6px 2px;border-radius:12px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:8px 8px 8px 18px;display:none;gap:10px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
@@ -292,6 +294,7 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 </style>
 <nav class="tabs">
  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#steps" data-v="steps"><svg viewBox="0 0 24 24"><path d="M7 3c1.7 0 2.5 1.8 2.5 4.2S8.6 12 7.4 12 5 10.6 5 7.6 5.4 3 7 3zM5.5 14.5h4l-.4 2.6c-.2 1.3-1.1 2.2-2.2 2.2-1.3 0-1.9-1.2-1.6-2.5zM17 7c1.6 0 2 2.6 2 4.6s-1.2 4.4-2.4 4.4-2.1-1.6-2.1-4S15.3 7 17 7zM14.6 18h4l-.3 1.6c-.2 1.3-1 2.2-2.1 2.2-1.3 0-1.9-1.2-1.6-2.4z"/></svg>Steps</a>
  <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Progress</a>
  <a href="#tips" data-v="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Tips</a>
  <a href="#history" data-v="history"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>History</a>
@@ -303,6 +306,7 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 <script src="firebase-config.js"></script>
 <script src="tips.js"></script>
 <script src="recipes.js"></script>
+<script src="steps.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -318,7 +322,7 @@ const fmtD=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
 const fmtDT=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const norm=s=>{s=JSON.parse(JSON.stringify(s||{}));s.profile=s.profile||{};s.goal=s.goal||{};return s};
 
-let entries=[],settings=norm(),api=null,mode='loading',filled=false,range=30,editId=null,undoE=null,tt,gmode='lose';
+let stepsArr=[],entries=[],settings=norm(),api=null,mode='loading',filled=false,range=30,editId=null,undoE=null,tt,gmode='lose';
 const LK='wt-local-v1';
 
 const QUOTES=GU.quotes;
@@ -409,7 +413,7 @@ function render(){
  const w7=chg(s,7);
  $('smart').textContent=!cur?'પહેલી એન્ટ્રી ઉમેરો — સફર આજથી શરૂ.':w7==null?(s.length===1?'પહેલી એન્ટ્રી થઈ ગઈ! રોજ એક જ સમયે વજન કરો.':'સરસ શરૂઆત. થોડા દિવસ નિયમિત વજન કરો.'):w7<-0.05?'છેલ્લા 7 દિવસમાં '+f1(-w7)+' kg ઓછું થયું. આમ જ ચાલુ રાખો!':w7>0.05?'આ અઠવાડિયે '+f1(w7)+' kg વધ્યું — કોઈ વાંધો નહીં. આજે પાણી વધારે અને એક ચાલ.':'આ અઠવાડિયે વજન સ્થિર છે. સ્થિર રહેવું પણ એક આવડત છે.';
  const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>ટાર્ગેટ નજીક છે!</b>ફક્ત '+esc(f1(nr))+' kg બાકી. આ અઠવાડિયે calories અને steps પર ધ્યાન — તમે કરી શકો છો.';
- renderRecipe();renderSteps(cur);renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
+ renderRecipe();renderSteps(cur);if(self.STEPS)STEPS.render({steps:stepsArr,settings,cur,flash,save:putStep,del:delStep,setGoal:g=>{settings.stepGoal=g;saveSettings()}});renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
 }
 
 function renderProgress(s,st,tgt,gm){
@@ -485,17 +489,19 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
 // tabs
-function route(){const v=(location.hash||'#home').slice(1);const ok=['home','progress','tips','history','me'].includes(v)?v:'home';
- ['home','progress','tips','history','me'].forEach(x=>$('v-'+x).hidden=x!==ok);document.body.dataset.v=ok;
+function route(){const v=(location.hash||'#home').slice(1);const ok=['home','steps','progress','tips','history','me'].includes(v)?v:'home';
+ ['home','steps','progress','tips','history','me'].forEach(x=>$('v-'+x).hidden=x!==ok);document.body.dataset.v=ok;
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(ok==='progress')draw();window.scrollTo(0,0)}
+ if(ok==='progress')draw();if(ok==='steps'&&self.STEPS)STEPS.chart();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 // storage
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({entries,settings}))}catch(e){}}
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){entries=d.entries||[];settings=norm(d.settings)}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({entries,steps:stepsArr,settings}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){entries=d.entries||[];stepsArr=d.steps||[];settings=norm(d.settings)}}catch(e){}}
 async function run(f,msg){if(!api){saveLocal();return}try{await f()}catch(e){flash(msg)}}
 function putEntry(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);render();run(()=>api.put(e),'Save na thayu — internet check karo')}
+function putStep(e){const i=stepsArr.findIndex(x=>x.d===e.d);if(i>=0)stepsArr[i]=e;else stepsArr.push(e);render();run(()=>api.sput(e),'Save na thayu — internet check karo')}
+function delStep(d){stepsArr=stepsArr.filter(x=>x.d!==d);render();run(()=>api.sdel(d),'Delete na thayu')}
 function delEntry(id){entries=entries.filter(x=>x.id!==id);render();run(()=>api.del(id),'Delete na thayu')}
 function saveSettings(){render();run(()=>api.set(JSON.parse(JSON.stringify(settings))),'Save na thayu')}
 function flash(m,undo){$('tmsg').textContent=m;$('tundo').hidden=!undo;$('toast').className='toast on';clearTimeout(tt);tt=setTimeout(()=>$('toast').className='toast',undo?6000:2500)}
@@ -519,8 +525,9 @@ $('gmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 const num=v=>v===''?null:+v;
 $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcat=b.dataset.c;renderTips(sorted().slice(-1)[0])});
 $('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('ફાસ્ટિંગનો સમય સેવ થયો')});
-$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
-$('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
+$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),steps:stepsArr,settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
+$('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(Array.isArray(d.steps))for(const x of d.steps){if(x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&+x.n>=0)putStep({id:x.d,d:x.d,n:Math.round(+x.n)})}
+ if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
 $('stpr').addEventListener('input',e=>{stepsN=+e.target.value;renderSteps(sorted().slice(-1)[0])});
 $('stpc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stepsN=+b.dataset.s;renderSteps(sorted().slice(-1)[0])});
 $('rcp').addEventListener('click',e=>{if(e.target.id!=='rnext')return;rk=(rk+1)%GU.recipes.length;renderRecipe()});
@@ -541,11 +548,12 @@ async function startFirebase(cfg){
  $('logout').onclick=()=>A.signOut(auth);
  let un=[];
  A.onAuthStateChanged(auth,async u=>{
-  un.forEach(f=>f());un=[];entries=[];settings=norm();filled=false;api=null;
+  un.forEach(f=>f());un=[];entries=[];stepsArr=[];settings=norm();filled=false;api=null;
   if(!u){$('login').hidden=false;$('acct').hidden=true;mode='login';render();return}
   $('login').hidden=true;$('acct').hidden=false;$('acctname').textContent='Login: '+(u.email||u.displayName||'');
   const base='users/'+u.uid;
-  api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s)};
+  api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s),sput:e=>F.setDoc(F.doc(fs,base+'/steps/'+e.d),e),sdel:d=>F.deleteDoc(F.doc(fs,base+'/steps/'+d))};
+  un.push(F.onSnapshot(F.collection(fs,base+'/steps'),sn=>{stepsArr=sn.docs.map(d=>d.data());render()},()=>{}));
   un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';render()},()=>flash('Data load na thayo')));
   const pref=F.doc(fs,base+'/meta/push'),vk=self.FIREBASE_VAPID_KEY;
   let ok=false;try{ok=!!(M&&'Notification' in window&&'serviceWorker' in navigator&&await M.isSupported())}catch(e){}
@@ -571,7 +579,8 @@ async function startClaude(){
   const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!d||!u)throw 0;const id=await u.id();if(!id)throw 0;
   const base='data/users/'+id;
-  api={put:e=>d.doc(base+'/lists/weights/'+e.id).set(e),del:x=>d.doc(base+'/lists/weights/'+x).delete(),set:s=>d.doc(base+'/lists/meta/settings').set(s)};
+  api={put:e=>d.doc(base+'/lists/weights/'+e.id).set(e),del:x=>d.doc(base+'/lists/weights/'+x).delete(),set:s=>d.doc(base+'/lists/meta/settings').set(s),sput:e=>d.doc(base+'/lists/steps/'+e.d).set(e),sdel:x=>d.doc(base+'/lists/steps/'+x).delete()};
+  d.collection(base+'/lists/steps').onSnapshot(sn=>{stepsArr=sn.docs.map(x=>({...x.data()}));render()},()=>{});
   d.collection(base+'/lists/weights').onSnapshot(sn=>{clearTimeout(timer);entries=sn.docs.map(x=>({...x.data()}));mode='cloud';render()},()=>{clearTimeout(timer);useLocal()});
   d.doc(base+'/lists/meta/settings').onSnapshot(sn=>{if(sn.exists)settings=norm(sn.data());fillForms();render()},()=>{});
  }catch(e){clearTimeout(timer);useLocal()}
