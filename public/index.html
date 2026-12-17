@@ -92,6 +92,18 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .dtip{border-left:4px solid var(--hero)}.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .dtip .tag{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--hero),var(--hero2));padding:3px 10px;border-radius:999px}
 .dtip b{display:block;font:700 19px/1.45 Manrope,Inter,'Hind Vadodara',sans-serif;margin-bottom:6px}
+.rcp .rtag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#f59e0b;padding:3px 10px;border-radius:999px}
+.rcp h3{font:800 21px/1.3 Manrope,Inter,'Hind Vadodara',sans-serif;margin:10px 0 8px}
+.rmeta{display:flex;gap:6px;flex-wrap:wrap}.rmeta span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:4px 10px}
+.rcp .ring{margin:12px 0 0;font-size:14px;line-height:1.6}.rcp .ring b{color:var(--ink)}
+.rcp ol{margin:10px 0 0;padding-left:22px;line-height:1.65}.rcp ol li{margin-bottom:4px}
+.rcp .rnext{margin-top:12px;min-height:40px;font-size:14px}
+.svn{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch;margin-top:12px}
+.svn .bx{background:var(--soft);border-radius:12px;padding:12px;text-align:center}.svn .bx.now{background:var(--tint)}
+.svn .bx .num{font-size:26px;font-weight:800;margin:4px 0 2px}.svn .ar{font-size:22px;color:var(--mute);align-self:center}
+.svd{margin-top:12px;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff}
+.svd.bad{background:linear-gradient(135deg,#f59e0b,#ef5b2a)}.svd b{font:800 24px Manrope,Inter,sans-serif}.svd span{font-size:14px;opacity:.95}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}.lg i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
 </style>
 <main class="app">
 <section id="v-home">
@@ -115,6 +127,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
   <div class="tile"><div class="sub">Total</div><div class="num" id="sall">—</div></div>
  </div>
  <div class="card dtip"><div class="dtop"><span class="tag">આજની ટિપ</span><span class="sub" id="dtn"></span></div><b id="dtip"></b><div class="sub">કાલે નવી ટિપ આવશે.</div></div>
+ <div class="card rcp" id="rcp"></div>
  <div class="msg"><span class="tag">આજનું મોટિવેશન</span><b id="qt"></b><span id="smart"></span></div>
 </section>
 
@@ -140,10 +153,11 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 <section id="v-progress" hidden>
  <div class="card" style="margin-top:20px">
   <h2 id="chtitle">Tamari journey</h2>
-  <div class="sub">Dashed line = tamaro goal</div>
+  <div class="lg"><span><i style="background:var(--hero)"></i>રોજનું વજન</span><span><i style="background:#f59e0b"></i>7 દિવસની સરેરાશ</span><span><i style="background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)"></i>ગોલ</span></div>
   <div class="rng" id="rng"><button type="button" data-d="7" aria-pressed="false">7 divas</button><button type="button" data-d="30" aria-pressed="true">30 divas</button><button type="button" data-d="90" aria-pressed="false">90 divas</button><button type="button" data-d="0" aria-pressed="false">Badhu</button></div>
   <svg id="chart" role="img" aria-label="Weight chart"></svg>
  </div>
+ <div class="card" id="svn"></div>
  <div class="card"><h2>Ketla time ma ketlu badlayu</h2><div id="per"></div></div>
  <div class="card"><h2>Analysis</h2><div class="stats" id="stats"></div></div>
  <div class="card"><h2>Milestones</h2><div class="sub" id="bdsum"></div><div class="badges" id="badges"></div></div>
@@ -276,6 +290,7 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 
 <script src="firebase-config.js"></script>
 <script src="tips.js"></script>
+<script src="recipes.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -329,6 +344,11 @@ function renderTips(cur){
  $('swaps').innerHTML=SWAPS.map(([a,ak,b,bk])=>'<div class="sw"><span class="from">'+a+' <span class="sub">'+ak+'</span></span><span class="sub">→</span><span class="to">'+b+' <span class="sub">'+bk+'</span></span></div>').join('');
  renderFast();
 }
+let rk=0;
+function renderRecipe(){const r=GU.dayRecipe(dayNum(),rk);if(!r)return;
+ $('rcp').innerHTML='<span class="rtag">'+(rk?'બીજી રેસીપી':'આજની રેસીપી')+'</span><h3>'+esc(r[0])+'</h3><div class="rmeta"><span>⏱ '+r[3]+' મિનિટ</span><span>🔥 '+r[1]+' kcal / '+esc(r[2])+'</span></div>'+
+ '<div class="ring sub"><b>સામગ્રી:</b> '+esc(r[4])+'</div><ol>'+r[5].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+ '<button type="button" class="ghost rnext" id="rnext">બીજી રેસીપી જુઓ</button>'}
 let pushApi=null,pushOn=false;
 function renderNotif(){const b=$('nbtn'),s=$('nstat');if(!pushApi){b.hidden=true;s.textContent='Notifications fakt myweighttraker.web.app par login karya pachi chale che.';return}b.hidden=false;
  if(!pushApi.ready){b.disabled=true;s.textContent='Notification setup haju baaki che (VAPID key).';return}
@@ -363,7 +383,7 @@ function render(){
  const w7=chg(s,7);
  $('smart').textContent=!cur?'પહેલી એન્ટ્રી ઉમેરો — સફર આજથી શરૂ.':w7==null?(s.length===1?'પહેલી એન્ટ્રી થઈ ગઈ! રોજ એક જ સમયે વજન કરો.':'સરસ શરૂઆત. થોડા દિવસ નિયમિત વજન કરો.'):w7<-0.05?'છેલ્લા 7 દિવસમાં '+f1(-w7)+' kg ઓછું થયું. આમ જ ચાલુ રાખો!':w7>0.05?'આ અઠવાડિયે '+f1(w7)+' kg વધ્યું — કોઈ વાંધો નહીં. આજે પાણી વધારે અને એક ચાલ.':'આ અઠવાડિયે વજન સ્થિર છે. સ્થિર રહેવું પણ એક આવડત છે.';
  const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>ટાર્ગેટ નજીક છે!</b>ફક્ત '+esc(f1(nr))+' kg બાકી. આ અઠવાડિયે calories અને steps પર ધ્યાન — તમે કરી શકો છો.';
- renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
+ renderRecipe();renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
 }
 
 function renderProgress(s,st,tgt,gm){
@@ -371,6 +391,11 @@ function renderProgress(s,st,tgt,gm){
  const rows=P.map(([n,d])=>({n,v:d?chg(s,d):(s.length>1?s[s.length-1].w-s[0].w:null)}));
  const mx=Math.max(.5,...rows.map(r=>Math.abs(r.v||0)));
  $('per').innerHTML=rows.map(r=>'<div class="pr"><span>'+r.n+'</span>'+(r.v==null?'<span class="sub">Haju data ochhu</span><span></span>':'<div class="tr"><i style="width:'+(Math.abs(r.v)/mx*100)+'%;background:var('+(r.v<=0?'--acc':'--up')+')"></i></div><span class="v '+(r.v<=0?'dn':'up')+'">'+sg(r.v)+'</span>')+'</div>').join('');
+ {const el=$('svn');if(s.length<2||st==null){el.innerHTML='<h2>શરૂઆત vs આજે</h2><p class="sub" style="margin:6px 0 0">બે એન્ટ્રી પછી અહીં સરખામણી દેખાશે.</p>'}else{
+  const a=s[0],b=s[s.length-1],h=+settings.profile.height,bmi=w=>h?(w/((h/100)**2)).toFixed(1):null,d=b.w-st,pc=d/st*100,days=Math.max(0,Math.round((parse(b.t)-parse(a.t))/DAY));
+  const bx=(c,t,w,dt)=>'<div class="bx'+c+'"><div class="sub">'+t+'</div><div class="num">'+esc(f1(w))+' <small style="font-size:14px">kg</small></div><div class="sub">'+esc(fmtD(parse(dt)))+'</div>'+(bmi(w)?'<div class="sub">BMI '+bmi(w)+'</div>':'')+'</div>';
+  el.innerHTML='<h2>શરૂઆત vs આજે</h2>'+'<div class="svn">'+bx('','શરૂઆત',st,a.t)+'<span class="ar">→</span>'+bx(' now','આજે',b.w,b.t)+'</div>'+
+  '<div class="svd'+(d>0?' bad':'')+'"><b>'+sg(d)+' kg</b><span>'+sg(pc)+'% · '+days+' દિવસમાં'+(d<0?' · શાબાશ!':'')+'</span></div>'}}
  const out=[];
  if(s.length){
   const sl=trend(s),cur=s[s.length-1],ws=s.map(e=>e.w);
@@ -423,6 +448,8 @@ function draw(){
  const pts=s.map(e=>[X(parse(e.t).getTime()),Y(e.w)]);
  if(pts.length>1)o+='<path d="M'+pts[0][0]+','+(H-Bm)+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+','+(H-Bm)+'Z" fill="url(#ga)"/>';if(pts.length>1)o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
  if(pts.length<=60)pts.forEach(p=>{o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--card)" stroke="var(--hero)" stroke-width="2"/>'});
+ if(s.length>=3){const all=sorted(),av=s.map(e=>{const t=parse(e.t).getTime(),w=all.filter(x=>{const u=parse(x.t).getTime();return u<=t&&u>t-7*DAY});return[X(t),Math.max(T,Math.min(H-Bm,Y(w.reduce((q,x)=>q+x.w,0)/w.length)))]});
+  o+='<polyline points="'+av.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>'}
  const lp=pts[pts.length-1];o+='<circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="7" fill="var(--hero)"/>';
  o+='<text x="'+L+'" y="'+(H-6)+'">'+esc(fmtD(parse(s[0].t)))+'</text>';
  if(s.length>1)o+='<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(fmtD(parse(s[s.length-1].t)))+'</text>';
@@ -468,6 +495,7 @@ $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('ફાસ્ટિંગનો સમય સેવ થયો')});
 $('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
 $('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
+$('rcp').addEventListener('click',e=>{if(e.target.id!=='rnext')return;rk=(rk+1)%GU.recipes.length;renderRecipe()});
 $('nbtn').addEventListener('click',()=>{if(pushApi&&pushApi.ready)(pushOn?pushApi.off():pushApi.on())});
 setInterval(()=>{if(!$('v-tips').hidden)renderFast()},30000);
 $('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:gmode,start:num($('gs').value),target:num($('gt').value),date:$('gd').value||null,range:num($('gr').value)};saveSettings();$('gsaved').textContent='Goal save thayo';setTimeout(()=>$('gsaved').textContent='',2500)});
