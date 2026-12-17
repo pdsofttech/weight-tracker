@@ -8,4 +8,4 @@ self.FIREBASE_CONFIG = {
   measurementId: "G-WQFHXXJ0R9"
 };
 // Web Push key: Firebase console > Project settings > Cloud Messaging > Web Push certificates
-self.FIREBASE_VAPID_KEY = '';
+self.FIREBASE_VAPID_KEY = 'BAl9GkHDnnJpnm6QoDpqymMGebei3zplA4odCnI0IJ39hqjFMO9oEDTi_shjwNgaCC7S5lNioxLgT4jiC47etYM';
