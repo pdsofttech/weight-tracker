@@ -181,11 +181,23 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .sw .from{color:var(--up)}.sw .to{color:var(--hero);font-weight:600;text-align:right}
 .tipnow{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;border:0}
 .tipnow .sub{color:#fff;opacity:.85}
+.stp input[type=range]{width:100%;min-height:0;padding:0;border:0;accent-color:var(--hero);margin:8px 0 4px}
+.stp .big2{font:800 34px Manrope,Inter,sans-serif;color:var(--hero)}.stp .big2 small{font-size:15px;color:var(--mute);font-weight:600}
+.stp .chips{margin-top:6px}
+.stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.stg .st .num{font-size:20px}
+.stl{margin-top:12px;border-radius:12px;padding:14px;background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff}
+.stl .r{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.stl b{font:800 18px Manrope,Inter,sans-serif;white-space:nowrap}
 .tipnow b{display:block;font:700 19px/1.35 Manrope,Inter,'Hind Vadodara',sans-serif;margin-top:6px}
 </style>
 <section id="v-tips" hidden>
  <div class="card tipnow" style="margin-top:20px"><div class="sub">આ કલાકની ટિપ</div><b id="tipnow"></b></div>
  <div class="card"><h2>આજનો પ્લાન</h2><div class="sub">તમારી પ્રોફાઇલ અને વજન પરથી.</div><div class="plan" id="plan"></div></div>
+ <div class="card stp" id="stp"><h2>ચાલવાથી કેટલું ઘટશે?</h2><div class="sub" id="stpsub"></div>
+  <div class="big2" id="stpn">10,000 <small>steps / દિવસ</small></div>
+  <input type="range" id="stpr" min="2000" max="20000" step="500" value="10000" aria-label="Steps per day">
+  <div class="chips" id="stpc"></div>
+  <div id="stpo"></div>
+ </div>
  <div class="card">
   <h2>16:8 ફાસ્ટિંગ</h2>
   <div class="sub">8 કલાક ખાવાનું, 16 કલાક ફાસ્ટિંગ. ફાસ્ટિંગમાં પાણી, ગ્રીન ટી, બ્લેક કૉફી ચાલે.</div>
@@ -344,6 +356,20 @@ function renderTips(cur){
  $('swaps').innerHTML=SWAPS.map(([a,ak,b,bk])=>'<div class="sw"><span class="from">'+a+' <span class="sub">'+ak+'</span></span><span class="sub">→</span><span class="to">'+b+' <span class="sub">'+bk+'</span></span></div>').join('');
  renderFast();
 }
+let stepsN=10000;
+function renderSteps(cur){
+ const p=settings.profile,h=+p.height,w=cur?cur.w:null;
+ $('stpc').innerHTML=[5000,8000,10000,12000,15000].map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+(n===stepsN)+'">'+(n/1000)+'k</button>').join('');
+ $('stpn').innerHTML=stepsN.toLocaleString('en-IN')+' <small>steps / દિવસ</small>';$('stpr').value=stepsN;
+ if(!(h&&w)){$('stpsub').textContent='Me ટેબમાં height ભરો અને એક વજન ઉમેરો — પછી તમારા માટે ગણતરી દેખાશે.';$('stpo').innerHTML='';return}
+ const bmi=w/((h/100)**2),stride=h*(p.sex==='f'?0.413:0.415)/100,km=stepsN*stride/1000,min=Math.round(stepsN/100),kcal=Math.round(0.5*w*km);
+ const day=kcal/7700,wk=day*7*1000,mo=day*30;
+ $('stpsub').textContent='તમારું વજન '+f1(w)+' kg · height '+h+' cm · BMI '+bmi.toFixed(1)+' પ્રમાણે ગણતરી.';
+ const g=settings.goal,tg=g.target?+g.target:null,left=tg&&(g.mode||'lose')==='lose'&&w>tg?w-tg:null;
+ $('stpo').innerHTML='<div class="stg">'+[['અંતર',km.toFixed(1)+' km'],['સમય','~'+min+' મિનિટ'],['બળતી calories',kcal+' kcal'],['પગલું દીઠ',(kcal/stepsN).toFixed(3)+' kcal']].map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+b+'</div></div>').join('')+'</div>'+
+ '<div class="stl"><div class="r"><span>રોજ</span><b>'+Math.round(day*1000)+' ગ્રામ</b></div><div class="r"><span>1 અઠવાડિયે</span><b>'+Math.round(wk)+' ગ્રામ</b></div><div class="r"><span>1 મહિને</span><b>'+mo.toFixed(2)+' kg</b></div>'+
+ (left?'<div class="r"><span>ફક્ત ચાલવાથી '+f1(left)+' kg ઘટાડવા</span><b>~'+Math.ceil(left/day)+' દિવસ</b></div>':'')+'</div>'+
+ '<p class="sub" style="margin-bottom:0">આ ફક્ત ચાલવાની વધારાની calories છે (7,700 kcal ≈ 1 kg). સાથે રોજ 500 kcal ઓછું ખાઓ તો દર અઠવાડિયે લગભગ '+Math.round(wk+454)+' ગ્રામ ઘટે. અંદાજિત ગણતરી છે.</p>'}
 let rk=0;
 function renderRecipe(){const r=GU.dayRecipe(dayNum(),rk);if(!r)return;
  $('rcp').innerHTML='<span class="rtag">'+(rk?'બીજી રેસીપી':'આજની રેસીપી')+'</span><h3>'+esc(r[0])+'</h3><div class="rmeta"><span>⏱ '+r[3]+' મિનિટ</span><span>🔥 '+r[1]+' kcal / '+esc(r[2])+'</span></div>'+
@@ -383,7 +409,7 @@ function render(){
  const w7=chg(s,7);
  $('smart').textContent=!cur?'પહેલી એન્ટ્રી ઉમેરો — સફર આજથી શરૂ.':w7==null?(s.length===1?'પહેલી એન્ટ્રી થઈ ગઈ! રોજ એક જ સમયે વજન કરો.':'સરસ શરૂઆત. થોડા દિવસ નિયમિત વજન કરો.'):w7<-0.05?'છેલ્લા 7 દિવસમાં '+f1(-w7)+' kg ઓછું થયું. આમ જ ચાલુ રાખો!':w7>0.05?'આ અઠવાડિયે '+f1(w7)+' kg વધ્યું — કોઈ વાંધો નહીં. આજે પાણી વધારે અને એક ચાલ.':'આ અઠવાડિયે વજન સ્થિર છે. સ્થિર રહેવું પણ એક આવડત છે.';
  const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>ટાર્ગેટ નજીક છે!</b>ફક્ત '+esc(f1(nr))+' kg બાકી. આ અઠવાડિયે calories અને steps પર ધ્યાન — તમે કરી શકો છો.';
- renderRecipe();renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
+ renderRecipe();renderSteps(cur);renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
 }
 
 function renderProgress(s,st,tgt,gm){
@@ -495,6 +521,8 @@ $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('ફાસ્ટિંગનો સમય સેવ થયો')});
 $('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
 $('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
+$('stpr').addEventListener('input',e=>{stepsN=+e.target.value;renderSteps(sorted().slice(-1)[0])});
+$('stpc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stepsN=+b.dataset.s;renderSteps(sorted().slice(-1)[0])});
 $('rcp').addEventListener('click',e=>{if(e.target.id!=='rnext')return;rk=(rk+1)%GU.recipes.length;renderRecipe()});
 $('nbtn').addEventListener('click',()=>{if(pushApi&&pushApi.ready)(pushOn?pushApi.off():pushApi.on())});
 setInterval(()=>{if(!$('v-tips').hidden)renderFast()},30000);
