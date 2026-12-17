@@ -2,31 +2,17 @@
 // Run by GitHub Actions every 2 hours, 8 AM to 10 PM IST.
 import admin from 'firebase-admin';
 import { readFileSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
 
 const SITE = 'https://myweighttraker.web.app';
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 const db = admin.firestore();
 
-const TIPS = [
-  'Roj ~500 kcal ochhu khao — week ma ~0.5 kg ochhu thay.',
-  'Aaje 8,000–10,000 steps no target. Jamya pachi 10 minute chalo.',
-  'Jamva pehla 1 glass paani pivo — pet jaldi bharay.',
-  'Darek meal ma protein rakho: dal, paneer, tofu, chana, dahi.',
-  'Bhookh lage to papaya, jamfal ke safarjan khao — 60–100 kcal.',
-  'Samosa (~260 kcal) ni jagya e 2 dhokla (~150 kcal).',
-  'Cold drink ni jagya e chaas ke lemon water (khaand vagar).',
-  'Biscuit ni jagya e shekela chana ke makhana.',
-  'Plate rule: ardhi plate shaak/salad, 1/4 dal-paneer, 1/4 roti-bhaat.',
-  'Chaa ma khaand ochhi karo — 2 cup ma ~60 kcal bachshe.',
-  'Tadka ma tel mapi ne nakho — 1 chamcha tel ~120 kcal.',
-  'Dheme dheme jamo — pet bharayu che e 20 minute pachi khabar pade.',
-  'Jamva pehla ek katori salad khao.',
-  'Lift ni jagya e daadra vaparo.',
-  'Raat nu jaman halku ane vehlu rakho.',
-  'Kantalo aave to 10 minute chalo, pachi nakki karo ke bhookh che ke nahi.'
-];
-const SNACKS = ['papaya 1 cup (~60 kcal)', 'jamfal (~60 kcal)', 'chaas (~40 kcal)', 'shekela makhana 25 g (~90 kcal)', 'fangavela mag salad (~100 kcal)', 'kakdi-tameta salad (~40 kcal)', 'shekela chana 30 g (~110 kcal)'];
-const MEALS = ['mag nu chilla + dahi', 'dal + 2 phulka + shaak + salad', 'idli + sambhar', 'paneer bhurji + jowar roti', 'mixed veg soup + fangavela mag', 'tofu-shaak + brown rice (ardhi katori)'];
+// Gujarati tips, shared with the app (public/tips.js)
+const ctx = { self: {} };
+vm.runInNewContext(readFileSync(new URL('../public/tips.js', import.meta.url), 'utf8'), ctx);
+const GU = ctx.self.GU;
+const TIPS = GU.tips, SNACKS = GU.snacks, MEALS = GU.meals;
 
 // IST time, rounded to the nearest 2-hour slot (8, 10 ... 22)
 const ist = new Date(Date.now() + 5.5 * 3600e3);
@@ -34,7 +20,7 @@ const hNow = ist.getUTCHours() + ist.getUTCMinutes() / 60;
 const slot = Math.min(22, Math.max(8, 8 + 2 * Math.round((hNow - 8) / 2)));
 const day = Math.floor(ist / 864e5);
 const todayStr = ist.toISOString().slice(0, 10);
-const pick = (arr, k = 0) => arr[(day * 8 + slot + k) % arr.length];
+const pick = (arr, k = 0) => arr[(((day * 8 + slot + k) * 37) % arr.length + arr.length) % arr.length];
 const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
 
 function kcal(p, w) {
@@ -46,29 +32,30 @@ function kcal(p, w) {
 function message(st, ws) {
   const p = st.profile || {}, g = st.goal || {};
   const cur = ws.length ? ws[ws.length - 1] : null;
-  const name = p.name ? p.name + ', ' : '';
   const left = cur && g.target && (g.mode || 'lose') === 'lose' ? cur.w - g.target : null;
   const kc = kcal(p, cur && cur.w);
   const es = +(((st.fast && st.fast.start) || '12:00').split(':')[0]);
   const ee = (es + 8) % 24;
   const near = s => Math.abs(slot - s) < 1.01;
 
+  const today = GU.dayTip(day);
   if (slot === 8) {
     const done = cur && cur.t.slice(0, 10) === todayStr;
     return done
-      ? { title: 'Subh savar ' + name.replace(/, $/, '') + '!', body: 'Aaje weight thai gayu. ' + (kc ? 'Aaje no target ~' + kc + ' kcal ane 8,000+ steps.' : 'Aaje 8,000+ steps no target rakho.') }
-      : { title: 'Subh savar! Aaje weight karyu?', body: 'Khali pet weight kari ne app ma nakho.' + (left > 0 ? ' Goal sudhi ' + f1(left) + ' kg baaki.' : '') };
+      ? { title: 'સુપ્રભાત' + (p.name ? ' ' + p.name : '') + '!', body: 'આજનું વજન થઈ ગયું. ' + (kc ? 'આજનો ટાર્ગેટ ~' + kc + ' kcal અને 8,000+ steps.' : 'આજે 8,000+ steps નો ટાર્ગેટ રાખો.') }
+      : { title: 'સુપ્રભાત! આજે વજન કર્યું?', body: 'ખાલી પેટે વજન કરીને એપમાં લખો.' + (left > 0 ? ' ગોલ સુધી ' + f1(left) + ' kg બાકી.' : '') };
   }
-  if (near(ee)) return { title: 'Fasting sharu karvano samay', body: 'Have 16 kalak fasting. Paani, green tea ke black coffee chale. Kale ' + String(es).padStart(2, '0') + ':00 vage khavanu.' };
-  if (near(es)) return { title: 'Fasting puru! Healthy sharuaat karo', body: 'Aaje aa try karo: ' + pick(MEALS) + '.' };
+  if (slot === 10) return { title: 'આજની ટિપ (' + (today.n + 1) + '/' + TIPS.length + ')', body: today.text };
+  if (near(ee)) return { title: 'ફાસ્ટિંગ શરૂ કરવાનો સમય', body: 'હવે 16 કલાક ફાસ્ટિંગ. પાણી, ગ્રીન ટી કે બ્લેક કૉફી ચાલે. કાલે ' + String(es).padStart(2, '0') + ':00 વાગ્યે ખાવાનું.' };
+  if (near(es)) return { title: 'ફાસ્ટિંગ પૂરું! હેલ્ધી શરૂઆત કરો', body: 'આજે આ ટ્રાય કરો: ' + pick(MEALS) + '.' };
   if (left !== null && left > 0 && left <= 2 && (slot === 12 || slot === 18))
-    return { title: 'Target najik che!', body: name + 'fakt ' + f1(left) + ' kg baaki. Aa week calorie ane steps par dhyan — tame kari shako cho.' };
+    return { title: 'ટાર્ગેટ નજીક છે!', body: (p.name ? p.name + ', ' : '') + 'ફક્ત ' + f1(left) + ' kg બાકી. આ અઠવાડિયે calories અને steps પર ધ્યાન — તમે કરી શકો છો.' };
   if (left !== null && left <= 0 && slot === 18)
-    return { title: 'Goal pahonchi gaya!', body: 'Have weight maintain karo. App ma Maintain mode chalu kari shako.' };
-  if (slot === 22) return { title: 'Saras divas!', body: 'Have oongh. 7–8 kalak ni oongh weight loss ma madad kare. Kale savare weight karvanu bhulta nahi.' };
-  if (slot === 16) return { title: 'Snack time? Ochhi calorie no option', body: 'Try karo: ' + pick(SNACKS) + '.' };
-  if (slot === 14 && kc) return { title: 'Aaje no calorie target', body: name + 'aaje ~' + kc + ' kcal ni andar raho. ' + pick(TIPS, 3) };
-  return { title: 'Aaj ni tip', body: pick(TIPS) };
+    return { title: 'ગોલ પૂરો થયો! અભિનંદન!', body: 'હવે વજન જાળવી રાખો. એપમાં Maintain mode ચાલુ કરી શકો.' };
+  if (slot === 22) return { title: 'સરસ દિવસ!', body: 'હવે આરામ. 7–8 કલાકની ઊંઘ વજન ઘટાડવામાં મદદ કરે છે. કાલે સવારે વજન કરવાનું ભૂલતા નહીં.' };
+  if (slot === 16) return { title: 'નાસ્તાનો સમય? ઓછી calories નો વિકલ્પ', body: 'ટ્રાય કરો: ' + pick(SNACKS) + '.' };
+  if (slot === 14 && kc) return { title: 'આજનો calories ટાર્ગેટ', body: (p.name ? p.name + ', ' : '') + 'આજે ~' + kc + ' kcal ની અંદર રહો. ' + pick(TIPS, 3) };
+  return { title: 'ટિપ', body: pick(TIPS) };
 }
 
 const users = await db.collection('users').listDocuments();
