@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weight tracker</title>
-<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, a Tips tab with a 16:8 fasting timer and low-calorie vegetarian food ideas, and Me for goal, reminders and health profile with BMI and calories. Clean white and energetic emerald green fitness app design, like a mobile weight loss journal.">
+<meta name="claude:search" content="A simple personal weight tracking app: type today's weight and tap save, then see your live weight, how much it went down or up this week and month, progress to your goal and a daily motivation message. Four tabs at the bottom: Home, Progress with a chart and milestones, History of all entries, backup and restore of all data, a Tips tab with a 16:8 fasting timer and low-calorie vegetarian food ideas, and Me for goal, reminders and health profile with BMI and calories. Clean white and energetic emerald green fitness app design, like a mobile weight loss journal.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e9f6e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,6 +198,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .saved{font-size:14px;color:var(--acc);margin-left:10px}
 .hres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 form button[type=submit]{margin-top:16px}
+.bkin{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;margin:0}
 </style>
 <section id="v-me" hidden>
 <div class="card" id="notifc" style="margin-top:20px">
@@ -235,6 +236,11 @@ form button[type=submit]{margin-top:16px}
   <p class="sub">Mifflin–St Jeor formula parthi andaaj. Medical advice nathi.</p>
   <button type="submit">Profile save karo</button><span class="saved" id="psaved"></span>
  </form>
+ <div class="card" id="bkc">
+  <h2>Backup</h2>
+  <div class="sub">Tamaro badho data (entries, goal, profile) ek file ma save karo. Jarur pade to e file thi pachho lavo.</div>
+  <div class="frow"><button type="button" id="bkdl">Backup download karo</button><label class="bkin" for="bkin">Backup thi restore karo</label><input type="file" id="bkin" accept=".json,application/json" hidden></div>
+ </div>
  <div class="card" id="acct" hidden><div class="sub" id="acctname"></div><button type="button" class="ghost" id="logout" style="margin-top:10px">Logout</button></div>
 </section>
 </main>
@@ -452,6 +458,8 @@ $('gmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 const num=v=>v===''?null:+v;
 $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcat=b.dataset.c;renderTips(sorted().slice(-1)[0])});
 $('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('Fasting samay save thayo')});
+$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
+$('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
 $('nbtn').addEventListener('click',()=>{if(pushApi&&pushApi.ready)(pushOn?pushApi.off():pushApi.on())});
 setInterval(()=>{if(!$('v-tips').hidden)renderFast()},30000);
 $('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:gmode,start:num($('gs').value),target:num($('gt').value),date:$('gd').value||null,range:num($('gr').value)};saveSettings();$('gsaved').textContent='Goal save thayo';setTimeout(()=>$('gsaved').textContent='',2500)});
