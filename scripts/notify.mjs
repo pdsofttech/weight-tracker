@@ -3,7 +3,7 @@
 import admin from 'firebase-admin';
 import { readFileSync, existsSync } from 'node:fs';
 
-const URL = 'https://myweighttraker.web.app';
+const SITE = 'https://myweighttraker.web.app';
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 const db = admin.firestore();
 
@@ -106,7 +106,7 @@ for (const u of users) {
     const res = await admin.messaging().sendEachForMulticast({
       tokens: push.tokens,
       notification: m,
-      webpush: { notification: { icon: URL + '/icon.svg' }, fcmOptions: { link: URL } }
+      webpush: { notification: { icon: SITE + '/icon.svg' }, fcmOptions: { link: SITE } }
     });
     sent += res.successCount;
     res.responses.forEach((r, i) => { if (!r.success) console.error(u.id.slice(0, 6), 'SEND ERROR:', r.error && r.error.code, r.error && r.error.message); });
