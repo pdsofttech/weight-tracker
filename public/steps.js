@@ -14,6 +14,7 @@
   sAutoAndroid: ['Open this page on your Android phone (where the app is installed) and tap Connect there.', 'यह पेज अपने Android फ़ोन पर खोलें (जहाँ ऐप इंस्टॉल है) और वहीं जोड़ें दबाएँ।', 'આ પેજ તમારા Android ફોન પર ખોલો (જ્યાં એપ install છે) અને ત્યાં જ જોડો દબાવો.'],
   sAutoHere: ['📱 Tap here to connect Steps Sync', '📱 Steps Sync जोड़ने के लिए यहाँ दबाएँ', '📱 Steps Sync જોડવા અહીં દબાવો'],
   sAutoAgain: ['✅ Logged in — tap once more to connect', '✅ लॉगिन हो गया — जोड़ने के लिए एक बार और दबाएँ', '✅ Login થઈ ગયું — જોડવા માટે એક વાર ફરી દબાવો'],
+  sAutoLoginBtn: ['🔐 Log in with Google to connect', '🔐 जोड़ने के लिए Google से लॉगिन करें', '🔐 જોડવા માટે Google થી login કરો'],
   sAutoTag: ['auto', 'ऑटो', 'ઓટો'],
   };
   var TA = function (k) { var a = AUTO[k] || [k]; return a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; };
@@ -81,41 +82,50 @@
     new ResizeObserver(function () { chart(); }).observe($('schart'));
     if (self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey) $('sauto').hidden = false;
     $('sconnect').addEventListener('click', connectApp);
+    watchAuth();
     // Opened from the Steps Sync app (?connect=1): show one big button at the bottom so a single tap connects.
     if (/[?&]connect=1/.test(location.search) && /android/i.test(navigator.userAgent)) {
       var bar = document.createElement('button'); bar.type = 'button'; bar.id = 'sconbar';
       bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:14px;color:#fff;background:linear-gradient(135deg,#F97316,#E11D48);box-shadow:0 8px 24px rgba(0,0,0,.25)';
-      bar.textContent = TA('sAutoHere');
+      bar.textContent = '⏳ …';
       bar.addEventListener('click', function () { connectApp(); });
-      document.body.appendChild(bar);
+      document.body.appendChild(bar); barLabel();
     }
     return true;
   }
   // Sends this account to the Steps Sync Android app (stepsync://connect), which then syncs Health Connect steps.
+  // Login state is watched from page load, so a tap can open the app at once (Chrome only opens apps straight from a tap).
+  var AU = { known: false, user: null, auth: null, mod: null };
+  function watchAuth() {
+    if (AU.watching || !(self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey)) return; AU.watching = true;
+    var B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    var tries = 0;
+    (function go() {
+      Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js')]).then(function (m) {
+        var apps = m[0].getApps(); if (!apps.length) { if (++tries < 40) setTimeout(go, 250); return; }
+        AU.mod = m[1]; AU.auth = m[1].getAuth(apps[0]);
+        m[1].onAuthStateChanged(AU.auth, function (u) { AU.known = true; AU.user = u; barLabel(); });
+      }).catch(function () {});
+    })();
+  }
+  function barLabel() {
+    var bar = $('sconbar'); if (!bar) return;
+    bar.textContent = !AU.known ? '⏳ …' : AU.user ? TA('sAutoHere') : TA('sAutoLoginBtn');
+  }
   function connectApp() {
     if (!/android/i.test(navigator.userAgent)) { ctx.flash(TA('sAutoAndroid')); return; }
-    var B = 'https://www.gstatic.com/firebasejs/10.12.2/', bar = $('sconbar');
-    if (bar) bar.textContent = '⏳ …';
-    Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js')]).then(function (m) {
-      var apps = m[0].getApps(); if (!apps.length) throw new Error('no app');
-      var auth = m[1].getAuth(apps[0]);
-      // Wait until the login state is known (the page may still be loading).
-      return auth.authStateReady().then(function () {
-        var u = auth.currentUser;
-        if (u && u.refreshToken) return send(u);
-        // Not logged in in this browser: open Google login right here, then ask for one more tap.
-        return m[1].signInWithPopup(auth, new m[1].GoogleAuthProvider()).then(function () {
-          if (bar) bar.textContent = TA('sAutoAgain'); else ctx.flash(TA('sAutoAgain'));
-        });
-      });
-    }).catch(function () { if (bar) bar.textContent = TA('sAutoHere'); ctx.flash(TA('sAutoLogin')); });
+    if (!AU.known) { ctx.flash('⏳ …'); return; }
+    if (AU.user && AU.user.refreshToken) { send(AU.user); return; }
+    // Not logged in here: Google login opens right away; after it the button connects with one more tap.
+    AU.mod.signInWithPopup(AU.auth, new AU.mod.GoogleAuthProvider()).then(function () {
+      var bar = $('sconbar'); if (bar) bar.textContent = TA('sAutoAgain'); else ctx.flash(TA('sAutoAgain'));
+    }).catch(function () { ctx.flash(TA('sAutoLogin')); });
   }
   function send(u) {
     var cfg = self.FIREBASE_CONFIG || {};
     var q = 'u=' + encodeURIComponent(u.uid) + '&t=' + encodeURIComponent(u.refreshToken) + '&k=' + encodeURIComponent(cfg.apiKey) +
       '&p=' + encodeURIComponent(cfg.projectId) + '&e=' + encodeURIComponent(u.email || '');
     var fb = encodeURIComponent(location.origin + '/stepsync.apk'), bar = $('sconbar');
-    if (bar) bar.textContent = TA('sAutoHere');
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     location.href = 'intent://connect?' + q + '#Intent;scheme=stepsync;package=com.applogic.stepsync;S.browser_fallback_url=' + fb + ';end';
   }
