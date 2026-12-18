@@ -9,13 +9,13 @@
 <meta name="theme-color" content="#f97316">
 <script>try{var t0=localStorage.getItem('wt-theme');if(t0=='light'||t0=='dark')document.documentElement.dataset.theme=t0}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Hind+Vadodara:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Hind+Vadodara:wght@400;500;600;700&family=Hind:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf7f5,#110d0b);--card:light-dark(#fff,#1a1411);--ink:light-dark(#1c1410,#f3eeea);--mute:light-dark(#6b625c,#a89e97);--line:light-dark(#efe6e0,#33261f);--hero:light-dark(#f97316,#fb8a3c);--hero2:light-dark(#e11d48,#f43f5e);--acc:light-dark(#ea580c,#fb923c);--up:light-dark(#64748b,#94a3b8);--soft:light-dark(#f7f1ed,#241b17);--tint:light-dark(#fff1e8,#2a1a10);--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,'Hind Vadodara',system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
-h1,h2,.num{font-family:Manrope,Inter,'Hind Vadodara',sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,'Hind Vadodara','Hind',system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+h1,h2,.num{font-family:Manrope,Inter,'Hind Vadodara','Hind',sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
 h2{font-size:20px;font-weight:700;margin:0 0 4px}
 .app{max-width:640px;margin:0 auto;padding:0 16px}
 main.app{position:relative;z-index:2}
@@ -51,10 +51,10 @@ body:not([data-v=home]) .top{padding-bottom:28px}
 </style>
 <div class="top">
  <div class="app">
-  <div class="bar1"><h1>Weight tracker</h1><span id="status">Loading…</span></div>
-  <div class="hi" id="hello">Tamaru live weight</div>
+  <div class="bar1"><h1 data-t="appName">Weight tracker</h1><span id="status">Loading…</span></div>
+  <div class="hi" id="hello">Your live weight</div>
   <div class="big num" id="cur">--<small>kg</small></div>
-  <div class="lastl" id="last">Niche weight lakho ane Save dabavo.</div>
+  <div class="lastl" id="last"></div>
  </div>
 </div>
 
@@ -70,7 +70,7 @@ body:not([data-v=home]) .top{padding-bottom:28px}
 .gwrap{display:flex;gap:18px;align-items:center}.gwrap>div:last-child{flex:1}
 .ringb{position:relative;width:84px;height:84px;flex:none}.ringb svg{width:84px;height:84px;transform:rotate(-90deg)}
 .ringb .rb{fill:none;stroke:var(--soft);stroke-width:8}.ringb .rf{fill:none;stroke:var(--hero);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}
-.ringb span{position:absolute;inset:0;display:grid;place-items:center;font:800 18px Manrope,Inter,'Hind Vadodara',sans-serif}
+.ringb span{position:absolute;inset:0;display:grid;place-items:center;font:800 18px Manrope,Inter,'Hind Vadodara','Hind',sans-serif}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}
 .editbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
@@ -84,17 +84,17 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .msg{background:linear-gradient(135deg,var(--tint),var(--card));color:var(--ink);border-radius:16px;padding:22px;margin-top:14px;border:1px solid var(--line);position:relative;overflow:hidden}
 .msg::before{content:'\201C';position:absolute;right:14px;top:-24px;font:800 130px/1 Manrope,serif;color:var(--hero);opacity:.13}
 .msg .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--hero);background:var(--card);border:1px solid var(--line);padding:3px 10px;border-radius:999px;margin-bottom:10px}
-.msg b{display:block;font:700 18px/1.35 Manrope,'Hind Vadodara',sans-serif;margin-bottom:8px}
+.msg b{display:block;font:700 18px/1.35 Manrope,'Hind Vadodara','Hind',sans-serif;margin-bottom:8px}
 .msg span{color:var(--mute);font-size:15px}
 .cele{background:var(--acc);color:#fff;border-radius:16px;padding:18px;margin-top:16px}
 .cele button{background:#fff;color:#1f1715;margin-top:10px}
 .near{margin-top:14px;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-.near b{display:block;font:800 19px Manrope,Inter,'Hind Vadodara',sans-serif;margin-bottom:2px}
+.near b{display:block;font:800 19px Manrope,Inter,'Hind Vadodara','Hind',sans-serif;margin-bottom:2px}
 .dtip{border-left:4px solid var(--hero)}.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .dtip .tag{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--hero),var(--hero2));padding:3px 10px;border-radius:999px}
-.dtip b{display:block;font:700 19px/1.45 Manrope,Inter,'Hind Vadodara',sans-serif;margin-bottom:6px}
+.dtip b{display:block;font:700 19px/1.45 Manrope,Inter,'Hind Vadodara','Hind',sans-serif;margin-bottom:6px}
 .rcp .rtag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--hero2);padding:3px 10px;border-radius:999px}
-.rcp h3{font:800 21px/1.3 Manrope,Inter,'Hind Vadodara',sans-serif;margin:10px 0 8px}
+.rcp h3{font:800 21px/1.3 Manrope,Inter,'Hind Vadodara','Hind',sans-serif;margin:10px 0 8px}
 .rmeta{display:flex;gap:6px;flex-wrap:wrap}.rmeta span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:4px 10px}
 .rcp .ring{margin:12px 0 0;font-size:14px;line-height:1.6}.rcp .ring b{color:var(--ink)}
 .rcp ol{margin:10px 0 0;padding-left:22px;line-height:1.65}.rcp ol li{margin-bottom:4px}
@@ -109,12 +109,12 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 <main class="app">
 <section id="v-home">
  <form class="card addc" id="addf">
-  <div class="editbar" id="editbar" hidden><span>Entry edit karo</span><button type="button" class="ghost" id="fcancel">Cancel</button></div>
-  <label for="fw" style="margin-top:0">Aaj nu weight (kg)</label>
+  <div class="editbar" id="editbar" hidden><span data-t="editEntry"></span><button type="button" class="ghost" id="fcancel" data-t="cancel"></button></div>
+  <label for="fw" style="margin-top:0" data-t="todayWeight"></label>
   <div class="addrow"><input id="fw" type="number" step="0.1" min="20" max="400" inputmode="decimal" placeholder="00.0" required><button type="submit" id="fsave">Save</button></div>
-  <details id="more"><summary>Date, time ke note badlvo che?</summary>
-   <div class="row2"><div><label for="fd">Date</label><input id="fd" type="date"></div><div><label for="ft">Time</label><input id="ft" type="time"></div></div>
-   <label for="fn">Note</label><input id="fn" type="text" maxlength="120" placeholder="Savare, khali pet">
+  <details id="more"><summary data-t="moreQ"></summary>
+   <div class="row2"><div><label for="fd" data-t="date"></label><input id="fd" type="date"></div><div><label for="ft" data-t="time"></label><input id="ft" type="time"></div></div>
+   <label for="fn" data-t="note"></label><input id="fn" type="text" maxlength="120" data-tp="notePh">
   </details>
  </form>
  <div class="card" id="goalc">
@@ -123,14 +123,14 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
  <div id="cele"></div>
  <div class="near" id="near" hidden></div>
  <div class="three">
-  <div class="tile"><div class="sub">Aa week</div><div class="num" id="s7">—</div></div>
-  <div class="tile"><div class="sub">Aa mahino</div><div class="num" id="s30">—</div></div>
-  <div class="tile"><div class="sub">Total</div><div class="num" id="sall">—</div></div>
+  <div class="tile"><div class="sub" data-t="thisWeek"></div><div class="num" id="s7">—</div></div>
+  <div class="tile"><div class="sub" data-t="thisMonth"></div><div class="num" id="s30">—</div></div>
+  <div class="tile"><div class="sub" data-t="total"></div><div class="num" id="sall">—</div></div>
  </div>
  <div id="h-home"></div>
- <div class="card dtip"><div class="dtop"><span class="tag">આજની ટિપ</span><span class="sub" id="dtn"></span></div><b id="dtip"></b><div class="sub">કાલે નવી ટિપ આવશે.</div></div>
+ <div class="card dtip"><div class="dtop"><span class="tag" data-t="dailyTip"></span><span class="sub" id="dtn"></span></div><b id="dtip"></b><div class="sub" data-t="newTipTomorrow"></div></div>
  <div class="card rcp" id="rcp"></div>
- <div class="msg"><span class="tag">આજનું મોટિવેશન</span><b id="qt"></b><span id="smart"></span></div>
+ <div class="msg"><span class="tag" data-t="motivation"></span><b id="qt"></b><span id="smart"></span></div>
 </section>
 
 <style>
@@ -142,30 +142,30 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .pr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin-top:12px}
 .pr .tr{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
 .pr .tr i{display:block;height:100%;border-radius:999px}
-.pr .v{font:800 17px Manrope,Inter,'Hind Vadodara',sans-serif;text-align:right}
+.pr .v{font:800 17px Manrope,Inter,'Hind Vadodara','Hind',sans-serif;text-align:right}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .st{background:var(--soft);border-radius:12px;padding:14px}
 .st .num{font-size:22px;font-weight:800;margin-top:2px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px;margin-top:10px}
 .bd{border-radius:12px;padding:14px;background:var(--soft);color:var(--mute)}
 .bd.on{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--hero) 25%,transparent)}.bd.on b{color:#fff}
-.bd b{font-family:Manrope,Inter,'Hind Vadodara',sans-serif;font-size:17px;display:block}
+.bd b{font-family:Manrope,Inter,'Hind Vadodara','Hind',sans-serif;font-size:17px;display:block}
 .bd span{font-size:13px;opacity:.9}
 </style>
 <section id="v-steps" hidden></section>
 
 <section id="v-progress" hidden>
  <div class="card" style="margin-top:20px">
-  <h2 id="chtitle">Tamari journey</h2>
-  <div class="lg"><span><i style="background:var(--hero)"></i>રોજનું વજન</span><span><i style="background:#6366f1"></i>7 દિવસની સરેરાશ</span><span><i style="background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)"></i>ગોલ</span></div>
-  <div class="rng" id="rng"><button type="button" data-d="7" aria-pressed="false">7 divas</button><button type="button" data-d="30" aria-pressed="true">30 divas</button><button type="button" data-d="90" aria-pressed="false">90 divas</button><button type="button" data-d="0" aria-pressed="false">Badhu</button></div>
+  <h2 id="chtitle" data-t="journey"></h2>
+  <div class="lg"><span><i style="background:var(--hero)"></i><span data-t="legendDaily"></span></span><span><i style="background:#6366f1"></i><span data-t="legend7"></span></span><span><i style="background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)"></i><span data-t="legendGoal"></span></span></div>
+  <div class="rng" id="rng"><button type="button" data-d="7" aria-pressed="false" data-t="r7"></button><button type="button" data-d="30" aria-pressed="true" data-t="r30"></button><button type="button" data-d="90" aria-pressed="false" data-t="r90"></button><button type="button" data-d="0" aria-pressed="false" data-t="rAll"></button></div>
   <svg id="chart" role="img" aria-label="Weight chart"></svg>
  </div>
  <div class="card" id="svn"></div>
  <div id="h-prog"></div>
- <div class="card"><h2>Ketla time ma ketlu badlayu</h2><div id="per"></div></div>
- <div class="card"><h2>Analysis</h2><div class="stats" id="stats"></div></div>
- <div class="card"><h2>Milestones</h2><div class="sub" id="bdsum"></div><div class="badges" id="badges"></div></div>
+ <div class="card"><h2 data-t="changeOverTime"></h2><div id="per"></div></div>
+ <div class="card"><h2 data-t="analysis"></h2><div class="stats" id="stats"></div></div>
+ <div class="card"><h2 data-t="milestones"></h2><div class="sub" id="bdsum"></div><div class="badges" id="badges"></div></div>
 </section>
 
 <style>
@@ -180,7 +180,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .chips button[aria-pressed=true]{background:var(--hero);color:#fff;border-color:var(--hero)}
 .fl{list-style:none;margin:0;padding:0}
 .fl li{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.fl .k{font:800 16px Manrope,Inter,'Hind Vadodara',sans-serif;text-align:right;color:var(--hero)}
+.fl .k{font:800 16px Manrope,Inter,'Hind Vadodara','Hind',sans-serif;text-align:right;color:var(--hero)}
 .fl .bar{grid-column:1/-1;height:5px;background:var(--soft);border-radius:9px;overflow:hidden}.fl .bar i{display:block;height:100%;background:var(--hero);border-radius:9px;opacity:.7}
 .sw{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sw .from{color:var(--up)}.sw .to{color:var(--hero);font-weight:600;text-align:right}
@@ -192,42 +192,42 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.stg .st .num{font-size:20px}
 .stl{margin-top:12px;border-radius:12px;padding:14px;background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff}
 .stl .r{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.stl b{font:800 18px Manrope,Inter,sans-serif;white-space:nowrap}
-.tipnow b{display:block;font:700 19px/1.35 Manrope,Inter,'Hind Vadodara',sans-serif;margin-top:6px}
+.tipnow b{display:block;font:700 19px/1.35 Manrope,Inter,'Hind Vadodara','Hind',sans-serif;margin-top:6px}
 </style>
 <section id="v-tips" hidden>
- <div class="card tipnow" style="margin-top:20px"><div class="sub">આ કલાકની ટિપ</div><b id="tipnow"></b></div>
- <div class="card"><h2>આજનો પ્લાન</h2><div class="sub">તમારી પ્રોફાઇલ અને વજન પરથી.</div><div class="plan" id="plan"></div></div>
- <div class="card stp" id="stp"><h2>ચાલવાથી કેટલું ઘટશે?</h2><div class="sub" id="stpsub"></div>
-  <div class="big2" id="stpn">10,000 <small>steps / દિવસ</small></div>
+ <div class="card tipnow" style="margin-top:20px"><div class="sub" data-t="tipNow"></div><b id="tipnow"></b></div>
+ <div class="card"><h2 data-t="todayPlan"></h2><div class="sub" data-t="planSub"></div><div class="plan" id="plan"></div></div>
+ <div class="card stp" id="stp"><h2 data-t="stepsCalcTitle"></h2><div class="sub" id="stpsub"></div>
+  <div class="big2" id="stpn">10,000</div>
   <input type="range" id="stpr" min="2000" max="20000" step="500" value="10000" aria-label="Steps per day">
   <div class="chips" id="stpc"></div>
   <div id="stpo"></div>
  </div>
  <div class="card">
-  <h2>16:8 ફાસ્ટિંગ</h2>
-  <div class="sub">8 કલાક ખાવાનું, 16 કલાક ફાસ્ટિંગ. ફાસ્ટિંગમાં પાણી, ગ્રીન ટી, બ્લેક કૉફી ચાલે.</div>
+  <h2 data-t="fastTitle"></h2>
+  <div class="sub" data-t="fastSub"></div>
   <div class="fast" id="fastbox"><div class="ringb"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" id="fring" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg><span id="fpct"></span></div><div><div class="sub" id="fstate"></div><div class="num" style="font-size:24px;font-weight:800;margin:2px 0" id="fleft"></div><div class="sub" id="fwin"></div></div></div>
-  <div class="frow"><div><label for="fstart">ખાવાનું ક્યારે શરૂ કરો છો?</label><input id="fstart" type="time" value="12:00"></div><button type="button" id="fsave2" class="ghost">Save</button></div>
-  <p class="sub" style="margin-bottom:0">ડાયાબિટીસ, BP કે બીજી દવા ચાલતી હોય તો ફાસ્ટિંગ પહેલાં ડૉક્ટરને પૂછજો.</p>
+  <div class="frow"><div><label for="fstart" data-t="fastStartQ"></label><input id="fstart" type="time" value="12:00"></div><button type="button" id="fsave2" class="ghost" data-t="save"></button></div>
+  <p class="sub" style="margin-bottom:0" data-t="fastWarn"></p>
  </div>
  <div class="card">
-  <h2>ઓછી calories વાળો શાકાહારી ખોરાક</h2>
-  <div class="sub">ઓછીથી વધુ calories ના ક્રમમાં. એક serving ની અંદાજિત calories.</div>
+  <h2 data-t="foodsTitle"></h2>
+  <div class="sub"></div>
   <div class="chips" id="fcat"></div>
   <ul class="fl" id="foods"></ul>
  </div>
- <div class="card"><h2>આ બદલો, calories બચાવો</h2><div id="swaps"></div></div>
+ <div class="card"><h2 data-t="swapsTitle"></h2><div id="swaps"></div></div>
 </section>
 
 <style>
 .hl{list-style:none;margin:0;padding:0}
 .hl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.hl .w{font:800 22px Manrope,Inter,'Hind Vadodara',sans-serif}
+.hl .w{font:800 22px Manrope,Inter,'Hind Vadodara','Hind',sans-serif}
 .hl .acts{grid-row:span 2;display:flex;gap:6px;align-items:center}
 .hl .acts button{min-height:40px;padding:0 14px;font-size:14px}
 </style>
 <section id="v-history" hidden>
- <div class="card" style="margin-top:20px"><h2>Badhi entries</h2><div class="sub">Navi entry sauthi upar.</div><ul class="hl" id="hist"></ul></div>
+ <div class="card" style="margin-top:20px"><h2 data-t="allEntries"></h2><div class="sub" data-t="newestFirst"></div><ul class="hl" id="hist"></ul></div>
 </section>
 
 <style>
@@ -243,55 +243,60 @@ form button[type=submit]{margin-top:16px}
 </style>
 <section id="v-me" hidden>
 <div class="card" id="notifc" style="margin-top:20px">
-  <h2>Reminders ane tips</h2>
-  <div class="sub" id="nstat">Darek 2 kalake (8 AM thi 10 PM) tips, fasting reminder ane goal update.</div>
-  <button type="button" id="nbtn" style="margin-top:14px">Notifications chalu karo</button>
-  <p class="sub" style="margin-bottom:0">iPhone par: pehla Safari ma Share → "Add to Home Screen" karo, pachi e icon thi app kholi ne aa button dabavo.</p>
-  <label for="rwt">Vajan lakhvani yaad (jo entry baaki hoy to)</label>
-  <select id="rwt"><option value="8">Savare 8 vage</option><option value="10">Savare 10 vage</option><option value="12">Bapore 12 vage</option><option value="0">Bandh</option></select>
-  <label class="chk"><input type="checkbox" id="rwa"> Paani ochhu hoy to 12 ane 6 vage yaad apavo</label>
-  <label class="chk"><input type="checkbox" id="rwk"> Dar ravivare saanje 8 vage weekly report</label>
+  <h2 data-t="remindersTitle"></h2>
+  <div class="sub" id="nstat" data-t="nstatDefault"></div>
+  <button type="button" id="nbtn" style="margin-top:14px" data-t="notifOn"></button>
+  <p class="sub" style="margin-bottom:0" data-t="iphoneHelp"></p>
+  <label for="rwt" data-t="rwtLabel"></label>
+  <select id="rwt"><option value="8" data-t="r8"></option><option value="10" data-t="r10"></option><option value="12" data-t="r12"></option><option value="0" data-t="rOff"></option></select>
+  <label class="chk"><input type="checkbox" id="rwa"> <span data-t="rwa"></span></label>
+  <label class="chk"><input type="checkbox" id="rwk"> <span data-t="rwk"></span></label>
+ </div>
+ <div class="card" id="langc">
+  <h2 data-t="langTitle"></h2>
+  <div class="sub" data-t="langSub"></div>
+  <div class="seg seg3" id="lng" style="margin-top:12px"><button type="button" data-l="en" aria-pressed="false">English</button><button type="button" data-l="hi" aria-pressed="false">हिन्दी</button><button type="button" data-l="gu" aria-pressed="false">ગુજરાતી</button></div>
  </div>
  <div class="card" id="thmc">
-  <h2>Dekhav (theme)</h2>
-  <div class="sub">Raat na dark mode aankh mate saru.</div>
-  <div class="seg seg3" id="thm" style="margin-top:12px"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">☀️ Light</button><button type="button" data-t="dark" aria-pressed="false">🌙 Dark</button></div>
+  <h2 data-t="themeTitle"></h2>
+  <div class="sub" data-t="themeSub"></div>
+  <div class="seg seg3" id="thm" style="margin-top:12px"><button type="button" data-th="auto" aria-pressed="true" data-t="auto"></button><button type="button" data-th="light" aria-pressed="false" data-t="light"></button><button type="button" data-th="dark" aria-pressed="false" data-t="dark"></button></div>
  </div>
  <form class="card" id="goalf">
-  <h2>Maro goal</h2>
-  <div class="sub">Jyare pan badlvo hoy tyare badli shako.</div>
-  <label>Mode</label>
-  <div class="seg" id="gmode"><button type="button" data-m="lose" aria-pressed="true">Weight ochhu karvu</button><button type="button" data-m="maintain" aria-pressed="false">Maintain karvu</button></div>
+  <h2 data-t="myGoal"></h2>
+  <div class="sub" data-t="goalSub"></div>
+  <label data-t="mode"></label>
+  <div class="seg" id="gmode"><button type="button" data-m="lose" aria-pressed="true" data-t="loseMode"></button><button type="button" data-m="maintain" aria-pressed="false" data-t="maintainMode"></button></div>
   <div class="row2">
-   <div><label for="gt" id="gtl">Target weight (kg)</label><input id="gt" type="number" step="0.1" placeholder="65"></div>
-   <div id="gdw"><label for="gd">Kyare sudhi?</label><input id="gd" type="date"></div>
-   <div id="grw" hidden><label for="gr">Range ± kg</label><input id="gr" type="number" step="0.1" min="0.2" max="5" placeholder="1"></div>
+   <div><label for="gt" id="gtl"></label><input id="gt" type="number" step="0.1" placeholder="65"></div>
+   <div id="gdw"><label for="gd" data-t="byWhen"></label><input id="gd" type="date"></div>
+   <div id="grw" hidden><label for="gr" data-t="rangeKg"></label><input id="gr" type="number" step="0.1" min="0.2" max="5" placeholder="1"></div>
   </div>
-  <details><summary>Start weight badlvu che?</summary><label for="gs">Start weight (kg)</label><input id="gs" type="number" step="0.1" placeholder="Khali rakho = pehli entry"></details>
-  <button type="submit">Goal save karo</button><span class="saved" id="gsaved"></span>
+  <details><summary data-t="startWQ"></summary><label for="gs" data-t="startW"></label><input id="gs" type="number" step="0.1" data-tp="startWPh"></details>
+  <button type="submit" data-t="saveGoal"></button><span class="saved" id="gsaved"></span>
  </form>
  <form class="card" id="hpf">
-  <h2>Health profile</h2>
+  <h2 data-t="healthProfile"></h2>
   <div class="row2">
-   <div><label for="pn">Naam</label><input id="pn" type="text" maxlength="40"></div>
-   <div><label for="pa">Umar</label><input id="pa" type="number" min="10" max="100"></div>
+   <div><label for="pn" data-t="name"></label><input id="pn" type="text" maxlength="40"></div>
+   <div><label for="pa" data-t="age"></label><input id="pa" type="number" min="10" max="100"></div>
   </div>
   <div class="row2">
-   <div><label for="ps">Gender</label><select id="ps"><option value="m">Male</option><option value="f">Female</option></select></div>
-   <div><label for="ph">Height (cm)</label><input id="ph" type="number" min="100" max="230"></div>
+   <div><label for="ps" data-t="gender"></label><select id="ps"><option value="m" data-t="male"></option><option value="f" data-t="female"></option></select></div>
+   <div><label for="ph" data-t="heightCm"></label><input id="ph" type="number" min="100" max="230"></div>
   </div>
-  <label for="pact">Roj ni activity</label>
-  <select id="pact"><option value="1.2">Mostly bethela (desk / clinic)</option><option value="1.375">Thodi: week ma 1–3 divas walk/exercise</option><option value="1.55">Moderate: week ma 3–5 divas</option><option value="1.725">Bahu active: roj</option></select>
+  <label for="pact" data-t="activity"></label>
+  <select id="pact"><option value="1.2" data-t="act1"></option><option value="1.375" data-t="act2"></option><option value="1.55" data-t="act3"></option><option value="1.725" data-t="act4"></option></select>
   <div class="hres" id="hres"></div>
-  <p class="sub">Mifflin–St Jeor formula parthi andaaj. Medical advice nathi.</p>
-  <button type="submit">Profile save karo</button><span class="saved" id="psaved"></span>
+  <p class="sub" data-t="formula"></p>
+  <button type="submit" data-t="saveProfile"></button><span class="saved" id="psaved"></span>
  </form>
  <div class="card" id="bkc">
-  <h2>Backup</h2>
-  <div class="sub">Tamaro badho data (entries, goal, profile) ek file ma save karo. Jarur pade to e file thi pachho lavo.</div>
-  <div class="frow"><button type="button" id="bkdl">Backup download karo</button><label class="bkin" for="bkin">Backup thi restore karo</label><input type="file" id="bkin" accept=".json,application/json" hidden></div>
+  <h2 data-t="backupTitle"></h2>
+  <div class="sub" data-t="backupSub"></div>
+  <div class="frow"><button type="button" id="bkdl" data-t="backupDl"></button><label class="bkin" for="bkin" data-t="backupRestore"></label><input type="file" id="bkin" accept=".json,application/json" hidden></div>
  </div>
- <div class="card" id="acct" hidden><div class="sub" id="acctname"></div><button type="button" class="ghost" id="logout" style="margin-top:10px">Logout</button></div>
+ <div class="card" id="acct" hidden><div class="sub" id="acctname"></div><button type="button" class="ghost" id="logout" style="margin-top:10px" data-t="logout"></button></div>
 </section>
 </main>
 
@@ -307,24 +312,28 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 .login button{background:#fff;color:#1f1715;min-height:54px;padding:0 28px;font-size:17px}
 </style>
 <nav class="tabs">
- <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
- <a href="#steps" data-v="steps"><svg viewBox="0 0 24 24"><path d="M7 3c1.7 0 2.5 1.8 2.5 4.2S8.6 12 7.4 12 5 10.6 5 7.6 5.4 3 7 3zM5.5 14.5h4l-.4 2.6c-.2 1.3-1.1 2.2-2.2 2.2-1.3 0-1.9-1.2-1.6-2.5zM17 7c1.6 0 2 2.6 2 4.6s-1.2 4.4-2.4 4.4-2.1-1.6-2.1-4S15.3 7 17 7zM14.6 18h4l-.3 1.6c-.2 1.3-1 2.2-2.1 2.2-1.3 0-1.9-1.2-1.6-2.4z"/></svg>Steps</a>
- <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Progress</a>
- <a href="#tips" data-v="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Tips</a>
- <a href="#history" data-v="history"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>History</a>
- <a href="#me" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
+ <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="navHome">Home</span></a>
+ <a href="#steps" data-v="steps"><svg viewBox="0 0 24 24"><path d="M7 3c1.7 0 2.5 1.8 2.5 4.2S8.6 12 7.4 12 5 10.6 5 7.6 5.4 3 7 3zM5.5 14.5h4l-.4 2.6c-.2 1.3-1.1 2.2-2.2 2.2-1.3 0-1.9-1.2-1.6-2.5zM17 7c1.6 0 2 2.6 2 4.6s-1.2 4.4-2.4 4.4-2.1-1.6-2.1-4S15.3 7 17 7zM14.6 18h4l-.3 1.6c-.2 1.3-1 2.2-2.1 2.2-1.3 0-1.9-1.2-1.6-2.4z"/></svg><span data-t="navSteps">Steps</span></a>
+ <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span data-t="navProgress">Progress</span></a>
+ <a href="#tips" data-v="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-t="navTips">Tips</span></a>
+ <a href="#history" data-v="history"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-t="navHistory">History</span></a>
+ <a href="#me" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-t="navMe">Me</span></a>
 </nav>
-<div class="toast" id="toast"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
-<div class="login" id="login" hidden><h1>Weight tracker</h1><p>Tamaro data safe rakhva Google thi login karo.</p><button type="button" id="loginbtn">Google thi login karo</button></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button type="button" id="tundo" data-t="undo"></button></div>
+<div class="login" id="login" hidden><h1 data-t="appName">Weight tracker</h1><p data-t="loginSub"></p><button type="button" id="loginbtn" data-t="loginBtn"></button></div>
 
 <script src="firebase-config.js"></script>
 <script src="tips.js"></script>
 <script src="recipes.js"></script>
+<script src="content.en.js"></script>
+<script src="content.hi.js"></script>
+<script src="i18n.js"></script>
 <script src="steps.js"></script>
 <script src="health.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
+const T=(...a)=>I18N.t(...a);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const sg=n=>(n>0?'+':n<0?'−':'')+f1(Math.abs(n));
@@ -333,8 +342,8 @@ const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const tstr=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const parse=s=>{const[a,b]=s.split('T');const[y,m,d]=a.split('-').map(Number);const[h,mi]=(b||'00:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
 const DAY=864e5;
-const fmtD=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
-const fmtDT=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const fmtD=d=>d.toLocaleDateString(I18N.loc,{day:'numeric',month:'short'});
+const fmtDT=d=>d.toLocaleDateString(I18N.loc,{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(I18N.loc,{hour:'numeric',minute:'2-digit'});
 const norm=s=>{s=JSON.parse(JSON.stringify(s||{}));s.profile=s.profile||{};s.goal=s.goal||{};return s};
 
 let dailyArr=[],measArr=[],stepsArr=[],entries=[],settings=norm(),api=null,mode='loading',filled=false,range=30,editId=null,undoE=null,tt,gmode='lose';
@@ -356,7 +365,7 @@ function trend(s){
  return de?nu/de:null;
 }
 function streak(s){const set=new Set(s.map(e=>e.t.slice(0,10)));const d=new Date();if(!set.has(dstr(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
-function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return'hamna j';if(m<60)return m+' min pehla';const h=Math.round(m/60);if(h<24)return h+' kalak pehla';const dd=Math.round(h/24);return dd+' divas pehla'}
+function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return T('justNow');if(m<60)return T('minAgo',m);const h=Math.round(m/60);if(h<24)return T('hrAgo',h);const dd=Math.round(h/24);return T('dayAgo',dd)}
 const chg=(s,days)=>{if(!s.length)return null;const cur=s[s.length-1];const b=days?(atOrBefore(s,parse(cur.t).getTime()-days*DAY)||s[0]):s[0];return b&&b!==cur?cur.w-b.w:null};
 
 const TIPS=GU.tips,FOODS=GU.foods,FCATS=GU.cats,SWAPS=GU.swaps;
@@ -364,10 +373,10 @@ const dayNum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezon
 let fcat='a';
 function kcalPlan(cur){const p=settings.profile,h=+p.height,a=+p.age;if(!(h&&a&&cur))return null;const bmr=10*cur.w+6.25*h-5*a+(p.sex==='f'?-161:5),td=bmr*(+p.act||1.2);return{td:Math.round(td),loss:Math.round(Math.max(p.sex==='f'?1200:1500,td-500))}}
 function fastInfo(){const st=(settings.fast&&settings.fast.start)||'12:00';const[sh,sm]=st.split(':').map(Number);const es=sh*60+sm,ee=(es+480)%1440;const n=new Date(),nm=n.getHours()*60+n.getMinutes();const inEat=es<ee?(nm>=es&&nm<ee):(nm>=es||nm<ee);const fm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);const until=t=>(t-nm+1440)%1440;return{st,eat:inEat,left:inEat?until(ee):until(es),win:fm(es)+' – '+fm(ee)}}
-function renderFast(){const f=fastInfo(),tot=f.eat?480:960,done=tot-f.left,pc=Math.max(0,Math.min(100,done/tot*100));$('fastbox').className='fast'+(f.eat?' eat':'');$('fring').setAttribute('stroke-dashoffset',226.2*(1-pc/100));$('fpct').textContent=Math.round(pc)+'%';$('fstate').textContent=f.eat?'ખાવાનો સમય ચાલુ છે':'ફાસ્ટિંગ ચાલુ છે';$('fleft').textContent=Math.floor(f.left/60)+'h '+pad(f.left%60)+'m બાકી';$('fwin').textContent='ખાવાનો સમય: '+f.win}
+function renderFast(){const f=fastInfo(),tot=f.eat?480:960,done=tot-f.left,pc=Math.max(0,Math.min(100,done/tot*100));$('fastbox').className='fast'+(f.eat?' eat':'');$('fring').setAttribute('stroke-dashoffset',226.2*(1-pc/100));$('fpct').textContent=Math.round(pc)+'%';$('fstate').textContent=f.eat?T('eatingNow'):T('fastingNow');$('fleft').textContent=T('hmLeft',Math.floor(f.left/60),pad(f.left%60));$('fwin').textContent=T('eatWindow',f.win)}
 function renderTips(cur){
  const d=new Date(),dq=Math.floor((d-new Date(d.getFullYear(),0,0))/DAY);$('tipnow').textContent=GU.dayTip(dayNum(),d.getHours()+1).text;
- const k=kcalPlan(cur),pl=[['Calories',k?k.loss+' kcal':'પ્રોફાઇલ ભરો'],['Steps','8,000–10,000'],['પાણી','2.5–3 લિટર'],['ઊંઘ','7–8 કલાક']];
+ const k=kcalPlan(cur),pl=[[T('calories'),k?k.loss+' kcal':T('fillProfile')],[T('stepsW'),'8,000–10,000'],[T('waterW'),T('litres')],[T('sleepW'),T('hours78')]];
  $('plan').innerHTML=pl.map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+esc(b)+'</div></div>').join('');
  $('fcat').innerHTML=FCATS.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===fcat)+'">'+n+'</button>').join('');
  const L=FOODS.filter(x=>fcat==='a'||x[3]===fcat),mx=Math.max(...L.map(x=>x[2]));
@@ -379,99 +388,101 @@ let stepsN=10000;
 function renderSteps(cur){
  const p=settings.profile,h=+p.height,w=cur?cur.w:null;
  $('stpc').innerHTML=[5000,8000,10000,12000,15000].map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+(n===stepsN)+'">'+(n/1000)+'k</button>').join('');
- $('stpn').innerHTML=stepsN.toLocaleString('en-IN')+' <small>steps / દિવસ</small>';$('stpr').value=stepsN;
- if(!(h&&w)){$('stpsub').textContent='Me ટેબમાં height ભરો અને એક વજન ઉમેરો — પછી તમારા માટે ગણતરી દેખાશે.';$('stpo').innerHTML='';return}
+ $('stpn').innerHTML=stepsN.toLocaleString('en-IN')+' <small>'+T('perDay')+'</small>';$('stpr').value=stepsN;
+ if(!(h&&w)){$('stpsub').textContent=T('stepsNeedProfile');$('stpo').innerHTML='';return}
  const bmi=w/((h/100)**2),stride=h*(p.sex==='f'?0.413:0.415)/100,km=stepsN*stride/1000,min=Math.round(stepsN/100),kcal=Math.round(0.5*w*km);
  const day=kcal/7700,wk=day*7*1000,mo=day*30;
- $('stpsub').textContent='તમારું વજન '+f1(w)+' kg · height '+h+' cm · BMI '+bmi.toFixed(1)+' પ્રમાણે ગણતરી.';
+ $('stpsub').textContent=T('stepsBasis',f1(w),h,bmi.toFixed(1));
  const g=settings.goal,tg=g.target?+g.target:null,left=tg&&(g.mode||'lose')==='lose'&&w>tg?w-tg:null;
- $('stpo').innerHTML='<div class="stg">'+[['અંતર',km.toFixed(1)+' km'],['સમય','~'+min+' મિનિટ'],['બળતી calories',kcal+' kcal'],['પગલું દીઠ',(kcal/stepsN).toFixed(3)+' kcal']].map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+b+'</div></div>').join('')+'</div>'+
- '<div class="stl"><div class="r"><span>રોજ</span><b>'+Math.round(day*1000)+' ગ્રામ</b></div><div class="r"><span>1 અઠવાડિયે</span><b>'+Math.round(wk)+' ગ્રામ</b></div><div class="r"><span>1 મહિને</span><b>'+mo.toFixed(2)+' kg</b></div>'+
- (left?'<div class="r"><span>ફક્ત ચાલવાથી '+f1(left)+' kg ઘટાડવા</span><b>~'+Math.ceil(left/day)+' દિવસ</b></div>':'')+'</div>'+
- '<p class="sub" style="margin-bottom:0">આ ફક્ત ચાલવાની વધારાની calories છે (7,700 kcal ≈ 1 kg). સાથે રોજ 500 kcal ઓછું ખાઓ તો દર અઠવાડિયે લગભગ '+Math.round(wk+454)+' ગ્રામ ઘટે. અંદાજિત ગણતરી છે.</p>'}
+ $('stpo').innerHTML='<div class="stg">'+[[T('distance'),km.toFixed(1)+' km'],[T('timeL'),T('minutesApprox',min)],[T('burned'),kcal+' kcal'],[T('perStep'),(kcal/stepsN).toFixed(3)+' kcal']].map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+b+'</div></div>').join('')+'</div>'+
+ '<div class="stl"><div class="r"><span>'+T('daily')+'</span><b>'+T('grams',Math.round(day*1000))+'</b></div><div class="r"><span>'+T('perWeek')+'</span><b>'+T('grams',Math.round(wk))+'</b></div><div class="r"><span>'+T('perMonth')+'</span><b>'+mo.toFixed(2)+' kg</b></div>'+
+ (left?'<div class="r"><span>'+T('walkOnly',f1(left))+'</span><b>'+T('aboutDays',Math.ceil(left/day))+'</b></div>':'')+'</div>'+
+ '<p class="sub" style="margin-bottom:0">'+T('stepsNote',Math.round(wk+454))+'</p>'}
 let rk=0;
 function renderRecipe(){const r=GU.dayRecipe(dayNum(),rk);if(!r)return;
- $('rcp').innerHTML='<span class="rtag">'+(rk?'બીજી રેસીપી':'આજની રેસીપી')+'</span><h3>'+esc(r[0])+'</h3><div class="rmeta"><span>⏱ '+r[3]+' મિનિટ</span><span>🔥 '+r[1]+' kcal / '+esc(r[2])+'</span></div>'+
- '<div class="ring sub"><b>સામગ્રી:</b> '+esc(r[4])+'</div><ol>'+r[5].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
- '<button type="button" class="ghost rnext" id="rnext">બીજી રેસીપી જુઓ</button>'}
+ $('rcp').innerHTML='<span class="rtag">'+(rk?T('otherRecipe'):T('todayRecipe'))+'</span><h3>'+esc(r[0])+'</h3><div class="rmeta"><span>⏱ '+T('minShort',r[3])+'</span><span>🔥 '+r[1]+' kcal / '+esc(r[2])+'</span></div>'+
+ '<div class="ring sub"><b>'+T('ingredients')+'</b> '+esc(r[4])+'</div><ol>'+r[5].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+ '<button type="button" class="ghost rnext" id="rnext">'+T('nextRecipe')+'</button>'}
 let pushApi=null,pushOn=false;
-function renderNotif(){const b=$('nbtn'),s=$('nstat');if(!pushApi){b.hidden=true;s.textContent='Notifications fakt myweighttraker.web.app par login karya pachi chale che.';return}b.hidden=false;
- if(!pushApi.ready){b.disabled=true;s.textContent='Notification setup haju baaki che (VAPID key).';return}
- b.disabled=false;b.textContent=pushOn?'Notifications bandh karo':'Notifications chalu karo';b.className=pushOn?'ghost':'';s.textContent=pushOn?'Chalu che: darek 2 kalake (8 AM – 10 PM) tips ane reminders aavshe.':'Darek 2 kalake (8 AM thi 10 PM) tips, fasting reminder ane goal update.'}
+function renderNotif(){const b=$('nbtn'),s=$('nstat');if(!pushApi){b.hidden=true;s.textContent=T('nstatWebOnly');return}b.hidden=false;
+ if(!pushApi.ready){b.disabled=true;s.textContent=T('nstatVapid');return}
+ b.disabled=false;b.textContent=pushOn?T('notifOff'):T('notifOn');b.className=pushOn?'ghost':'';s.textContent=pushOn?T('nstatOn'):T('nstatDefault')}
 
+function pickLang(){let l=settings.lang||I18N.stored();if(!l){l=entries.some(e=>e.t<'2026-12-18')?'gu':'en';if(mode==='cloud'||mode==='local')I18N.remember(l)}return l}
 function render(){
+ {const L=pickLang();if(L!==I18N.lang)I18N.use(L)}
  const s=sorted(),g=settings.goal,p=settings.profile;
  const cur=s.length?s[s.length-1]:null,st=startW(s),tgt=g.target?+g.target:null,gm=g.mode||'lose',rg=g.range?+g.range:1;
- $('status').textContent=mode==='loading'?'Loading…':mode==='local'?'Aa browser ma j save':'Saved';
- $('hello').textContent=p.name?'Hi '+p.name+', tamaru live weight':'Tamaru live weight';
+ $('status').textContent=mode==='loading'?T('loading'):mode==='local'?T('savedLocal'):T('saved');
+ $('hello').textContent=p.name?T('helloName',p.name):T('hello');
  $('cur').innerHTML=(cur?esc(f1(cur.w)):'--')+'<small>kg</small>';
  const prev=s[s.length-2];
- $('fw').placeholder=cur?f1(cur.w):'00.0';$('last').textContent=cur?('Chhellu weight '+ago(parse(cur.t))+(prev?' · aagal karta '+sg(cur.w-prev.w)+' kg':'')):'Niche weight lakho ane Save dabavo.';
+ $('fw').placeholder=cur?f1(cur.w):'00.0';$('last').textContent=cur?(T('lastAgo',ago(parse(cur.t)))+(prev?T('vsPrev',sg(cur.w-prev.w)):'')):T('lastEmpty');
  // tiles
  [['s7',7],['s30',30],['sall',0]].forEach(([id,d])=>{const v=d?chg(s,d):(cur&&st!=null&&s.length>1?cur.w-st:null);const el=$(id);el.textContent=v==null?'—':sg(v);el.className='num '+(v==null?'':v<=0?'dn':'up')});
  // goal card
  let gh='';
- if(!tgt){gh='<h2>Goal set karo</h2><p class="sub" style="margin:4px 0 12px">Target hoy to journey easy lage.</p><a href="#me"><button type="button" tabindex="-1">Goal set karo</button></a>'}
+ if(!tgt){gh='<h2>'+T('setGoal')+'</h2><p class="sub" style="margin:4px 0 12px">'+T('setGoalSub')+'</p><a href="#me"><button type="button" tabindex="-1">'+T('setGoal')+'</button></a>'}
  else if(gm==='lose'){
   const pc=cur&&st>tgt?Math.max(0,Math.min(100,(st-cur.w)/(st-tgt)*100)):0;
-  const C=226.2;gh='<div class="gwrap"><div class="ringb"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" cx="42" cy="42" r="36" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pc/100))+'"/></svg><span>'+Math.round(pc)+'%</span></div><div><div class="sub">Tamaro goal</div><div class="num" style="font-size:26px;font-weight:800;margin:2px 0 4px">'+esc(f1(tgt))+' kg</div><div class="sub">'+(cur?(cur.w>tgt?'<b style="color:var(--hero)">'+esc(f1(cur.w-tgt))+' kg</b> baaki':'Goal reached!'):'')+(g.date?' · '+esc(fmtD(parse(g.date)))+' sudhi':'')+'</div></div></div>';
+  const C=226.2;gh='<div class="gwrap"><div class="ringb"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" cx="42" cy="42" r="36" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pc/100))+'"/></svg><span>'+Math.round(pc)+'%</span></div><div><div class="sub">'+T('yourGoal')+'</div><div class="num" style="font-size:26px;font-weight:800;margin:2px 0 4px">'+esc(f1(tgt))+' kg</div><div class="sub">'+(cur?(cur.w>tgt?'<b style="color:var(--hero)">'+esc(f1(cur.w-tgt))+' kg</b> '+T('kgLeft'):T('goalReached')):'')+(g.date?T('tillDate',esc(fmtD(parse(g.date)))):'')+'</div></div></div>';
  }else{
   const off=cur?cur.w-tgt:0,inz=Math.abs(off)<=rg;
-  gh='<b>Maintain: '+esc(f1(tgt-rg))+'–'+esc(f1(tgt+rg))+' kg</b><p class="sub" style="margin:6px 0 0">'+(!cur?'':inz?'Tame zone ma cho. Saras!':off>0?'Zone thi '+esc(f1(off-rg))+' kg upar — aa week thodu dhyan.':'Zone thi niche — thodu vadhu khao.')+'</p>';
+  gh='<b>'+T('maintainZone',esc(f1(tgt-rg)),esc(f1(tgt+rg)))+'</b><p class="sub" style="margin:6px 0 0">'+(!cur?'':inz?T('inZone'):off>0?T('aboveZone',esc(f1(off-rg))):T('belowZone'))+'</p>';
  }
  $('goalin').innerHTML=gh;
- $('cele').innerHTML=cur&&tgt&&gm==='lose'&&st>tgt&&cur.w<=tgt?'<div class="cele"><b>Abhinandan! Tame goal pahonchi gaya.</b><br>Have aa weight maintain karo.<br><button type="button" id="tomaint">Maintain mode chalu karo</button></div>':'';
+ $('cele').innerHTML=cur&&tgt&&gm==='lose'&&st>tgt&&cur.w<=tgt?'<div class="cele"><b>'+T('celeTitle')+'</b><br>'+T('celeSub')+'<br><button type="button" id="tomaint">'+T('celeBtn')+'</button></div>':'';
  // message
  const dq=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/DAY);
  $('qt').textContent=QUOTES[dayNum()%QUOTES.length];
- {const t=GU.dayTip(dayNum());$('dtip').textContent=t.text;$('dtn').textContent='ટિપ '+(t.n+1)+' / '+TIPS.length}
+ {const t=GU.dayTip(dayNum());$('dtip').textContent=t.text;$('dtn').textContent=T('tipN',t.n+1,TIPS.length)}
  const w7=chg(s,7);
- $('smart').textContent=!cur?'પહેલી એન્ટ્રી ઉમેરો — સફર આજથી શરૂ.':w7==null?(s.length===1?'પહેલી એન્ટ્રી થઈ ગઈ! રોજ એક જ સમયે વજન કરો.':'સરસ શરૂઆત. થોડા દિવસ નિયમિત વજન કરો.'):w7<-0.05?'છેલ્લા 7 દિવસમાં '+f1(-w7)+' kg ઓછું થયું. આમ જ ચાલુ રાખો!':w7>0.05?'આ અઠવાડિયે '+f1(w7)+' kg વધ્યું — કોઈ વાંધો નહીં. આજે પાણી વધારે અને એક ચાલ.':'આ અઠવાડિયે વજન સ્થિર છે. સ્થિર રહેવું પણ એક આવડત છે.';
- const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>ટાર્ગેટ નજીક છે!</b>ફક્ત '+esc(f1(nr))+' kg બાકી. આ અઠવાડિયે calories અને steps પર ધ્યાન — તમે કરી શકો છો.';
+ $('smart').textContent=!cur?T('smartFirst'):w7==null?(s.length===1?T('smartOne'):T('smartFew')):w7<-0.05?T('smartDown',f1(-w7)):w7>0.05?T('smartUp',f1(w7)):T('smartFlat');
+ const nb=$('near'),nr=cur&&tgt&&gm==='lose'?cur.w-tgt:null;nb.hidden=!(nr>0&&nr<=2);if(!nb.hidden)nb.innerHTML='<b>'+T('nearTitle')+'</b>'+T('nearBody',esc(f1(nr)));
  renderRecipe();renderSteps(cur);if(self.STEPS)STEPS.render({steps:stepsArr,settings,cur,flash,save:putStep,del:delStep,setGoal:g=>{settings.stepGoal=g;saveSettings()}});if(self.HEALTH){const kp=kcalPlan(cur);HEALTH.render({daily:dailyArr,meas:measArr,steps:stepsArr,weights:s,settings,cur,flash,kcalTarget:kp?((settings.goal.mode||'lose')==='lose'?kp.loss:kp.td):null,saveDaily:putDaily,saveMeas:putMeas,delMeas:delMeas,setSettings:o=>{Object.assign(settings,o);saveSettings()}})}renderPrefs();renderProgress(s,st,tgt,gm);renderHist(s);renderHealth(cur);renderTips(cur);renderNotif();draw();
 }
 
 function renderProgress(s,st,tgt,gm){
- const P=[['1 week',7],['1 mahino',30],['3 mahina',90],['Start thi',0]];
+ const P=[[T('p1w'),7],[T('p1m'),30],[T('p3m'),90],[T('pStart'),0]];
  const rows=P.map(([n,d])=>({n,v:d?chg(s,d):(s.length>1?s[s.length-1].w-s[0].w:null)}));
  const mx=Math.max(.5,...rows.map(r=>Math.abs(r.v||0)));
- $('per').innerHTML=rows.map(r=>'<div class="pr"><span>'+r.n+'</span>'+(r.v==null?'<span class="sub">Haju data ochhu</span><span></span>':'<div class="tr"><i style="width:'+(Math.abs(r.v)/mx*100)+'%;background:var('+(r.v<=0?'--acc':'--up')+')"></i></div><span class="v '+(r.v<=0?'dn':'up')+'">'+sg(r.v)+'</span>')+'</div>').join('');
- {const el=$('svn');if(s.length<2||st==null){el.innerHTML='<h2>શરૂઆત vs આજે</h2><p class="sub" style="margin:6px 0 0">બે એન્ટ્રી પછી અહીં સરખામણી દેખાશે.</p>'}else{
+ $('per').innerHTML=rows.map(r=>'<div class="pr"><span>'+r.n+'</span>'+(r.v==null?'<span class="sub">'+T('notEnough')+'</span><span></span>':'<div class="tr"><i style="width:'+(Math.abs(r.v)/mx*100)+'%;background:var('+(r.v<=0?'--acc':'--up')+')"></i></div><span class="v '+(r.v<=0?'dn':'up')+'">'+sg(r.v)+'</span>')+'</div>').join('');
+ {const el=$('svn');if(s.length<2||st==null){el.innerHTML='<h2>'+T('startVsToday')+'</h2><p class="sub" style="margin:6px 0 0">'+T('svnEmpty')+'</p>'}else{
   const a=s[0],b=s[s.length-1],h=+settings.profile.height,bmi=w=>h?(w/((h/100)**2)).toFixed(1):null,d=b.w-st,pc=d/st*100,days=Math.max(0,Math.round((parse(b.t)-parse(a.t))/DAY));
   const bx=(c,t,w,dt)=>'<div class="bx'+c+'"><div class="sub">'+t+'</div><div class="num">'+esc(f1(w))+' <small style="font-size:14px">kg</small></div><div class="sub">'+esc(fmtD(parse(dt)))+'</div>'+(bmi(w)?'<div class="sub">BMI '+bmi(w)+'</div>':'')+'</div>';
-  el.innerHTML='<h2>શરૂઆત vs આજે</h2>'+'<div class="svn">'+bx('','શરૂઆત',st,a.t)+'<span class="ar">→</span>'+bx(' now','આજે',b.w,b.t)+'</div>'+
-  '<div class="svd'+(d>0?' bad':'')+'"><b>'+sg(d)+' kg</b><span>'+sg(pc)+'% · '+days+' દિવસમાં'+(d<0?' · શાબાશ!':'')+'</span></div>'}}
+  el.innerHTML='<h2>'+T('startVsToday')+'</h2>'+'<div class="svn">'+bx('',T('start'),st,a.t)+'<span class="ar">→</span>'+bx(' now',T('today'),b.w,b.t)+'</div>'+
+  '<div class="svd'+(d>0?' bad':'')+'"><b>'+sg(d)+' kg</b><span>'+sg(pc)+'% · '+T('inDays',days)+(d<0?' · '+T('wellDone'):'')+'</span></div>'}}
  const out=[];
  if(s.length){
   const sl=trend(s),cur=s[s.length-1],ws=s.map(e=>e.w);
-  out.push(['Weekly trend',sl==null?'—':sg(sl*7)+' kg']);
-  if(gm==='lose'&&tgt!=null&&cur.w>tgt)out.push(['Goal kyare?',sl!=null&&sl<-0.005?fmtD(new Date(Date.now()+(cur.w-tgt)/-sl*DAY)):'—']);
-  out.push(['Sauthi ochhu',f1(Math.min(...ws))+' kg'],['Sauthi vadhu',f1(Math.max(...ws))+' kg'],['Total entries',String(s.length)],['Streak',streak(s)+' divas']);
-  if(sl!=null&&sl*7<-1)out.push(['Dhyan aapo','1 kg/week thi fast']);
+  out.push([T('weeklyTrend'),sl==null?'—':sg(sl*7)+' kg']);
+  if(gm==='lose'&&tgt!=null&&cur.w>tgt)out.push([T('goalWhen'),sl!=null&&sl<-0.005?fmtD(new Date(Date.now()+(cur.w-tgt)/-sl*DAY)):'—']);
+  out.push([T('lowest'),f1(Math.min(...ws))+' kg'],[T('highest'),f1(Math.max(...ws))+' kg'],[T('totalEntries'),String(s.length)],[T('streak'),T('nDays',streak(s))]);
+  if(sl!=null&&sl*7<-1)out.push([T('careful'),T('tooFast')]);
  }
- $('stats').innerHTML=out.length?out.map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+esc(b)+'</div></div>').join(''):'<p class="sub">Entries add karo, analysis aavshe.</p>';
+ $('stats').innerHTML=out.length?out.map(([a,b])=>'<div class="st"><div class="sub">'+a+'</div><div class="num">'+esc(b)+'</div></div>').join(''):'<p class="sub">'+T('addEntries')+'</p>';
  const cur=s.length?s[s.length-1].w:null,lost=cur!=null&&st!=null?st-cur:0;
  let maxK=0;{const set=new Set(s.map(e=>e.t.slice(0,10)));for(const d of set){const x=parse(d);x.setDate(x.getDate()-1);if(set.has(dstr(x)))continue;let n=0;const y=parse(d);while(set.has(dstr(y))){n++;y.setDate(y.getDate()+1)}maxK=Math.max(maxK,n)}}
- const B=[['Pehlu step','Pehli entry',s.length>0],['1 kg down','Pehlo kilo gayo',lost>=1],['3 kg down','Kapda dheela',lost>=3],['5 kg down','Moto badlaav',lost>=5],['10 kg down','Kamaal!',lost>=10],['5% halka','Start weight na 5%',st&&lost>=st*.05],['Ardhe raste','Goal no adhdho raasto',tgt!=null&&st>tgt&&lost>=(st-tgt)/2],['Goal reached','Target puro',tgt!=null&&cur!=null&&st>tgt&&cur<=tgt],['7 divas streak','7 divas sathe',maxK>=7],['30 divas streak','Aakho mahino',maxK>=30]];
- $('bdsum').textContent=B.filter(b=>b[2]).length+' / '+B.length+' unlocked';
+ const B=[s.length>0,lost>=1,lost>=3,lost>=5,lost>=10,st&&lost>=st*.05,tgt!=null&&st>tgt&&lost>=(st-tgt)/2,tgt!=null&&cur!=null&&st>tgt&&cur<=tgt,maxK>=7,maxK>=30].map((on,i)=>[...I18N.pair('bd'+(i+1)),on]);
+ $('bdsum').textContent=T('unlocked',B.filter(b=>b[2]).length,B.length);
  $('badges').innerHTML=B.map(b=>'<div class="bd'+(b[2]?' on':'')+'"><b>'+b[0]+'</b><span>'+b[1]+'</span></div>').join('');
 }
 
 function renderHist(s){
- if(!s.length){$('hist').innerHTML='<li class="sub">Haju koi entry nathi.</li>';return}
- $('hist').innerHTML=s.map((e,i)=>({e,d:i?e.w-s[i-1].w:null})).reverse().map(({e,d})=>'<li><div><span class="w">'+esc(f1(e.w))+' kg</span> <span class="'+(d==null?'sub':d<=0?'dn':'up')+'">'+(d==null?'':esc(sg(d)))+'</span></div><div class="acts"><button type="button" class="ghost" data-ed="'+esc(e.id)+'">Edit</button><button type="button" class="ghost" data-del="'+esc(e.id)+'">Delete</button></div><div class="sub">'+esc(fmtDT(parse(e.t)))+(e.note?' · '+esc(e.note):'')+'</div></li>').join('');
+ if(!s.length){$('hist').innerHTML='<li class="sub">'+T('noEntries')+'</li>';return}
+ $('hist').innerHTML=s.map((e,i)=>({e,d:i?e.w-s[i-1].w:null})).reverse().map(({e,d})=>'<li><div><span class="w">'+esc(f1(e.w))+' kg</span> <span class="'+(d==null?'sub':d<=0?'dn':'up')+'">'+(d==null?'':esc(sg(d)))+'</span></div><div class="acts"><button type="button" class="ghost" data-ed="'+esc(e.id)+'">'+T('edit')+'</button><button type="button" class="ghost" data-del="'+esc(e.id)+'">'+T('del')+'</button></div><div class="sub">'+esc(fmtDT(parse(e.t)))+(e.note?' · '+esc(e.note):'')+'</div></li>').join('');
 }
 
 function renderHealth(cur){
  const p=settings.profile,h=+p.height,a=+p.age,w=cur?cur.w:null,out=[];
  if(h&&w){
   const b=w/((h/100)**2);
-  out.push(['BMI',b.toFixed(1)+' · '+(b<18.5?'Underweight':b<25?'Healthy':b<30?'Overweight':'Obese')]);
-  out.push(['Healthy weight',f1(18.5*(h/100)**2)+'–'+f1(24.9*(h/100)**2)+' kg']);
+  out.push(['BMI',b.toFixed(1)+' · '+(b<18.5?T('bmiUnder'):b<25?T('bmiHealthy'):b<30?T('bmiOver'):T('bmiObese'))]);
+  out.push([T('healthyW'),f1(18.5*(h/100)**2)+'–'+f1(24.9*(h/100)**2)+' kg']);
   if(a){const bmr=10*w+6.25*h-5*a+(p.sex==='f'?-161:5),td=bmr*(+p.act||1.2);
-   out.push(['Maintain mate',Math.round(td)+' kcal/divas']);out.push(['Weight loss mate',Math.round(Math.max(p.sex==='f'?1200:1500,td-500))+' kcal/divas'])}
+   out.push([T('maintainKcal'),T('kcalDay',Math.round(td))]);out.push([T('lossKcal'),T('kcalDay',Math.round(Math.max(p.sex==='f'?1200:1500,td-500)))])}
  }
- $('hres').innerHTML=out.length?out.map(([x,y])=>'<div class="st"><div class="sub">'+x+'</div><div class="num" style="font-size:18px">'+esc(y)+'</div></div>').join(''):'<p class="sub" style="grid-column:1/-1">Height, umar ane ek weight nakho — BMI ane calories dekhashe.</p>';
+ $('hres').innerHTML=out.length?out.map(([x,y])=>'<div class="st"><div class="sub">'+x+'</div><div class="num" style="font-size:18px">'+esc(y)+'</div></div>').join(''):'<p class="sub" style="grid-column:1/-1">'+T('profileEmpty')+'</p>';
 }
 
 function draw(){
@@ -480,26 +491,26 @@ function draw(){
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
  let s=sorted();
  if(range&&s.length){const last=parse(s[s.length-1].t).getTime();s=s.filter(e=>last-parse(e.t).getTime()<=range*DAY)}
- if(!s.length){svg.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle">Pehli entry pachi chart dekhashe</text>';return}
+ if(!s.length){svg.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle">'+T('chartEmpty')+'</text>';return}
  const g=settings.goal,tgt=g.target?+g.target:null;
  const ws=s.map(e=>e.w);let lo=Math.min(...ws),hi=Math.max(...ws);
  if(tgt!=null&&tgt>=lo-3&&tgt<=hi+3){lo=Math.min(lo,tgt);hi=Math.max(hi,tgt)}
  const pv=Math.max(.5,(hi-lo)*.15);lo-=pv;hi+=pv;
- const L=40,R=12,T=14,Bm=28,t0=parse(s[0].t).getTime(),t1=parse(s[s.length-1].t).getTime(),span=Math.max(t1-t0,DAY);
- const X=t=>s.length===1?(L+(W-L-R)/2):L+(t-t0)/span*(W-L-R),Y=w=>T+(hi-w)/(hi-lo)*(H-T-Bm);
+ const L=40,R=12,TP=14,Bm=28,t0=parse(s[0].t).getTime(),t1=parse(s[s.length-1].t).getTime(),span=Math.max(t1-t0,DAY);
+ const X=t=>s.length===1?(L+(W-L-R)/2):L+(t-t0)/span*(W-L-R),Y=w=>TP+(hi-w)/(hi-lo)*(H-TP-Bm);
  let o='<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--hero)" stop-opacity=".28"/><stop offset="1" stop-color="var(--hero)" stop-opacity="0"/></linearGradient></defs>';
  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(1)+'</text>'}
- if(tgt!=null&&tgt>=lo&&tgt<=hi){const y=Y(tgt);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(W-R)+'" y="'+(y-6)+'" text-anchor="end" style="fill:var(--acc);font-weight:600">Goal '+tgt.toFixed(1)+'</text>'}
+ if(tgt!=null&&tgt>=lo&&tgt<=hi){const y=Y(tgt);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(W-R)+'" y="'+(y-6)+'" text-anchor="end" style="fill:var(--acc);font-weight:600">'+T('legendGoal')+' '+tgt.toFixed(1)+'</text>'}
  const pts=s.map(e=>[X(parse(e.t).getTime()),Y(e.w)]);
  if(pts.length>1)o+='<path d="M'+pts[0][0]+','+(H-Bm)+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+','+(H-Bm)+'Z" fill="url(#ga)"/>';if(pts.length>1)o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
  if(pts.length<=60)pts.forEach(p=>{o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--card)" stroke="var(--hero)" stroke-width="2"/>'});
- if(s.length>=3){const all=sorted(),av=s.map(e=>{const t=parse(e.t).getTime(),w=all.filter(x=>{const u=parse(x.t).getTime();return u<=t&&u>t-7*DAY});return[X(t),Math.max(T,Math.min(H-Bm,Y(w.reduce((q,x)=>q+x.w,0)/w.length)))]});
+ if(s.length>=3){const all=sorted(),av=s.map(e=>{const t=parse(e.t).getTime(),w=all.filter(x=>{const u=parse(x.t).getTime();return u<=t&&u>t-7*DAY});return[X(t),Math.max(TP,Math.min(H-Bm,Y(w.reduce((q,x)=>q+x.w,0)/w.length)))]});
   o+='<polyline points="'+av.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>'}
  const lp=pts[pts.length-1];o+='<circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="7" fill="var(--hero)"/>';
  o+='<text x="'+L+'" y="'+(H-6)+'">'+esc(fmtD(parse(s[0].t)))+'</text>';
  if(s.length>1)o+='<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(fmtD(parse(s[s.length-1].t)))+'</text>';
  svg.innerHTML=o;
- const sl=trend(sorted());$('chtitle').textContent=sl==null?'Tamari journey':sl<0?'Weekly '+f1(-sl*7)+' kg ochhu thai rahyu che':'Weekly '+f1(sl*7)+' kg vadhi rahyu che';
+ const sl=trend(sorted());$('chtitle').textContent=sl==null?T('journey'):sl<0?T('trendDown',f1(-sl*7)):T('trendUp',f1(sl*7));
 }
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
@@ -516,54 +527,55 @@ function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if
 async function run(f,msg){if(!api){saveLocal();return}try{await f()}catch(e){flash(msg)}}
 function dedupe(keepId){const by={},del=[];entries.forEach(e=>{const d=e.t.slice(0,10);(by[d]=by[d]||[]).push(e)});
  for(const d in by){const g=by[d];if(g.length<2)continue;const keep=(keepId&&g.find(x=>x.id===keepId))||g.slice().sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:a.id<b.id?1:-1)[0];g.forEach(x=>{if(x!==keep)del.push(x.id)})}
- if(del.length){entries=entries.filter(x=>!del.includes(x.id));del.forEach(id=>run(()=>api.del(id),'Delete na thayu'))}return del.length}
-function putEntry(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);dedupe(e.id);render();run(()=>api.put(e),'Save na thayu — internet check karo')}
-function putStep(e){const i=stepsArr.findIndex(x=>x.d===e.d);if(i>=0)stepsArr[i]=e;else stepsArr.push(e);render();run(()=>api.sput(e),'Save na thayu — internet check karo')}
-function putDaily(e){const i=dailyArr.findIndex(x=>x.d===e.d);if(i>=0)dailyArr[i]=e;else dailyArr.push(e);render();run(()=>api.dput(e),'Save na thayu — internet check karo')}
-function putMeas(e){const i=measArr.findIndex(x=>x.d===e.d);if(i>=0)measArr[i]=e;else measArr.push(e);render();run(()=>api.mput(e),'Save na thayu — internet check karo')}
-function delMeas(d){measArr=measArr.filter(x=>x.d!==d);render();run(()=>api.mdel(d),'Delete na thayu')}
-function delStep(d){stepsArr=stepsArr.filter(x=>x.d!==d);render();run(()=>api.sdel(d),'Delete na thayu')}
-function delEntry(id){entries=entries.filter(x=>x.id!==id);render();run(()=>api.del(id),'Delete na thayu')}
-function saveSettings(){render();run(()=>api.set(JSON.parse(JSON.stringify(settings))),'Save na thayu')}
+ if(del.length){entries=entries.filter(x=>!del.includes(x.id));del.forEach(id=>run(()=>api.del(id),T('delFail')))}return del.length}
+function putEntry(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);dedupe(e.id);render();run(()=>api.put(e),T('saveFail'))}
+function putStep(e){const i=stepsArr.findIndex(x=>x.d===e.d);if(i>=0)stepsArr[i]=e;else stepsArr.push(e);render();run(()=>api.sput(e),T('saveFail'))}
+function putDaily(e){const i=dailyArr.findIndex(x=>x.d===e.d);if(i>=0)dailyArr[i]=e;else dailyArr.push(e);render();run(()=>api.dput(e),T('saveFail'))}
+function putMeas(e){const i=measArr.findIndex(x=>x.d===e.d);if(i>=0)measArr[i]=e;else measArr.push(e);render();run(()=>api.mput(e),T('saveFail'))}
+function delMeas(d){measArr=measArr.filter(x=>x.d!==d);render();run(()=>api.mdel(d),T('delFail'))}
+function delStep(d){stepsArr=stepsArr.filter(x=>x.d!==d);render();run(()=>api.sdel(d),T('delFail'))}
+function delEntry(id){entries=entries.filter(x=>x.id!==id);render();run(()=>api.del(id),T('delFail'))}
+function saveSettings(){render();run(()=>api.set(JSON.parse(JSON.stringify(settings))),T('saveFail'))}
 function flash(m,undo){$('tmsg').textContent=m;$('tundo').hidden=!undo;$('toast').className='toast on';clearTimeout(tt);tt=setTimeout(()=>$('toast').className='toast',undo?6000:2500)}
-function setMode(m){gmode=m;document.querySelectorAll('#gmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('gdw').hidden=m!=='lose';$('grw').hidden=m==='lose';$('gtl').textContent=m==='lose'?'Target weight (kg)':'Maintain weight (kg)'}
+function setMode(m){gmode=m;document.querySelectorAll('#gmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('gdw').hidden=m!=='lose';$('grw').hidden=m==='lose';$('gtl').textContent=m==='lose'?T('targetW'):T('maintainW')}
 function fillForms(){if(filled)return;filled=true;const g=settings.goal,p=settings.profile;
  $('gs').value=g.start??'';$('gt').value=g.target??'';$('gd').value=g.date??'';$('gr').value=g.range??'';setMode(g.mode||'lose');
  $('pn').value=p.name??'';$('pa').value=p.age??'';$('ps').value=p.sex||'m';$('ph').value=p.height??'';$('pact').value=p.act||'1.2';$('fstart').value=(settings.fast&&settings.fast.start)||'12:00'}
-function resetAdd(){const n=new Date();$('fw').value='';$('fd').value=dstr(n);$('ft').value=tstr(n);$('fn').value='';editId=null;$('editbar').hidden=true;$('fsave').textContent='Save';$('more').open=false}
+function resetAdd(){const n=new Date();$('fw').value='';$('fd').value=dstr(n);$('ft').value=tstr(n);$('fn').value='';editId=null;$('editbar').hidden=true;$('fsave').textContent=T('save');$('more').open=false}
 
 $('addf').addEventListener('submit',e=>{e.preventDefault();const w=parseFloat($('fw').value);if(!(w>0))return;
  const now=new Date(),d=$('fd').value||dstr(now),t=$('ft').value||tstr(now);
  const ent={id:editId||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),w:Math.round(w*10)/10,t:d+'T'+t,note:$('fn').value.trim().slice(0,120)};
- const was=editId;putEntry(ent);resetAdd();$('fw').blur();flash(was?'Entry update thai':'Saved '+f1(ent.w)+' kg. Shabash!')});
+ const was=editId;putEntry(ent);resetAdd();$('fw').blur();flash(was?T('entryUpdated'):T('savedKg',f1(ent.w)))});
 $('fcancel').addEventListener('click',resetAdd);
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.ed){const x=entries.find(y=>y.id===b.dataset.ed);if(!x)return;location.hash='#home';editId=x.id;$('fw').value=x.w;$('fd').value=x.t.slice(0,10);$('ft').value=x.t.slice(11,16);$('fn').value=x.note||'';$('editbar').hidden=false;$('fsave').textContent='Update';$('more').open=true;setTimeout(()=>$('fw').focus(),50)}
- if(b.dataset.del){undoE=entries.find(y=>y.id===b.dataset.del);delEntry(b.dataset.del);flash('Entry delete thai',true)}});
+ if(b.dataset.ed){const x=entries.find(y=>y.id===b.dataset.ed);if(!x)return;location.hash='#home';editId=x.id;$('fw').value=x.w;$('fd').value=x.t.slice(0,10);$('ft').value=x.t.slice(11,16);$('fn').value=x.note||'';$('editbar').hidden=false;$('fsave').textContent=T('update');$('more').open=true;setTimeout(()=>$('fw').focus(),50)}
+ if(b.dataset.del){undoE=entries.find(y=>y.id===b.dataset.del);delEntry(b.dataset.del);flash(T('entryDeleted'),true)}});
 $('tundo').addEventListener('click',()=>{if(undoE){putEntry(undoE);undoE=null}$('toast').className='toast'});
 $('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('gmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 const num=v=>v===''?null:+v;
 $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcat=b.dataset.c;renderTips(sorted().slice(-1)[0])});
-$('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash('ફાસ્ટિંગનો સમય સેવ થયો')});
-$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),steps:stepsArr,daily:dailyArr,meas:measArr,settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash('Backup file save thai')}catch(e){flash('Download na thayu')}});
+$('fsave2').addEventListener('click',()=>{settings.fast={start:$('fstart').value||'12:00'};saveSettings();flash(T('fastSaved'))});
+$('bkdl').addEventListener('click',()=>{const data=JSON.stringify({app:'weight-tracker',v:1,at:new Date().toISOString(),entries:sorted(),steps:stepsArr,daily:dailyArr,meas:measArr,settings},null,1);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='weight-backup-'+dstr(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();flash(T('backupSaved'))}catch(e){flash(T('dlFail'))}});
 $('bkin').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;let n=0;for(const x of d.entries){if(x&&x.id&&+x.w>0&&typeof x.t==='string'){putEntry({id:String(x.id),w:+x.w,t:x.t.slice(0,16),note:String(x.note||'').slice(0,120)});n++}}if(Array.isArray(d.steps))for(const x of d.steps){if(x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&+x.n>=0)putStep({id:x.d,d:x.d,n:Math.round(+x.n)})}
  const okd=x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d);if(Array.isArray(d.daily))for(const x of d.daily)if(okd(x))putDaily(JSON.parse(JSON.stringify({...x,id:x.d})));if(Array.isArray(d.meas))for(const x of d.meas)if(okd(x))putMeas({...x,id:x.d});
- if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(n+' entries restore thai')}catch(err){flash('Aa sachi backup file nathi')}e.target.value=''});
+ if(d.settings){settings=norm({...settings,...d.settings});filled=false;fillForms();saveSettings()}flash(T('restored',n))}catch(err){flash(T('badBackup'))}e.target.value=''});
 $('stpr').addEventListener('input',e=>{stepsN=+e.target.value;renderSteps(sorted().slice(-1)[0])});
 $('stpc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stepsN=+b.dataset.s;renderSteps(sorted().slice(-1)[0])});
 $('rcp').addEventListener('click',e=>{if(e.target.id!=='rnext')return;rk=(rk+1)%GU.recipes.length;renderRecipe()});
 function applyTheme(t){t=t||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('wt-theme',t)}catch(e){}}
-function renderPrefs(){let t=settings.theme;if(!t)try{t=localStorage.getItem('wt-theme')}catch(e){}t=t||'auto';const r=settings.remind||{};applyTheme(t);document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+function renderPrefs(){let t=settings.theme;if(!t)try{t=localStorage.getItem('wt-theme')}catch(e){}t=t||'auto';const r=settings.remind||{};applyTheme(t);document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));document.querySelectorAll('#lng button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===I18N.lang));$('gtl').textContent=gmode==='lose'?T('targetW'):T('maintainW');if(!editId)$('fsave').textContent=T('save');
  if(document.activeElement!==$('rwt'))$('rwt').value=String(r.weight??8);$('rwa').checked=r.water!==false;$('rwk').checked=r.weekly!==false}
-$('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.t;saveSettings()});
-const saveRemind=()=>{settings.remind={weight:+$('rwt').value,water:$('rwa').checked,weekly:$('rwk').checked};saveSettings();flash('Reminder setting save thayu')};
+$('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.th;saveSettings()});
+$('lng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.lang=b.dataset.l;I18N.remember(b.dataset.l);saveSettings()});
+const saveRemind=()=>{settings.remind={weight:+$('rwt').value,water:$('rwa').checked,weekly:$('rwk').checked};saveSettings();flash(T('remindSaved'))};
 ['rwt','rwa','rwk'].forEach(i=>$(i).addEventListener('change',saveRemind));
 $('nbtn').addEventListener('click',()=>{if(pushApi&&pushApi.ready)(pushOn?pushApi.off():pushApi.on())});
 setInterval(()=>{if(!$('v-tips').hidden)renderFast()},30000);
-$('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:gmode,start:num($('gs').value),target:num($('gt').value),date:$('gd').value||null,range:num($('gr').value)};saveSettings();$('gsaved').textContent='Goal save thayo';setTimeout(()=>$('gsaved').textContent='',2500)});
-$('hpf').addEventListener('submit',e=>{e.preventDefault();settings.profile={name:$('pn').value.trim().slice(0,40),age:num($('pa').value),sex:$('ps').value,height:num($('ph').value),act:$('pact').value};saveSettings();$('psaved').textContent='Profile save thayu';setTimeout(()=>$('psaved').textContent='',2500)});
-$('cele').addEventListener('click',e=>{if(e.target.id!=='tomaint')return;settings.goal={...settings.goal,mode:'maintain',range:settings.goal.range||1};filled=false;fillForms();saveSettings();flash('Maintain mode chalu!')});
+$('goalf').addEventListener('submit',e=>{e.preventDefault();settings.goal={mode:gmode,start:num($('gs').value),target:num($('gt').value),date:$('gd').value||null,range:num($('gr').value)};saveSettings();$('gsaved').textContent=T('goalSaved');setTimeout(()=>$('gsaved').textContent='',2500)});
+$('hpf').addEventListener('submit',e=>{e.preventDefault();settings.profile={name:$('pn').value.trim().slice(0,40),age:num($('pa').value),sex:$('ps').value,height:num($('ph').value),act:$('pact').value};saveSettings();$('psaved').textContent=T('profileSaved');setTimeout(()=>$('psaved').textContent='',2500)});
+$('cele').addEventListener('click',e=>{if(e.target.id!=='tomaint')return;settings.goal={...settings.goal,mode:'maintain',range:settings.goal.range||1};filled=false;fillForms();saveSettings();flash(T('maintOn'))});
 
 function useLocal(){if(mode!=='loading')return;mode='local';api=null;loadLocal();if(dedupe())saveLocal();fillForms();render()}
 
@@ -572,28 +584,28 @@ async function startFirebase(cfg){
  const B='https://www.gstatic.com/firebasejs/10.12.2/';
  const [App,A,F,M]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-messaging.js').catch(()=>null)]);
  const app=App.initializeApp(cfg),auth=A.getAuth(app),fs=F.getFirestore(app);
- $('loginbtn').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>flash('Login na thayu: '+e.code));
+ $('loginbtn').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>flash(T('loginFail',e.code)));
  $('logout').onclick=()=>A.signOut(auth);
  let un=[];
  A.onAuthStateChanged(auth,async u=>{
   un.forEach(f=>f());un=[];entries=[];stepsArr=[];dailyArr=[];measArr=[];settings=norm();filled=false;api=null;
   if(!u){$('login').hidden=false;$('acct').hidden=true;mode='login';render();return}
-  $('login').hidden=true;$('acct').hidden=false;$('acctname').textContent='Login: '+(u.email||u.displayName||'');
+  $('login').hidden=true;$('acct').hidden=false;$('acctname').textContent=T('loginAs',u.email||u.displayName||'');
   const base='users/'+u.uid;
   api={put:e=>F.setDoc(F.doc(fs,base+'/weights/'+e.id),e),del:id=>F.deleteDoc(F.doc(fs,base+'/weights/'+id)),set:s=>F.setDoc(F.doc(fs,base+'/meta/settings'),s),sput:e=>F.setDoc(F.doc(fs,base+'/steps/'+e.d),e),dput:e=>F.setDoc(F.doc(fs,base+'/daily/'+e.d),e),mput:e=>F.setDoc(F.doc(fs,base+'/meas/'+e.d),e),mdel:d=>F.deleteDoc(F.doc(fs,base+'/meas/'+d)),sdel:d=>F.deleteDoc(F.doc(fs,base+'/steps/'+d))};
   un.push(F.onSnapshot(F.collection(fs,base+'/daily'),sn=>{dailyArr=sn.docs.map(d=>d.data());render()},()=>{}));
   un.push(F.onSnapshot(F.collection(fs,base+'/meas'),sn=>{measArr=sn.docs.map(d=>d.data());render()},()=>{}));
   un.push(F.onSnapshot(F.collection(fs,base+'/steps'),sn=>{stepsArr=sn.docs.map(d=>d.data());render()},()=>{}));
-  un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';dedupe();render()},()=>flash('Data load na thayo')));
+  un.push(F.onSnapshot(F.collection(fs,base+'/weights'),sn=>{entries=sn.docs.map(d=>d.data());mode='cloud';dedupe();render()},()=>flash(T('loadFail'))));
   const pref=F.doc(fs,base+'/meta/push'),vk=self.FIREBASE_VAPID_KEY;
   let ok=false;try{ok=!!(M&&'Notification' in window&&'serviceWorker' in navigator&&await M.isSupported())}catch(e){}
   if(ok){
    pushApi={ready:!!vk,
-    on:async()=>{try{const perm=await Notification.requestPermission();if(perm!=='granted'){flash('Browser e permission na aapi');return}
+    on:async()=>{try{const perm=await Notification.requestPermission();if(perm!=='granted'){flash(T('permDenied'));return}
      const reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js');const msg=M.getMessaging(app);
      const token=await M.getToken(msg,{vapidKey:vk,serviceWorkerRegistration:reg});
-     await F.setDoc(pref,{on:true,tz:'Asia/Kolkata',tokens:F.arrayUnion(token),updated:Date.now()},{merge:true});flash('Notifications chalu thai gaya!')}catch(e){flash('Notification chalu na thayu: '+(e.code||e.message))}},
-    off:async()=>{try{await F.setDoc(pref,{on:false,updated:Date.now()},{merge:true});flash('Notifications bandh')}catch(e){flash('Save na thayu')}}};
+     await F.setDoc(pref,{on:true,tz:'Asia/Kolkata',tokens:F.arrayUnion(token),updated:Date.now()},{merge:true});flash(T('notifTurnedOn'))}catch(e){flash(T('notifFail',e.code||e.message))}},
+    off:async()=>{try{await F.setDoc(pref,{on:false,updated:Date.now()},{merge:true});flash(T('notifTurnedOff'))}catch(e){flash(T('saveFail'))}}};
    try{const msg=M.getMessaging(app);M.onMessage(msg,p=>{const n=p.notification||{};flash((n.title||'')+' — '+(n.body||''))})}catch(e){}
    un.push(F.onSnapshot(pref,sn=>{pushOn=!!(sn.exists()&&sn.data().on&&(sn.data().tokens||[]).length);renderNotif()},()=>{}));
   }else{pushApi=null}
@@ -618,9 +630,9 @@ async function startClaude(){
  }catch(e){clearTimeout(timer);useLocal()}
 }
 
-resetAdd();setMode('lose');route();render();
+I18N.use(I18N.stored()||'en');resetAdd();setMode('lose');route();render();
 const cfg=self.FIREBASE_CONFIG;
-if(cfg&&cfg.apiKey)startFirebase(cfg).catch(()=>{flash('Firebase load na thayu');useLocal()});else startClaude();
+if(cfg&&cfg.apiKey)startFirebase(cfg).catch(()=>{flash(T('fbFail'));useLocal()});else startClaude();
 }
 </script>
 </body>
