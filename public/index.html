@@ -111,7 +111,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:
  <form class="card addc" id="addf">
   <div class="editbar" id="editbar" hidden><span data-t="editEntry"></span><button type="button" class="ghost" id="fcancel" data-t="cancel"></button></div>
   <label for="fw" style="margin-top:0" data-t="todayWeight"></label>
-  <div class="addrow"><input id="fw" type="number" step="0.1" min="20" max="400" inputmode="decimal" placeholder="00.0" required><button type="submit" id="fsave">Save</button></div>
+  <div class="addrow"><input id="fw" type="number" step="0.01" min="20" max="400" inputmode="decimal" placeholder="00.00" required><button type="submit" id="fsave">Save</button></div>
   <details id="more"><summary data-t="moreQ"></summary>
    <div class="row2"><div><label for="fd" data-t="date"></label><input id="fd" type="date"></div><div><label for="ft" data-t="time"></label><input id="ft" type="time"></div></div>
    <label for="fn" data-t="note"></label><input id="fn" type="text" maxlength="120" data-tp="notePh">
@@ -268,11 +268,11 @@ form button[type=submit]{margin-top:16px}
   <label data-t="mode"></label>
   <div class="seg" id="gmode"><button type="button" data-m="lose" aria-pressed="true" data-t="loseMode"></button><button type="button" data-m="maintain" aria-pressed="false" data-t="maintainMode"></button></div>
   <div class="row2">
-   <div><label for="gt" id="gtl"></label><input id="gt" type="number" step="0.1" placeholder="65"></div>
+   <div><label for="gt" id="gtl"></label><input id="gt" type="number" step="0.01" inputmode="decimal" placeholder="65"></div>
    <div id="gdw"><label for="gd" data-t="byWhen"></label><input id="gd" type="date"></div>
    <div id="grw" hidden><label for="gr" data-t="rangeKg"></label><input id="gr" type="number" step="0.1" min="0.2" max="5" placeholder="1"></div>
   </div>
-  <details><summary data-t="startWQ"></summary><label for="gs" data-t="startW"></label><input id="gs" type="number" step="0.1" data-tp="startWPh"></details>
+  <details><summary data-t="startWQ"></summary><label for="gs" data-t="startW"></label><input id="gs" type="number" step="0.01" inputmode="decimal" data-tp="startWPh"></details>
   <button type="submit" data-t="saveGoal"></button><span class="saved" id="gsaved"></span>
  </form>
  <form class="card" id="hpf">
@@ -335,7 +335,7 @@ nav.tabs a[aria-current=page]{color:var(--hero);background:var(--tint)}
 const $=i=>document.getElementById(i);
 const T=(...a)=>I18N.t(...a);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const f1=n=>(Math.round(n*100)/100).toFixed(2);
 const sg=n=>(n>0?'+':n<0?'−':'')+f1(Math.abs(n));
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -417,7 +417,7 @@ function render(){
  $('hello').textContent=p.name?T('helloName',p.name):T('hello');
  $('cur').innerHTML=(cur?esc(f1(cur.w)):'--')+'<small>kg</small>';
  const prev=s[s.length-2];
- $('fw').placeholder=cur?f1(cur.w):'00.0';$('last').textContent=cur?(T('lastAgo',ago(parse(cur.t)))+(prev?T('vsPrev',sg(cur.w-prev.w)):'')):T('lastEmpty');
+ $('fw').placeholder=cur?f1(cur.w):'00.00';$('last').textContent=cur?(T('lastAgo',ago(parse(cur.t)))+(prev?T('vsPrev',sg(cur.w-prev.w)):'')):T('lastEmpty');
  // tiles
  [['s7',7],['s30',30],['sall',0]].forEach(([id,d])=>{const v=d?chg(s,d):(cur&&st!=null&&s.length>1?cur.w-st:null);const el=$(id);el.textContent=v==null?'—':sg(v);el.className='num '+(v==null?'':v<=0?'dn':'up')});
  // goal card
@@ -495,12 +495,12 @@ function draw(){
  const g=settings.goal,tgt=g.target?+g.target:null;
  const ws=s.map(e=>e.w);let lo=Math.min(...ws),hi=Math.max(...ws);
  if(tgt!=null&&tgt>=lo-3&&tgt<=hi+3){lo=Math.min(lo,tgt);hi=Math.max(hi,tgt)}
- const pv=Math.max(.5,(hi-lo)*.15);lo-=pv;hi+=pv;
+ const pv=Math.max(.2,(hi-lo)*.15);lo-=pv;hi+=pv;
  const L=40,R=12,TP=14,Bm=28,t0=parse(s[0].t).getTime(),t1=parse(s[s.length-1].t).getTime(),span=Math.max(t1-t0,DAY);
  const X=t=>s.length===1?(L+(W-L-R)/2):L+(t-t0)/span*(W-L-R),Y=w=>TP+(hi-w)/(hi-lo)*(H-TP-Bm);
  let o='<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--hero)" stop-opacity=".28"/><stop offset="1" stop-color="var(--hero)" stop-opacity="0"/></linearGradient></defs>';
- for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(1)+'</text>'}
- if(tgt!=null&&tgt>=lo&&tgt<=hi){const y=Y(tgt);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(W-R)+'" y="'+(y-6)+'" text-anchor="end" style="fill:var(--acc);font-weight:600">'+T('legendGoal')+' '+tgt.toFixed(1)+'</text>'}
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(hi-lo<3?2:1)+'</text>'}
+ if(tgt!=null&&tgt>=lo&&tgt<=hi){const y=Y(tgt);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(W-R)+'" y="'+(y-6)+'" text-anchor="end" style="fill:var(--acc);font-weight:600">'+T('legendGoal')+' '+f1(tgt)+'</text>'}
  const pts=s.map(e=>[X(parse(e.t).getTime()),Y(e.w)]);
  if(pts.length>1)o+='<path d="M'+pts[0][0]+','+(H-Bm)+' L'+pts.map(p=>p.join(',')).join(' L')+' L'+pts[pts.length-1][0]+','+(H-Bm)+'Z" fill="url(#ga)"/>';if(pts.length>1)o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
  if(pts.length<=60)pts.forEach(p=>{o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--card)" stroke="var(--hero)" stroke-width="2"/>'});
@@ -545,7 +545,7 @@ function resetAdd(){const n=new Date();$('fw').value='';$('fd').value=dstr(n);$(
 
 $('addf').addEventListener('submit',e=>{e.preventDefault();const w=parseFloat($('fw').value);if(!(w>0))return;
  const now=new Date(),d=$('fd').value||dstr(now),t=$('ft').value||tstr(now);
- const ent={id:editId||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),w:Math.round(w*10)/10,t:d+'T'+t,note:$('fn').value.trim().slice(0,120)};
+ const ent={id:editId||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),w:Math.round(w*100)/100,t:d+'T'+t,note:$('fn').value.trim().slice(0,120)};
  const was=editId;putEntry(ent);resetAdd();$('fw').blur();flash(was?T('entryUpdated'):T('savedKg',f1(ent.w)))});
 $('fcancel').addEventListener('click',resetAdd);
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
