@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">स्टेप्स सिंक</string>
+    <string name="app_name">वज़न ट्रैकर</string>
     <string name="tagline">फ़ोन के steps अपने-आप वज़न ट्रैकर में भेजता है</string>
     <string name="connected_toast">आपके वज़न ट्रैकर खाते से जुड़ गया</string>
     <string name="not_connected">अभी जुड़ा नहीं है। “Google से साइन इन करें” दबाएँ — वही Google account चुनें जो वेबसाइट पर है।</string>

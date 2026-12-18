@@ -60,6 +60,7 @@ object Sync {
         WorkManager.getInstance(c).cancelUniqueWork("steps-sync")
     }
 
+    fun uid(c: Context) = prefs(c).getString("uid", "") ?: ""
     fun email(c: Context) = prefs(c).getString("email", "") ?: ""
     fun lastSync(c: Context) = prefs(c).getLong("last", 0L)
     fun lastSteps(c: Context) = prefs(c).getLong("lastSteps", -1L)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">સ્ટેપ્સ સિંક</string>
+    <string name="app_name">વજન ટ્રેકર</string>
     <string name="tagline">ફોનના steps આપમેળે વજન ટ્રેકરમાં મોકલે છે</string>
     <string name="connected_toast">તમારા વજન ટ્રેકર account સાથે જોડાઈ ગયું</string>
     <string name="not_connected">હજુ જોડાયું નથી. “Google થી sign in કરો” દબાવો — વેબસાઇટ પર જે Google account છે એ જ પસંદ કરો.</string>

@@ -37,8 +37,8 @@ object GoogleLogin {
         throw Setup("Google client ID not found")
     }
 
-    /** Shows Google's account picker, then signs in to Firebase. Returns the email. */
-    suspend fun signIn(a: Activity): String {
+    /** Shows Google's account picker, then signs in to Firebase. Returns (email, Google ID token). */
+    suspend fun signIn(a: Activity): Pair<String, String> {
         val cid = webClientId()
         val req = GetCredentialRequest.Builder().addCredentialOption(GetSignInWithGoogleOption.Builder(cid).build()).build()
         val cred = CredentialManager.create(a).getCredential(a, req).credential
@@ -55,7 +55,7 @@ object GoogleLogin {
             val j = JSONObject(text)
             val email = j.optString("email")
             Sync.saveAccount(a, j.getString("localId"), j.getString("refreshToken"), API_KEY, PROJECT, email)
-            email
+            email to idToken
         }
     }
 }

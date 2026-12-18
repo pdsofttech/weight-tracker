@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
         googleButton.isEnabled = false
         lifecycleScope.launch {
             try {
-                val email = GoogleLogin.signIn(this@MainActivity)
+                val email = GoogleLogin.signIn(this@MainActivity).first
                 Toast.makeText(this@MainActivity, getString(R.string.connected_as, email), Toast.LENGTH_LONG).show()
                 refresh()
                 if (hasStepsPermission()) { Sync.schedule(this@MainActivity); syncNow(7) } else askPermission()

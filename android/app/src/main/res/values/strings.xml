@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Steps Sync</string>
+    <string name="app_name">Weight Tracker</string>
     <string name="tagline">Sends your phone steps to Weight tracker automatically</string>
     <string name="connected_toast">Connected to your Weight tracker account</string>
     <string name="not_connected">Not connected yet. Tap “Sign in with Google” — use the same Google account as on the website.</string>
