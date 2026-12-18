@@ -106,6 +106,8 @@
   // Inside the Android app (window.WTApp): Google login is done by the phone and shared with this page,
   // logout also signs the phone out, and backup files are saved to the phone's Downloads.
   if (self.WTApp) {
+    // The app already keeps the page above the phone's navigation bar, so no extra bottom space here.
+    var fx = document.createElement('style'); fx.textContent = 'nav.tabs{padding-bottom:6px!important}'; document.head.appendChild(fx);
     var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     var say = function (m) { try { self.WTApp.toast(m); } catch (e) {} };
     document.addEventListener('click', function (e) {
