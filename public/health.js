@@ -11,7 +11,9 @@
   var addD = function (d, k) { var x = new Date(d); x.setDate(x.getDate() + k); return x; };
   var fmt = function (n) { return Math.round(n).toLocaleString('en-IN'); };
   var f1 = function (n) { return (Math.round(n * 10) / 10).toFixed(1); };
+  var f2 = function (n) { return (Math.round(n * 100) / 100).toFixed(2); };
   var sg = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + f1(Math.abs(n)); };
+  var sg2 = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + f2(Math.abs(n)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var sd = function (d) { return d.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }); };
 
@@ -199,10 +201,10 @@
       if (s) { st += s.n; sc++; if (s.n >= sg0) sm++; }
       var x = day(k); if (x) { if (x.water) { wt += x.water; wd++; } if (x.food && x.food.length) { fk += foodTotal(x); fd++; } if (x.sleep) { sl += x.sleep; sd2++; } }
     }
-    var R = [[T('hrWeight'), wch == null ? (last ? f1(last.w) + ' kg' : '—') : sg(wch) + ' kg'], [T('hrSteps'), sc ? fmt(st / sc) : '—'], [T('hrStepsMet'), T('sMetVal', sm)], [T('hrWater'), wd ? T('hGlasses', f1(wt / wd)) : '—'],
+    var R = [[T('hrWeight'), wch == null ? (last ? f2(last.w) + ' kg' : '—') : sg2(wch) + ' kg'], [T('hrSteps'), sc ? fmt(st / sc) : '—'], [T('hrStepsMet'), T('sMetVal', sm)], [T('hrWater'), wd ? T('hGlasses', f1(wt / wd)) : '—'],
       [T('hrFood'), fd ? fmt(fk / fd) + ' kcal' : '—'], [T('hrSleep'), sd2 ? T('hrHours', f1(sl / sd2)) : '—']];
     var good = [], tip = '';
-    if (wch != null && wch < 0) good.push(T('hrGoodW', f1(-wch)));
+    if (wch != null && wch < 0) good.push(T('hrGoodW', f2(-wch)));
     if (sm >= 5) good.push(T('hrGoodS', sm));
     if (wd && wt / wd >= wGoal()) good.push(T('hrGoodWa'));
     if (sd2 && sl / sd2 < 6.5) tip = T('hrTipSleep');
