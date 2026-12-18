@@ -11,8 +11,8 @@ android {
         applicationId 'com.applogic.stepsync'
         minSdk 28
         targetSdk 35
-        versionCode 5
-        versionName '2.0'
+        versionCode 6
+        versionName '2.1'
     }
 
     // The keystore is created and decrypted by the GitHub build (see .github/workflows/android.yml).

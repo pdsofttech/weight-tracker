@@ -17,9 +17,12 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
@@ -37,6 +40,11 @@ class AppActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingSyncUid: String? = null
+    private var syncing = false
+    private val appPrefs by lazy { getSharedPreferences("app", MODE_PRIVATE) }
+    /** True once a sync has worked: from then on the app syncs by itself whenever it is opened. */
+    private fun autoOn() = Sync.isConnected(this) && appPrefs.getBoolean("auto", false)
+    private fun setAuto(v: Boolean) = appPrefs.edit().putBoolean("auto", v).apply()
 
     private val fileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val uris = WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data)
@@ -52,7 +60,8 @@ class AppActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.parseColor("#F97316")
+        // Draw behind the system bars on every Android version; the insets below keep the page clear of them.
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         web = WebView(this)
         with(web.settings) {
             javaScriptEnabled = true
@@ -78,11 +87,41 @@ class AppActivity : ComponentActivity() {
                 return try { fileLauncher.launch(p.createIntent()); true } catch (_: Throwable) { fileCb = null; false }
             }
         }
-        setContentView(web)
+        // Keep the page below the status bar and above the navigation bar (Android 15 draws apps edge to edge).
+        val top = View(this).apply { setBackgroundColor(Color.parseColor("#F97316")) }
+        val bottom = View(this).apply { setBackgroundColor(Color.parseColor("#FFFFFF")) }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(top, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))
+            addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(bottom, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))
+        }
+        root.setOnApplyWindowInsetsListener { _, ins ->
+            val (t, b) = if (Build.VERSION.SDK_INT >= 30) {
+                val i = ins.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime())
+                i.top to i.bottom
+            } else {
+                @Suppress("DEPRECATION")
+                ins.systemWindowInsetTop to ins.systemWindowInsetBottom
+            }
+            top.layoutParams = (top.layoutParams as LinearLayout.LayoutParams).apply { height = t }
+            bottom.layoutParams = (bottom.layoutParams as LinearLayout.LayoutParams).apply { height = b }
+            top.requestLayout(); bottom.requestLayout()
+            ins
+        }
+        setContentView(root)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
         })
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(Sync.SITE)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (autoOn() && System.currentTimeMillis() - Sync.lastSync(this) > 60_000) {
+            val uid = Sync.uid(this)
+            lifecycleScope.launch { if (hasStepsPermission()) doSync(uid, true) else { setAuto(false); reply("__appSync", JSONObject().put("ok", false).put("code", "permission").put("auto", true)) } }
+        }
     }
 
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
@@ -141,20 +180,26 @@ class AppActivity : ComponentActivity() {
         }
     }
 
-    private fun doSync(uid: String) {
+    private fun doSync(uid: String, auto: Boolean = false) {
+        if (syncing) return
+        syncing = true
         lifecycleScope.launch {
             try {
-                val n = Sync.run(this@AppActivity, 7)
+                val n = Sync.run(this@AppActivity, if (auto) 2 else 7)
                 Sync.schedule(this@AppActivity)
-                reply("__appSync", JSONObject().put("ok", true).put("steps", n))
+                setAuto(true)
+                reply("__appSync", JSONObject().put("ok", true).put("steps", n).put("auto", auto))
             } catch (e: Sync.NoPermission) {
-                reply("__appSync", JSONObject().put("ok", false).put("code", "permission"))
+                setAuto(false)
+                reply("__appSync", JSONObject().put("ok", false).put("code", "permission").put("auto", auto))
             } catch (e: Sync.AuthFailed) {
-                Sync.disconnect(this@AppActivity); googleSignIn(uid)
+                setAuto(false)
+                if (auto) reply("__appSync", JSONObject().put("ok", false).put("code", "error").put("auto", true))
+                else { Sync.disconnect(this@AppActivity); googleSignIn(uid) }
             } catch (e: Throwable) {
                 Sync.recordError(this@AppActivity, e.message ?: e.javaClass.simpleName)
-                reply("__appSync", JSONObject().put("ok", false).put("code", "error").put("msg", e.message ?: ""))
-            }
+                reply("__appSync", JSONObject().put("ok", false).put("code", "error").put("msg", e.message ?: "").put("auto", auto))
+            } finally { syncing = false }
         }
     }
 
@@ -178,7 +223,8 @@ class AppActivity : ComponentActivity() {
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
         @JavascriptInterface fun googleSignIn() { runOnUiThread { googleSignIn(null) } }
         @JavascriptInterface fun syncSteps(uid: String) { runOnUiThread { startSync(uid) } }
-        @JavascriptInterface fun signOut() { Sync.disconnect(this@AppActivity) }
+        @JavascriptInterface fun signOut() { setAuto(false); Sync.disconnect(this@AppActivity) }
+        @JavascriptInterface fun isAuto(): Boolean = autoOn()
         @JavascriptInterface fun saveFile(name: String, text: String): Boolean = this@AppActivity.saveFile(name, text)
         @JavascriptInterface fun lastSync(): Long = Sync.lastSync(this@AppActivity)
         @JavascriptInterface fun toast(msg: String) { runOnUiThread { Toast.makeText(this@AppActivity, msg, Toast.LENGTH_SHORT).show() } }
