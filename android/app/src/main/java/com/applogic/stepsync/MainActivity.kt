@@ -37,6 +37,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var permButton: Button
     private lateinit var syncButton: Button
     private lateinit var disconnectButton: Button
+    private lateinit var connectButton: Button
+    private lateinit var stepsCard: View
     private var syncing = false
 
     private val permLauncher = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
@@ -133,6 +135,8 @@ class MainActivity : ComponentActivity() {
         accountText.text = if (connected) getString(R.string.connected_as, Sync.email(this).ifEmpty { "✓" }) else getString(R.string.not_connected)
         disconnectButton.visibility = if (connected) View.VISIBLE else View.GONE
         syncButton.visibility = if (connected) View.VISIBLE else View.GONE
+        connectButton.visibility = if (connected) View.GONE else View.VISIBLE
+        stepsCard.visibility = if (connected) View.VISIBLE else View.GONE
         lifecycleScope.launch {
             val status = sdkStatus()
             val ok = hasStepsPermission()
@@ -142,7 +146,7 @@ class MainActivity : ComponentActivity() {
                 ok -> getString(R.string.hc_ok)
                 else -> getString(R.string.need_permission)
             }
-            permButton.visibility = if (connected && !ok) View.VISIBLE else View.GONE
+            permButton.visibility = if (!ok) View.VISIBLE else View.GONE
         }
         refreshLast()
     }
@@ -196,13 +200,15 @@ class MainActivity : ComponentActivity() {
         disconnectButton = button(getString(R.string.disconnect), false) {
             Sync.disconnect(this); stepsText.text = ""; refresh()
         }
+        connectButton = button(getString(R.string.connect_btn), true) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "#steps"))) }
         val openWeb = button(getString(R.string.open_web), false) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "#steps"))) }
 
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), 0, dp(16), dp(24))
-            addView(card(accountText, healthText, permButton))
-            addView(card(stepsText, lastText, syncButton))
+            addView(card(accountText, healthText, connectButton, permButton))
+            stepsCard = card(stepsText, lastText, syncButton)
+            addView(stepsCard)
             addView(card(text(getString(R.string.how_title), 16f, ink, true), text(getString(R.string.how_text), 14f, mute), openWeb))
             addView(disconnectButton)
         }

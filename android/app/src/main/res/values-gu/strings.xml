@@ -22,4 +22,5 @@
     <string name="how_title">આ કેવી રીતે કામ કરે છે</string>
     <string name="how_text">તમારો ફોન Health Connect માં steps ગણે છે (જેમ કે Google Fit, Samsung Health કે ફોનની health app થી). લગભગ દર કલાકે આ એપ આજનો કુલ આંકડો વાંચીને Steps ટેબમાં મૂકે છે. તમે જાતે લખેલો આંકડો ક્યારેય ઓછો નથી થતો.</string>
     <string name="privacy_text">Steps Sync, Health Connect માંથી ફક્ત તમારા રોજના steps વાંચે છે અને એ આંકડો તમારા પોતાના વજન ટ્રેકર account (myweighttraker.web.app) માં મોકલે છે, જેથી Steps ટેબ આપમેળે ભરાય. એ સિવાય કંઈ વંચાતું, વેચાતું કે share થતું નથી. તમે ગમે ત્યારે એપમાં જોડાણ કાઢી શકો, કે Health Connect માં પરવાનગી હટાવી શકો.</string>
+    <string name="connect_btn">મારું account જોડો</string>
 </resources>

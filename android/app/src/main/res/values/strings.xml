@@ -22,4 +22,5 @@
     <string name="how_title">How it works</string>
     <string name="how_text">Your phone counts steps in Health Connect (for example through Google Fit, Samsung Health or your phone health app). About every hour this app reads today’s total and puts it in the Steps tab. A number you entered by hand is never lowered.</string>
     <string name="privacy_text">Steps Sync reads only your daily step count from Health Connect. It sends that number to your own Weight tracker account (myweighttraker.web.app) so the Steps tab fills in by itself. Nothing else is read, sold or shared. You can disconnect at any time in the app, or remove the permission in Health Connect.</string>
+    <string name="connect_btn">Connect my account</string>
 </resources>
