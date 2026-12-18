@@ -4,6 +4,18 @@
   var DAY = 864e5, ctx = null, view = 7;
   var T = function () { return self.I18N.t.apply(null, arguments); };
   var LOC = function () { return self.I18N.loc; };
+  var AUTO = {
+  sAutoTitle: ['📱 Automatic steps (Android)', '📱 अपने-आप steps (Android)', '📱 આપમેળે steps (Android)'],
+  sAutoSub: ['Install the small Steps Sync app once. About every hour it reads your steps from the phone (Health Connect) and fills them in here by itself.', 'छोटा Steps Sync ऐप एक बार इंस्टॉल करें। लगभग हर घंटे यह फ़ोन (Health Connect) से steps पढ़कर यहाँ अपने-आप भर देगा।', 'નાની Steps Sync એપ એક વાર install કરો. લગભગ દર કલાકે એ ફોન (Health Connect) માંથી steps વાંચીને અહીં આપમેળે ભરી દેશે.'],
+  sAutoDl: ['1. Download the app', '1. ऐप डाउनलोड करें', '1. એપ download કરો'],
+  sAutoConnect: ['2. Connect to my account', '2. मेरे खाते से जोड़ें', '2. મારા account સાથે જોડો'],
+  sAutoNote: ['When Android asks, allow installing from this source once. Your phone must count steps in Health Connect (for example via Google Fit or your phone’s health app). A number you type yourself is never lowered.', 'Android पूछे तो एक बार इस स्रोत से इंस्टॉल की अनुमति दें। फ़ोन को Health Connect में steps गिनने चाहिए (जैसे Google Fit या फ़ोन के हेल्थ ऐप से)। आपका ख़ुद लिखा नंबर कभी कम नहीं होगा।', 'Android પૂછે ત્યારે એક વાર આ source થી install ની પરવાનગી આપો. ફોન Health Connect માં steps ગણતો હોવો જોઈએ (જેમ કે Google Fit કે ફોનની health app થી). તમે જાતે લખેલો આંકડો ક્યારેય ઓછો નહીં થાય.'],
+  sAutoLogin: ['Log in first, then tap Connect.', 'पहले लॉगिन करें, फिर जोड़ें दबाएँ।', 'પહેલાં login કરો, પછી જોડો દબાવો.'],
+  sAutoAndroid: ['Open this page on your Android phone (where the app is installed) and tap Connect there.', 'यह पेज अपने Android फ़ोन पर खोलें (जहाँ ऐप इंस्टॉल है) और वहीं जोड़ें दबाएँ।', 'આ પેજ તમારા Android ફોન પર ખોલો (જ્યાં એપ install છે) અને ત્યાં જ જોડો દબાવો.'],
+  sAutoTag: ['auto', 'ऑटो', 'ઓટો'],
+  };
+  var TA = function (k) { var a = AUTO[k] || [k]; return a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; };
+
   var $ = function (i) { return document.getElementById(i); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var dstr = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -27,6 +39,7 @@
     '.sbad div{border-radius:12px;padding:12px;background:var(--soft);color:var(--mute);font-size:13px}.sbad div b{display:block;font:800 15px Manrope,Inter,\'Hind Vadodara\',\'Hind\',sans-serif}' +
     '.sbad div.on{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff}' +
     '.slist{list-style:none;margin:0;padding:0}.slist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}' +
+    '.sdl{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none}' +
     '.slist b{font:800 17px Manrope,Inter,sans-serif}.slist .acts{display:flex;gap:6px}.slist button{min-height:36px;padding:0 12px;font-size:13px}';
 
   function built() {
@@ -42,7 +55,11 @@
       '<div class="card"><h2 data-t="sMotivation"></h2><div id="schal"></div><ul class="mot" id="smot"></ul></div>' +
       '<div class="card"><h2 data-t="sBadges"></h2><div class="sub" id="sbsum"></div><div class="sbad" id="sbad"></div></div>' +
       '<div class="card"><h2 data-t="sTarget"></h2><div class="sub" data-t="sTargetQ"></div><div class="stin"><input type="number" id="sgoal" min="1000" max="50000" step="500" inputmode="numeric" aria-label="Daily steps goal"><button type="button" id="sgsave" class="ghost" data-t="save"></button></div></div>' +
-      '<div class="card"><h2 data-t="sAll"></h2><ul class="slist" id="slist"></ul></div>';
+      '<div class="card"><h2 data-t="sAll"></h2><ul class="slist" id="slist"></ul></div>' +
+      '<div class="card" id="sauto" hidden><h2 data-ta2="sAutoTitle"></h2><div class="sub" data-ta2="sAutoSub"></div>' +
+      '<a class="sdl" href="stepsync.apk" download="StepsSync.apk" data-ta2="sAutoDl"></a>' +
+      '<button type="button" id="sconnect" data-ta2="sAutoConnect" style="width:100%;margin-top:8px"></button>' +
+      '<p class="sub" style="margin:10px 0 0" data-ta2="sAutoNote"></p></div>';
     self.I18N.statics(sec);
     $('sdate').value = dstr(new Date());
     $('sform').addEventListener('submit', function (e) {
@@ -60,7 +77,22 @@
       if (b.dataset.del) { ctx.del(b.dataset.del); ctx.flash(T('sDeleted')); }
     });
     new ResizeObserver(function () { chart(); }).observe($('schart'));
+    if (self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey) $('sauto').hidden = false;
+    $('sconnect').addEventListener('click', connectApp);
     return true;
+  }
+  // Sends this account to the Steps Sync Android app (stepsync://connect), which then syncs Health Connect steps.
+  function connectApp() {
+    if (!/android/i.test(navigator.userAgent)) { ctx.flash(TA('sAutoAndroid')); return; }
+    var B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js')]).then(function (m) {
+      var apps = m[0].getApps(), u = apps.length ? m[1].getAuth(apps[0]).currentUser : null, cfg = self.FIREBASE_CONFIG || {};
+      if (!u || !u.refreshToken) { ctx.flash(TA('sAutoLogin')); return; }
+      var q = 'u=' + encodeURIComponent(u.uid) + '&t=' + encodeURIComponent(u.refreshToken) + '&k=' + encodeURIComponent(cfg.apiKey) +
+        '&p=' + encodeURIComponent(cfg.projectId) + '&e=' + encodeURIComponent(u.email || '');
+      var fb = encodeURIComponent(location.origin + '/stepsync.apk');
+      location.href = 'intent://connect?' + q + '#Intent;scheme=stepsync;package=com.applogic.stepsync;S.browser_fallback_url=' + fb + ';end';
+    }).catch(function () { ctx.flash(TA('sAutoLogin')); });
   }
   function find(d) { return ctx && ctx.steps.filter(function (x) { return x.d === d; })[0]; }
   function goal() { return (ctx && +ctx.settings.stepGoal) || 10000; }
@@ -90,6 +122,7 @@
 
   function render() {
     if (!ctx || !built()) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#sauto [data-ta2]'), function (el) { el.textContent = TA(el.getAttribute('data-ta2')); });
     memo = {};
     var g0 = goal(), today = new Date(), tp = plan(today), g = tp.tgt, tn = nOn(today), C = 263.9;
     if (document.activeElement !== $('sgoal')) $('sgoal').value = g0;
@@ -115,7 +148,7 @@
     motivate(g, tn, w1, met, ratio, wk, g0);
     badges(g0);
     var L = ctx.steps.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 30);
-    $('slist').innerHTML = L.length ? L.map(function (x) { return '<li><div><b>' + fmt(x.n) + '</b> <span class="sub">' + sd(pd(x.d), { weekday: 'short', day: 'numeric', month: 'short' }) + (function () { var q = plan(pd(x.d)); return (q.met ? ' · ✅' : '') + (q.carryIn ? ' · target ' + fmt(q.tgt) : '') + (q.short ? ' · <span style="color:#d97706;font-weight:700">⏩ ' + fmt(q.short) + ' carry</span>' : ''); })() + '</span></div><div class="acts"><button type="button" class="ghost" data-ed="' + x.d + '">' + T('edit') + '</button><button type="button" class="ghost" data-del="' + x.d + '">' + T('del') + '</button></div></li>'; }).join('') : '<li class="sub">' + T('sNone') + '</li>';
+    $('slist').innerHTML = L.length ? L.map(function (x) { return '<li><div><b>' + fmt(x.n) + '</b> <span class="sub">' + sd(pd(x.d), { weekday: 'short', day: 'numeric', month: 'short' }) + (function () { var q = plan(pd(x.d)); return (x.src === 'auto' ? ' · 🔄 ' + TA('sAutoTag') : '') + (q.met ? ' · ✅' : '') + (q.carryIn ? ' · target ' + fmt(q.tgt) : '') + (q.short ? ' · <span style="color:#d97706;font-weight:700">⏩ ' + fmt(q.short) + ' carry</span>' : ''); })() + '</span></div><div class="acts"><button type="button" class="ghost" data-ed="' + x.d + '">' + T('edit') + '</button><button type="button" class="ghost" data-del="' + x.d + '">' + T('del') + '</button></div></li>'; }).join('') : '<li class="sub">' + T('sNone') + '</li>';
     chart();
   }
 

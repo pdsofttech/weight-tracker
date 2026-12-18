@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">સ્ટેપ્સ સિંક</string>
+    <string name="tagline">ફોનના steps આપમેળે વજન ટ્રેકરમાં મોકલે છે</string>
+    <string name="connected_toast">તમારા વજન ટ્રેકર account સાથે જોડાઈ ગયું</string>
+    <string name="not_connected">હજુ જોડાયું નથી. વેબ એપ ખોલો, Steps ટેબમાં “મારા account સાથે જોડો” દબાવો.</string>
+    <string name="connected_as">જોડાયેલું ✅ %1$s</string>
+    <string name="hc_ok">Health Connect: steps ની પરવાનગી મળી ✅</string>
+    <string name="hc_install">Health Connect install કે update કરવું પડશે. “Steps ની પરવાનગી આપો” દબાવો.</string>
+    <string name="hc_unavailable">આ ફોનમાં Health Connect ઉપલબ્ધ નથી.</string>
+    <string name="need_permission">હજુ steps ની પરવાનગી નથી મળી.</string>
+    <string name="allow_steps">Steps ની પરવાનગી આપો</string>
+    <string name="sync_now">હમણાં sync કરો</string>
+    <string name="syncing">Sync થાય છે…</string>
+    <string name="today_steps">આજે: %1$s steps</string>
+    <string name="sync_failed">Sync ન થયું: %1$s</string>
+    <string name="auth_failed">જોડાણ પૂરું થયું. વેબ એપમાં ફરી “જોડો” દબાવો.</string>
+    <string name="last_sync">છેલ્લું sync: %1$s</string>
+    <string name="last_error">છેલ્લી તકલીફ: %1$s</string>
+    <string name="disconnect">જોડાણ કાઢો</string>
+    <string name="open_web">વજન ટ્રેકર ખોલો</string>
+    <string name="how_title">આ કેવી રીતે કામ કરે છે</string>
+    <string name="how_text">તમારો ફોન Health Connect માં steps ગણે છે (જેમ કે Google Fit, Samsung Health કે ફોનની health app થી). લગભગ દર કલાકે આ એપ આજનો કુલ આંકડો વાંચીને Steps ટેબમાં મૂકે છે. તમે જાતે લખેલો આંકડો ક્યારેય ઓછો નથી થતો.</string>
+    <string name="privacy_text">Steps Sync, Health Connect માંથી ફક્ત તમારા રોજના steps વાંચે છે અને એ આંકડો તમારા પોતાના વજન ટ્રેકર account (myweighttraker.web.app) માં મોકલે છે, જેથી Steps ટેબ આપમેળે ભરાય. એ સિવાય કંઈ વંચાતું, વેચાતું કે share થતું નથી. તમે ગમે ત્યારે એપમાં જોડાણ કાઢી શકો, કે Health Connect માં પરવાનગી હટાવી શકો.</string>
+</resources>
