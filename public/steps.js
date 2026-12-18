@@ -13,6 +13,7 @@
   sAutoLogin: ['Log in first, then tap Connect.', 'पहले लॉगिन करें, फिर जोड़ें दबाएँ।', 'પહેલાં login કરો, પછી જોડો દબાવો.'],
   sAutoAndroid: ['Open this page on your Android phone (where the app is installed) and tap Connect there.', 'यह पेज अपने Android फ़ोन पर खोलें (जहाँ ऐप इंस्टॉल है) और वहीं जोड़ें दबाएँ।', 'આ પેજ તમારા Android ફોન પર ખોલો (જ્યાં એપ install છે) અને ત્યાં જ જોડો દબાવો.'],
   sAutoHere: ['📱 Tap here to connect Steps Sync', '📱 Steps Sync जोड़ने के लिए यहाँ दबाएँ', '📱 Steps Sync જોડવા અહીં દબાવો'],
+  sAutoAgain: ['✅ Logged in — tap once more to connect', '✅ लॉगिन हो गया — जोड़ने के लिए एक बार और दबाएँ', '✅ Login થઈ ગયું — જોડવા માટે એક વાર ફરી દબાવો'],
   sAutoTag: ['auto', 'ऑटो', 'ઓટો'],
   };
   var TA = function (k) { var a = AUTO[k] || [k]; return a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; };
@@ -93,17 +94,30 @@
   // Sends this account to the Steps Sync Android app (stepsync://connect), which then syncs Health Connect steps.
   function connectApp() {
     if (!/android/i.test(navigator.userAgent)) { ctx.flash(TA('sAutoAndroid')); return; }
-    var B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    var B = 'https://www.gstatic.com/firebasejs/10.12.2/', bar = $('sconbar');
+    if (bar) bar.textContent = '⏳ …';
     Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js')]).then(function (m) {
-      var apps = m[0].getApps(), u = apps.length ? m[1].getAuth(apps[0]).currentUser : null, cfg = self.FIREBASE_CONFIG || {};
-      if (!u || !u.refreshToken) { ctx.flash(TA('sAutoLogin')); return; }
-      var q = 'u=' + encodeURIComponent(u.uid) + '&t=' + encodeURIComponent(u.refreshToken) + '&k=' + encodeURIComponent(cfg.apiKey) +
-        '&p=' + encodeURIComponent(cfg.projectId) + '&e=' + encodeURIComponent(u.email || '');
-      var fb = encodeURIComponent(location.origin + '/stepsync.apk');
-      var bar = $('sconbar'); if (bar) bar.remove();
-      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-      location.href = 'intent://connect?' + q + '#Intent;scheme=stepsync;package=com.applogic.stepsync;S.browser_fallback_url=' + fb + ';end';
-    }).catch(function () { ctx.flash(TA('sAutoLogin')); });
+      var apps = m[0].getApps(); if (!apps.length) throw new Error('no app');
+      var auth = m[1].getAuth(apps[0]);
+      // Wait until the login state is known (the page may still be loading).
+      return auth.authStateReady().then(function () {
+        var u = auth.currentUser;
+        if (u && u.refreshToken) return send(u);
+        // Not logged in in this browser: open Google login right here, then ask for one more tap.
+        return m[1].signInWithPopup(auth, new m[1].GoogleAuthProvider()).then(function () {
+          if (bar) bar.textContent = TA('sAutoAgain'); else ctx.flash(TA('sAutoAgain'));
+        });
+      });
+    }).catch(function () { if (bar) bar.textContent = TA('sAutoHere'); ctx.flash(TA('sAutoLogin')); });
+  }
+  function send(u) {
+    var cfg = self.FIREBASE_CONFIG || {};
+    var q = 'u=' + encodeURIComponent(u.uid) + '&t=' + encodeURIComponent(u.refreshToken) + '&k=' + encodeURIComponent(cfg.apiKey) +
+      '&p=' + encodeURIComponent(cfg.projectId) + '&e=' + encodeURIComponent(u.email || '');
+    var fb = encodeURIComponent(location.origin + '/stepsync.apk'), bar = $('sconbar');
+    if (bar) bar.textContent = TA('sAutoHere');
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    location.href = 'intent://connect?' + q + '#Intent;scheme=stepsync;package=com.applogic.stepsync;S.browser_fallback_url=' + fb + ';end';
   }
   function find(d) { return ctx && ctx.steps.filter(function (x) { return x.d === d; })[0]; }
   function goal() { return (ctx && +ctx.settings.stepGoal) || 10000; }
