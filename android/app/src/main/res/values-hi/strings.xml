@@ -3,7 +3,7 @@
     <string name="app_name">स्टेप्स सिंक</string>
     <string name="tagline">फ़ोन के steps अपने-आप वज़न ट्रैकर में भेजता है</string>
     <string name="connected_toast">आपके वज़न ट्रैकर खाते से जुड़ गया</string>
-    <string name="not_connected">अभी जुड़ा नहीं है। वेब ऐप खोलें, Steps टैब में “मेरे खाते से जोड़ें” दबाएँ।</string>
+    <string name="not_connected">अभी जुड़ा नहीं है। नीचे “मेरा account जोड़ें” दबाएँ — वेबसाइट खुलेगी; पूछे तो Google से लॉगिन करें, फिर नीचे वाला नारंगी बटन दबाएँ।</string>
     <string name="connected_as">जुड़ा हुआ ✅ %1$s</string>
     <string name="hc_ok">Health Connect: steps की अनुमति मिली ✅</string>
     <string name="hc_install">Health Connect इंस्टॉल या अपडेट करना होगा। “Steps की अनुमति दें” दबाएँ।</string>

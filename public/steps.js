@@ -12,6 +12,7 @@
   sAutoNote: ['When Android asks, allow installing from this source once. Your phone must count steps in Health Connect (for example via Google Fit or your phone’s health app). A number you type yourself is never lowered.', 'Android पूछे तो एक बार इस स्रोत से इंस्टॉल की अनुमति दें। फ़ोन को Health Connect में steps गिनने चाहिए (जैसे Google Fit या फ़ोन के हेल्थ ऐप से)। आपका ख़ुद लिखा नंबर कभी कम नहीं होगा।', 'Android પૂછે ત્યારે એક વાર આ source થી install ની પરવાનગી આપો. ફોન Health Connect માં steps ગણતો હોવો જોઈએ (જેમ કે Google Fit કે ફોનની health app થી). તમે જાતે લખેલો આંકડો ક્યારેય ઓછો નહીં થાય.'],
   sAutoLogin: ['Log in first, then tap Connect.', 'पहले लॉगिन करें, फिर जोड़ें दबाएँ।', 'પહેલાં login કરો, પછી જોડો દબાવો.'],
   sAutoAndroid: ['Open this page on your Android phone (where the app is installed) and tap Connect there.', 'यह पेज अपने Android फ़ोन पर खोलें (जहाँ ऐप इंस्टॉल है) और वहीं जोड़ें दबाएँ।', 'આ પેજ તમારા Android ફોન પર ખોલો (જ્યાં એપ install છે) અને ત્યાં જ જોડો દબાવો.'],
+  sAutoHere: ['📱 Tap here to connect Steps Sync', '📱 Steps Sync जोड़ने के लिए यहाँ दबाएँ', '📱 Steps Sync જોડવા અહીં દબાવો'],
   sAutoTag: ['auto', 'ऑटो', 'ઓટો'],
   };
   var TA = function (k) { var a = AUTO[k] || [k]; return a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; };
@@ -79,6 +80,14 @@
     new ResizeObserver(function () { chart(); }).observe($('schart'));
     if (self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey) $('sauto').hidden = false;
     $('sconnect').addEventListener('click', connectApp);
+    // Opened from the Steps Sync app (?connect=1): show one big button at the bottom so a single tap connects.
+    if (/[?&]connect=1/.test(location.search) && /android/i.test(navigator.userAgent)) {
+      var bar = document.createElement('button'); bar.type = 'button'; bar.id = 'sconbar';
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:14px;color:#fff;background:linear-gradient(135deg,#F97316,#E11D48);box-shadow:0 8px 24px rgba(0,0,0,.25)';
+      bar.textContent = TA('sAutoHere');
+      bar.addEventListener('click', function () { connectApp(); });
+      document.body.appendChild(bar);
+    }
     return true;
   }
   // Sends this account to the Steps Sync Android app (stepsync://connect), which then syncs Health Connect steps.
@@ -91,6 +100,8 @@
       var q = 'u=' + encodeURIComponent(u.uid) + '&t=' + encodeURIComponent(u.refreshToken) + '&k=' + encodeURIComponent(cfg.apiKey) +
         '&p=' + encodeURIComponent(cfg.projectId) + '&e=' + encodeURIComponent(u.email || '');
       var fb = encodeURIComponent(location.origin + '/stepsync.apk');
+      var bar = $('sconbar'); if (bar) bar.remove();
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       location.href = 'intent://connect?' + q + '#Intent;scheme=stepsync;package=com.applogic.stepsync;S.browser_fallback_url=' + fb + ';end';
     }).catch(function () { ctx.flash(TA('sAutoLogin')); });
   }

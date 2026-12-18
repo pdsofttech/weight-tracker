@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
         disconnectButton = button(getString(R.string.disconnect), false) {
             Sync.disconnect(this); stepsText.text = ""; refresh()
         }
-        connectButton = button(getString(R.string.connect_btn), true) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "#steps"))) }
+        connectButton = button(getString(R.string.connect_btn), true) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "?connect=1#steps"))) }
         val openWeb = button(getString(R.string.open_web), false) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "#steps"))) }
 
         val body = LinearLayout(this).apply {

@@ -3,7 +3,7 @@
     <string name="app_name">Steps Sync</string>
     <string name="tagline">Sends your phone steps to Weight tracker automatically</string>
     <string name="connected_toast">Connected to your Weight tracker account</string>
-    <string name="not_connected">Not connected yet. Open the web app, go to the Steps tab and tap “Connect to my account”.</string>
+    <string name="not_connected">Not connected yet. Tap “Connect my account” below — the website opens; log in with Google if asked, then tap the orange button at the bottom.</string>
     <string name="connected_as">Connected ✅ %1$s</string>
     <string name="hc_ok">Health Connect: step access allowed ✅</string>
     <string name="hc_install">Health Connect needs to be installed or updated. Tap “Allow step access”.</string>

@@ -3,7 +3,7 @@
     <string name="app_name">સ્ટેપ્સ સિંક</string>
     <string name="tagline">ફોનના steps આપમેળે વજન ટ્રેકરમાં મોકલે છે</string>
     <string name="connected_toast">તમારા વજન ટ્રેકર account સાથે જોડાઈ ગયું</string>
-    <string name="not_connected">હજુ જોડાયું નથી. વેબ એપ ખોલો, Steps ટેબમાં “મારા account સાથે જોડો” દબાવો.</string>
+    <string name="not_connected">હજુ જોડાયું નથી. નીચે “મારું account જોડો” દબાવો — વેબસાઇટ ખુલશે; પૂછે તો Google થી login કરો, પછી નીચેનું નારંગી બટન દબાવો.</string>
     <string name="connected_as">જોડાયેલું ✅ %1$s</string>
     <string name="hc_ok">Health Connect: steps ની પરવાનગી મળી ✅</string>
     <string name="hc_install">Health Connect install કે update કરવું પડશે. “Steps ની પરવાનગી આપો” દબાવો.</string>
