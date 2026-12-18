@@ -132,10 +132,12 @@
   function plan(d) {
     var key = dstr(d); if (memo[key]) return memo[key];
     var g = goal(), first = null; ctx.steps.forEach(function (x) { if (!first || x.d < first) first = x.d; });
-    var ms = new Date(d.getFullYear(), d.getMonth(), 1), st = first && pd(first) > ms ? pd(first) : ms, carry = 0, todayK = dstr(new Date()), r = null;
+    // Carry counts only from the day the account was created (signup). Without that date, from the first entry.
+    var todayK = dstr(new Date()), startK = signupK || first || todayK, ms = new Date(d.getFullYear(), d.getMonth(), 1),
+      st = pd(startK) > ms ? pd(startK) : ms, carry = 0, r = null;
     for (var c = new Date(st); c <= d; c = addD(c, 1)) {
       var k = dstr(c), n = nOn(c), tgt = g + carry, live = k === todayK, out = live ? 0 : Math.max(0, tgt - (n || 0));
-      r = { base: g, carryIn: carry, tgt: tgt, n: n, met: (n || 0) >= tgt, short: out, live: live, before: !first || k < first };
+      r = { base: g, carryIn: carry, tgt: tgt, n: n, met: (n || 0) >= tgt, short: out, live: live, before: k < startK };
       if (!memo[k]) memo[k] = r;
       carry = out;
     }
@@ -145,7 +147,19 @@
   function streak() { var d = new Date(), g = goal(); if ((nOn(d) || 0) < g) d = addD(d, -1); var k = 0; while ((nOn(d) || 0) >= g) { k++; d = addD(d, -1); } return k; }
   var sd = function (d, o) { return d.toLocaleDateString(LOC(), o || { day: 'numeric', month: 'short' }); };
 
+  // Signup date of the logged-in account (Firebase), read once per account.
+  var signupK = null, signupUid = null;
+  function loadSignup() {
+    if (!(self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey)) return;
+    var B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js')]).then(function (m) {
+      var apps = m[0].getApps(), u = apps.length ? m[1].getAuth(apps[0]).currentUser : null;
+      if (!u || u.uid === signupUid || !u.metadata || !u.metadata.creationTime) return;
+      signupUid = u.uid; signupK = dstr(new Date(u.metadata.creationTime)); memo = {}; render();
+    }).catch(function () {});
+  }
   function render() {
+    loadSignup();
     if (!ctx || !built()) return;
     Array.prototype.forEach.call(document.querySelectorAll('#sauto [data-ta2]'), function (el) { el.textContent = TA(el.getAttribute('data-ta2')); });
     memo = {};
