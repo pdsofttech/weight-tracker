@@ -15,6 +15,16 @@
   sAutoHere: ['📱 Tap here to connect Steps Sync', '📱 Steps Sync जोड़ने के लिए यहाँ दबाएँ', '📱 Steps Sync જોડવા અહીં દબાવો'],
   sAutoAgain: ['✅ Logged in — tap once more to connect', '✅ लॉगिन हो गया — जोड़ने के लिए एक बार और दबाएँ', '✅ Login થઈ ગયું — જોડવા માટે એક વાર ફરી દબાવો'],
   sAutoLoginBtn: ['🔐 Log in with Google to connect', '🔐 जोड़ने के लिए Google से लॉगिन करें', '🔐 જોડવા માટે Google થી login કરો'],
+  sAppTitle: ['📲 Steps from this phone', '📲 इस फ़ोन से steps', '📲 આ ફોનમાંથી steps'],
+  sAppSub: ['Tap the button to bring today’s steps (and the last 7 days) from your phone into the app and the website.', 'बटन दबाएँ — आज के (और पिछले 7 दिन के) steps फ़ोन से ऐप और वेबसाइट में आ जाएँगे।', 'બટન દબાવો — આજના (અને છેલ્લા 7 દિવસના) steps ફોનમાંથી app અને website માં આવી જશે.'],
+  sAppBtn: ['🔄 Sync steps from phone', '🔄 फ़ोन से steps सिंक करें', '🔄 ફોનમાંથી steps sync કરો'],
+  sAppDone: ['Synced ✅ Today: {0} steps', 'सिंक हो गया ✅ आज: {0} steps', 'Sync થઈ ગયું ✅ આજે: {0} steps'],
+  sAppLast: ['Last sync: {0}', 'पिछला सिंक: {0}', 'છેલ્લું sync: {0}'],
+  sAppPerm: ['Allow “Steps” in Health Connect, then tap Sync again.', 'Health Connect में “Steps” की अनुमति दें, फिर सिंक दबाएँ।', 'Health Connect માં “Steps” ની permission આપો, પછી ફરી Sync દબાવો.'],
+  sAppNoHc: ['Health Connect is needed on this phone. Install or update it, then tap Sync again.', 'इस फ़ोन में Health Connect चाहिए। इसे install/update करें, फिर सिंक दबाएँ।', 'આ ફોનમાં Health Connect જોઈએ. તેને install/update કરો, પછી ફરી Sync દબાવો.'],
+  sAppAcct: ['A different Google account was chosen. Choose the same account you are logged in with here.', 'अलग Google account चुना गया। वही account चुनें जिससे यहाँ लॉगिन है।', 'બીજું Google account પસંદ થયું. અહીં જે account થી login છો એ જ પસંદ કરો.'],
+  sAppNoAcc: ['No Google account on this phone. Add one in phone Settings → Accounts.', 'इस फ़ोन में Google account नहीं है। Settings → Accounts में जोड़ें।', 'આ ફોનમાં Google account નથી. Settings → Accounts માં ઉમેરો.'],
+  sAppFail: ['Sync did not work: {0}', 'सिंक नहीं हुआ: {0}', 'Sync ન થયું: {0}'],
   sAutoTag: ['auto', 'ऑटो', 'ઓટો'],
   };
   var TA = function (k) { var a = AUTO[k] || [k]; return a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; };
@@ -82,9 +92,9 @@
     new ResizeObserver(function () { chart(); }).observe($('schart'));
     if (self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey) $('sauto').hidden = false;
     $('sconnect').addEventListener('click', connectApp);
-    watchAuth();
+    watchAuth(); if (self.WTApp) appCard();
     // Opened from the Steps Sync app (?connect=1): show one big button at the bottom so a single tap connects.
-    if (/[?&]connect=1/.test(location.search) && /android/i.test(navigator.userAgent)) {
+    if (!self.WTApp && /[?&]connect=1/.test(location.search) && /android/i.test(navigator.userAgent)) {
       var bar = document.createElement('button'); bar.type = 'button'; bar.id = 'sconbar';
       bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:14px;color:#fff;background:linear-gradient(135deg,#F97316,#E11D48);box-shadow:0 8px 24px rgba(0,0,0,.25)';
       bar.textContent = '⏳ …';
@@ -92,6 +102,69 @@
       document.body.appendChild(bar); barLabel();
     }
     return true;
+  }
+  // Inside the Android app (window.WTApp): Google login is done by the phone and shared with this page,
+  // logout also signs the phone out, and backup files are saved to the phone's Downloads.
+  if (self.WTApp) {
+    var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    var say = function (m) { try { self.WTApp.toast(m); } catch (e) {} };
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      var lb = t.closest('#loginbtn');
+      if (lb) { e.stopPropagation(); e.preventDefault(); lb.disabled = true; try { self.WTApp.googleSignIn(); } catch (x) { lb.disabled = false; } return; }
+      if (t.closest('#logout')) { try { self.WTApp.signOut(); } catch (x) {} }
+    }, true);
+    self.__appLogin = function (r) {
+      var lb = document.getElementById('loginbtn'); if (lb) lb.disabled = false;
+      if (r && r.ok) {
+        Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js')]).then(function (m) {
+          var A = m[1]; return A.signInWithCredential(A.getAuth(m[0].getApps()[0]), A.GoogleAuthProvider.credential(r.idToken));
+        }).catch(function (e) { say('Login: ' + (e.code || e.message)); });
+      } else if (r && r.code === 'noaccount') say(TA('sAppNoAcc'));
+      else if (r && r.code !== 'cancel') say('Login: ' + (r.msg || r.code));
+    };
+    var aclick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download && /^blob:/.test(this.href)) {
+        var name = this.download;
+        fetch(this.href).then(function (x) { return x.text(); }).then(function (txt) { if (!self.WTApp.saveFile(name, txt)) say('❌'); });
+        return;
+      }
+      return aclick.call(this);
+    };
+  }
+  // Inside the Android app: a "Sync steps" button that reads steps from the phone (Health Connect).
+  function TF(k, v) { return TA(k).replace('{0}', v); }
+  function appLast() {
+    var t = 0; try { t = +self.WTApp.lastSync(); } catch (e) {}
+    var el = $('sapplast'); if (!el) return;
+    el.textContent = t > 0 ? TF('sAppLast', new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '';
+  }
+  function appCard() {
+    $('sauto').hidden = true;
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'sapp';
+    c.innerHTML = '<h2 data-ta2="sAppTitle"></h2><div class="sub" data-ta2="sAppSub"></div>' +
+      '<button type="button" id="sappsync" style="width:100%;margin-top:10px" data-ta2="sAppBtn"></button><div class="sub" id="sapplast" style="margin-top:8px"></div>';
+    $('sform').parentNode.insertBefore(c, $('sform').nextSibling);
+    Array.prototype.forEach.call(c.querySelectorAll('[data-ta2]'), function (el) { el.textContent = TA(el.getAttribute('data-ta2')); });
+    appLast();
+    var btn = $('sappsync');
+    btn.addEventListener('click', function () {
+      var uid = AU.user && AU.user.uid;
+      if (!uid) { ctx && ctx.flash(TA('sAutoLogin').split(',')[0]); return; }
+      btn.disabled = true; btn.textContent = '⏳ …';
+      try { self.WTApp.syncSteps(uid); } catch (e) { btn.disabled = false; btn.textContent = TA('sAppBtn'); }
+    });
+    self.__appSync = function (r) {
+      btn.disabled = false; btn.textContent = TA('sAppBtn'); appLast();
+      if (!ctx || !r) return;
+      if (r.ok) ctx.flash(TF('sAppDone', fmt(r.steps)));
+      else if (r.code === 'permission') ctx.flash(TA('sAppPerm'));
+      else if (r.code === 'nohc') ctx.flash(TA('sAppNoHc'));
+      else if (r.code === 'account') ctx.flash(TA('sAppAcct'));
+      else if (r.code === 'noaccount') ctx.flash(TA('sAppNoAcc'));
+      else if (r.code !== 'cancel') ctx.flash(TF('sAppFail', r.msg || r.code));
+    };
   }
   // Sends this account to the Steps Sync Android app (stepsync://connect), which then syncs Health Connect steps.
   // Login state is watched from page load, so a tap can open the app at once (Chrome only opens apps straight from a tap).
@@ -171,7 +244,7 @@
   function render() {
     loadSignup();
     if (!ctx || !built()) return;
-    Array.prototype.forEach.call(document.querySelectorAll('#sauto [data-ta2]'), function (el) { el.textContent = TA(el.getAttribute('data-ta2')); });
+    Array.prototype.forEach.call(document.querySelectorAll('#sauto [data-ta2], #sapp [data-ta2]'), function (el) { el.textContent = TA(el.getAttribute('data-ta2')); });
     memo = {};
     var g0 = goal(), today = new Date(), tp = plan(today), g = tp.tgt, tn = nOn(today), C = 263.9;
     if (document.activeElement !== $('sgoal')) $('sgoal').value = g0;
