@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var syncButton: Button
     private lateinit var disconnectButton: Button
     private lateinit var connectButton: Button
+    private lateinit var googleButton: Button
     private lateinit var stepsCard: View
     private var syncing = false
 
@@ -74,6 +75,27 @@ class MainActivity : ComponentActivity() {
                 refresh()
                 askPermission()
             }
+        }
+    }
+
+    private fun googleSignIn() {
+        googleButton.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val email = GoogleLogin.signIn(this@MainActivity)
+                Toast.makeText(this@MainActivity, getString(R.string.connected_as, email), Toast.LENGTH_LONG).show()
+                refresh()
+                if (hasStepsPermission()) { Sync.schedule(this@MainActivity); syncNow(7) } else askPermission()
+            } catch (e: androidx.credentials.exceptions.GetCredentialCancellationException) {
+                // user closed the picker
+            } catch (e: androidx.credentials.exceptions.NoCredentialException) {
+                Toast.makeText(this@MainActivity, getString(R.string.google_none), Toast.LENGTH_LONG).show()
+            } catch (e: Throwable) {
+                val m = (e.message ?: e.javaClass.simpleName)
+                Sync.recordError(this@MainActivity, "Google: $m")
+                Toast.makeText(this@MainActivity, getString(R.string.google_fail) + "\n" + m, Toast.LENGTH_LONG).show()
+                refreshLast()
+            } finally { googleButton.isEnabled = true }
         }
     }
 
@@ -136,6 +158,7 @@ class MainActivity : ComponentActivity() {
         disconnectButton.visibility = if (connected) View.VISIBLE else View.GONE
         syncButton.visibility = if (connected) View.VISIBLE else View.GONE
         connectButton.visibility = if (connected) View.GONE else View.VISIBLE
+        googleButton.visibility = if (connected) View.GONE else View.VISIBLE
         stepsCard.visibility = if (connected) View.VISIBLE else View.GONE
         lifecycleScope.launch {
             val status = sdkStatus()
@@ -200,13 +223,14 @@ class MainActivity : ComponentActivity() {
         disconnectButton = button(getString(R.string.disconnect), false) {
             Sync.disconnect(this); stepsText.text = ""; refresh()
         }
-        connectButton = button(getString(R.string.connect_btn), true) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "?connect=1#steps"))) }
+        googleButton = button(getString(R.string.google_btn), true) { googleSignIn() }
+        connectButton = button(getString(R.string.connect_btn), false) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "?connect=1#steps"))) }
         val openWeb = button(getString(R.string.open_web), false) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Sync.SITE + "#steps"))) }
 
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), 0, dp(16), dp(24))
-            addView(card(accountText, healthText, connectButton, permButton))
+            addView(card(accountText, healthText, googleButton, connectButton, permButton))
             stepsCard = card(stepsText, lastText, syncButton)
             addView(stepsCard)
             addView(card(text(getString(R.string.how_title), 16f, ink, true), text(getString(R.string.how_text), 14f, mute), openWeb))

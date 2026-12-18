@@ -3,7 +3,7 @@
     <string name="app_name">Steps Sync</string>
     <string name="tagline">Sends your phone steps to Weight tracker automatically</string>
     <string name="connected_toast">Connected to your Weight tracker account</string>
-    <string name="not_connected">Not connected yet. Tap “Connect my account” below — the website opens; log in with Google if asked, then tap the orange button at the bottom.</string>
+    <string name="not_connected">Not connected yet. Tap “Sign in with Google” — use the same Google account as on the website.</string>
     <string name="connected_as">Connected ✅ %1$s</string>
     <string name="hc_ok">Health Connect: step access allowed ✅</string>
     <string name="hc_install">Health Connect needs to be installed or updated. Tap “Allow step access”.</string>
@@ -22,5 +22,8 @@
     <string name="how_title">How it works</string>
     <string name="how_text">Your phone counts steps in Health Connect (for example through Google Fit, Samsung Health or your phone health app). About every hour this app reads today’s total and puts it in the Steps tab. A number you entered by hand is never lowered.</string>
     <string name="privacy_text">Steps Sync reads only your daily step count from Health Connect. It sends that number to your own Weight tracker account (myweighttraker.web.app) so the Steps tab fills in by itself. Nothing else is read, sold or shared. You can disconnect at any time in the app, or remove the permission in Health Connect.</string>
-    <string name="connect_btn">Connect my account</string>
+    <string name="connect_btn">Connect through the website</string>
+    <string name="google_btn">🔐 Sign in with Google</string>
+    <string name="google_none">No Google account found on this phone. Add one in phone Settings → Accounts.</string>
+    <string name="google_fail">Google sign-in did not work.</string>
 </resources>

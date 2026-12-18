@@ -49,6 +49,12 @@ object Sync {
         return true
     }
 
+    /** Saves an account signed in inside the app (Google sign-in). */
+    fun saveAccount(c: Context, uid: String, rt: String, key: String, project: String, email: String) {
+        prefs(c).edit().putString("uid", uid).putString("rt", rt).putString("key", key).putString("project", project)
+            .putString("email", email).remove("err").apply()
+    }
+
     fun disconnect(c: Context) {
         prefs(c).edit().clear().apply()
         WorkManager.getInstance(c).cancelUniqueWork("steps-sync")
@@ -157,7 +163,7 @@ object Sync {
         if (code != 200) throw Exception("write $code")
     }
 
-    private fun http(method: String, url: String, body: String?, token: String?, type: String?): Pair<Int, String> {
+    internal fun http(method: String, url: String, body: String?, token: String?, type: String?): Pair<Int, String> {
         val con = URL(url).openConnection() as HttpURLConnection
         con.requestMethod = method
         con.connectTimeout = 20000; con.readTimeout = 20000

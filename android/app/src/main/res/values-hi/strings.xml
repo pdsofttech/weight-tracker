@@ -3,7 +3,7 @@
     <string name="app_name">स्टेप्स सिंक</string>
     <string name="tagline">फ़ोन के steps अपने-आप वज़न ट्रैकर में भेजता है</string>
     <string name="connected_toast">आपके वज़न ट्रैकर खाते से जुड़ गया</string>
-    <string name="not_connected">अभी जुड़ा नहीं है। नीचे “मेरा account जोड़ें” दबाएँ — वेबसाइट खुलेगी; पूछे तो Google से लॉगिन करें, फिर नीचे वाला नारंगी बटन दबाएँ।</string>
+    <string name="not_connected">अभी जुड़ा नहीं है। “Google से साइन इन करें” दबाएँ — वही Google account चुनें जो वेबसाइट पर है।</string>
     <string name="connected_as">जुड़ा हुआ ✅ %1$s</string>
     <string name="hc_ok">Health Connect: steps की अनुमति मिली ✅</string>
     <string name="hc_install">Health Connect इंस्टॉल या अपडेट करना होगा। “Steps की अनुमति दें” दबाएँ।</string>
@@ -22,5 +22,8 @@
     <string name="how_title">यह कैसे काम करता है</string>
     <string name="how_text">आपका फ़ोन Health Connect में steps गिनता है (जैसे Google Fit, Samsung Health या फ़ोन के हेल्थ ऐप से)। लगभग हर घंटे यह ऐप आज का कुल पढ़कर Steps टैब में डालता है। आपने ख़ुद जो नंबर लिखा है, वह कभी कम नहीं होता।</string>
     <string name="privacy_text">Steps Sync, Health Connect से सिर्फ़ आपके रोज़ के steps पढ़ता है और वह नंबर आपके अपने वज़न ट्रैकर खाते (myweighttraker.web.app) में भेजता है, ताकि Steps टैब अपने-आप भर जाए। इसके अलावा कुछ नहीं पढ़ा, बेचा या साझा किया जाता। आप कभी भी ऐप में डिस्कनेक्ट कर सकते हैं या Health Connect में अनुमति हटा सकते हैं।</string>
-    <string name="connect_btn">मेरा account जोड़ें</string>
+    <string name="connect_btn">वेबसाइट से जोड़ें</string>
+    <string name="google_btn">🔐 Google से साइन इन करें</string>
+    <string name="google_none">इस फ़ोन में कोई Google account नहीं मिला। फ़ोन Settings → Accounts में जोड़ें।</string>
+    <string name="google_fail">Google साइन इन नहीं हुआ।</string>
 </resources>
