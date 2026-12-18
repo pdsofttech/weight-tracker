@@ -26,7 +26,8 @@ const weekFrom = dayStr(6);
 const isSunday = ist.getUTCDay() === 0;
 const pick = (arr, k = 0) => arr[(((day * 8 + slot + k) * 37) % arr.length + arr.length) % arr.length];
 const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
-const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + f1(Math.abs(n));
+const f2 = n => (Math.round(n * 100) / 100).toFixed(2);
+const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + f2(Math.abs(n));
 const fmt = n => Math.round(n).toLocaleString('en-IN');
 
 // Notification text: [en, hi, gu]
@@ -85,7 +86,7 @@ function weekly(L, st, ws, steps, daily) {
   const base = before || inW[0], last = inW[inW.length - 1];
   const parts = [];
   if (base && last && base !== last) parts.push(tr(L, 'rW', sg(last.w - base.w)));
-  else if (last) parts.push(tr(L, 'rW', f1(last.w)));
+  else if (last) parts.push(tr(L, 'rW', f2(last.w)));
   const sw = steps.filter(s => s.d >= weekFrom && s.d <= todayStr), g = +st.stepGoal || 10000;
   if (sw.length) parts.push(tr(L, 'rS', fmt(sw.reduce((t, s) => t + s.n, 0) / sw.length), sw.filter(s => s.n >= g).length));
   const dw = daily.filter(x => x.d >= weekFrom && x.d <= todayStr);
@@ -109,7 +110,7 @@ function message(L, st, ws, today) {
   const near = s => Math.abs(slot - s) < 1.01;
   const done = cur && cur.t.slice(0, 10) === todayStr;
   const wslot = r.weight == null ? 8 : +r.weight;
-  const toGoal = left > 0 ? tr(L, 'toGoal', f1(left)) : '';
+  const toGoal = left > 0 ? tr(L, 'toGoal', f2(left)) : '';
   const name = p.name ? p.name + ', ' : '';
 
   const tip = GU.dayTip(day);
@@ -122,7 +123,7 @@ function message(L, st, ws, today) {
   if (near(ee)) return { title: tr(L, 'fastStartT'), body: tr(L, 'fastStartB', String(es).padStart(2, '0')) };
   if (near(es)) return { title: tr(L, 'fastEndT'), body: tr(L, 'tryThis', pick(P.meals)) };
   if (left !== null && left > 0 && left <= 2 && (slot === 12 || slot === 18))
-    return { title: tr(L, 'nearT'), body: cap(tr(L, 'nearB', name, f1(left))) };
+    return { title: tr(L, 'nearT'), body: cap(tr(L, 'nearB', name, f2(left))) };
   if (left !== null && left <= 0 && slot === 18) return { title: tr(L, 'doneT'), body: tr(L, 'doneB') };
   if (r.water !== false && (slot === 12 || slot === 18)) {
     const wg = +st.waterGoal || 8, w = (today && today.water) || 0;
