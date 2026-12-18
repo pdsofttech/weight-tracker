@@ -196,15 +196,38 @@ self.GU.health = [
 // Draws the "more health tips" card at the bottom of the Tips tab (app only).
 (function () {
   if (typeof document === 'undefined') return;
-  var H = self.GU.health, cat = 'બધું';
+  var cat = '', box = null;
+  var T = function () { return self.I18N ? self.I18N.t.apply(null, arguments) : arguments[0]; };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function draw(box) {
-    var cats = ['બધું'].concat(H.map(function (x) { return x[0]; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
-    var list = H.filter(function (x) { return cat === 'બધું' || x[0] === cat; });
-    box.innerHTML = '<h2>સ્વાસ્થ્ય માટે વધુ ટિપ્સ</h2><div class="sub">' + H.length + ' ટિપ્સ — વિષય પસંદ કરો.</div>' +
-      '<div class="chips">' + cats.map(function (c) { return '<button type="button" data-hc="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+  function draw() {
+    var H = self.GU.health;
+    var cats = [''].concat(H.map(function (x) { return x[0]; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+    if (cats.indexOf(cat) < 0) cat = '';
+    var list = H.filter(function (x) { return !cat || x[0] === cat; });
+    box.innerHTML = '<h2>' + T('healthTipsTitle') + '</h2><div class="sub">' + T('healthTipsSub', H.length) + '</div>' +
+      '<div class="chips">' + cats.map(function (c) { return '<button type="button" data-hc="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c || T('allCat')) + '</button>'; }).join('') + '</div>' +
       '<ol class="hlist">' + list.map(function (x) { return '<li><span class="hcat">' + esc(x[0]) + '</span>' + esc(x[1]) + '</li>'; }).join('') + '</ol>' +
-      '<p class="sub" style="margin-bottom:0">આ સામાન્ય માહિતી છે, ડૉક્ટરની સલાહનો વિકલ્પ નથી.</p>';
+      '<p class="sub" style="margin-bottom:0">' + T('notDoctor') + '</p>';
+  }
+  function relabel() {
+    var fl = document.getElementById('foods'), fc = fl && fl.closest('.card'), fs = fc && fc.querySelector('.sub');
+    if (fs) fs.textContent = T('foodsSub');
+    var hd = fc && fc.querySelector('.f100');
+    if (hd) hd.innerHTML = '<span>' + T('foodCol') + '</span><span>' + T('per100Col') + '</span>';
+    if (fl) Array.prototype.forEach.call(fl.querySelectorAll('.u'), function (u) { u.remove(); });
+    units();
+  }
+  function units() {
+    var fl = document.getElementById('foods'); if (!fl) return;
+    var liq = {}; self.GU.foods.forEach(function (x) { liq[x[0]] = x[4] ? 'ml' : T('unitG'); });
+    Array.prototype.forEach.call(fl.querySelectorAll('li'), function (li) {
+      var b = li.querySelector('b'), k = li.querySelector('.k');
+      if (!b || !k || k.querySelector('.u')) return;
+      var u = document.createElement('small'); u.className = 'u';
+      u.style.cssText = 'display:block;font-size:10px;font-weight:600;opacity:.7;text-align:right';
+      u.textContent = '/100 ' + (liq[b.textContent] || T('unitG'));
+      k.appendChild(u);
+    });
   }
   function start() {
     var tab = document.getElementById('v-tips');
@@ -215,28 +238,16 @@ self.GU.health = [
       '.hlist li::before{content:counter(h);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--hero);font:700 13px/28px Inter,sans-serif;text-align:center}' +
       '.hcat{display:inline-block;font-size:12px;font-weight:700;color:var(--hero);background:var(--tint);border-radius:999px;padding:1px 8px;margin-right:6px}';
     document.head.appendChild(st);
-    var box = document.createElement('div');
+    box = document.createElement('div');
     box.className = 'card'; box.id = 'htips';
     tab.appendChild(box);
-    box.addEventListener('click', function (e) { var b = e.target.closest('button[data-hc]'); if (!b) return; cat = b.getAttribute('data-hc'); draw(box); });
-    draw(box);
-    var fl = document.getElementById('foods'), fc = fl && fl.closest('.card'), fs = fc && fc.querySelector('.sub');
-    if (fs) fs.textContent = 'મોટો આંકડો = 100 ગ્રામ દીઠ calories (પીણાં માટે 100 ml દીઠ), ઓછીથી વધુ ક્રમમાં. નાના અક્ષરમાં એક serving ગ્રામ / ml સાથે.';
-    if (fc && !fc.querySelector('.f100')) { var hd = document.createElement('div'); hd.className = 'f100 sub'; hd.style.cssText = 'display:flex;justify-content:space-between;margin-top:8px;font-weight:600'; hd.innerHTML = '<span>ખોરાક</span><span>kcal / 100 ગ્રામ કે ml</span>'; fl.parentNode.insertBefore(hd, fl); }
-    if (fl) {
-      var liq = {}; self.GU.foods.forEach(function (x) { liq[x[0]] = x[4] ? 'ml' : 'ગ્રામ'; });
-      var units = function () {
-        Array.prototype.forEach.call(fl.querySelectorAll('li'), function (li) {
-          var b = li.querySelector('b'), k = li.querySelector('.k');
-          if (!b || !k || k.querySelector('.u')) return;
-          var u = document.createElement('small'); u.className = 'u';
-          u.style.cssText = 'display:block;font-size:10px;font-weight:600;opacity:.7;text-align:right';
-          u.textContent = '/100 ' + (liq[b.textContent] || 'ગ્રામ');
-          k.appendChild(u);
-        });
-      };
-      units(); new MutationObserver(units).observe(fl, { childList: true });
-    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button[data-hc]'); if (!b) return; cat = b.getAttribute('data-hc'); draw(); });
+    draw();
+    var fl = document.getElementById('foods'), fc = fl && fl.closest('.card');
+    if (fc && !fc.querySelector('.f100')) { var hd = document.createElement('div'); hd.className = 'f100 sub'; hd.style.cssText = 'display:flex;justify-content:space-between;margin-top:8px;font-weight:600'; fl.parentNode.insertBefore(hd, fl); }
+    relabel();
+    if (fl) new MutationObserver(units).observe(fl, { childList: true });
+    if (self.I18N) self.I18N.on(function () { cat = ''; draw(); relabel(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
