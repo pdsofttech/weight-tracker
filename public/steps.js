@@ -148,6 +148,9 @@
     $('sform').parentNode.insertBefore(c, $('sform').nextSibling);
     Array.prototype.forEach.call(c.querySelectorAll('[data-ta2]'), function (el) { el.textContent = TA(el.getAttribute('data-ta2')); });
     appLast();
+    // Once a sync has worked, the app syncs by itself each time it opens, so the card is not needed.
+    var isAuto = function () { try { return !!(self.WTApp.isAuto && self.WTApp.isAuto()); } catch (e) { return false; } };
+    c.hidden = isAuto();
     var btn = $('sappsync');
     btn.addEventListener('click', function () {
       var uid = AU.user && AU.user.uid;
@@ -157,7 +160,9 @@
     });
     self.__appSync = function (r) {
       btn.disabled = false; btn.textContent = TA('sAppBtn'); appLast();
-      if (!ctx || !r) return;
+      if (!r) return;
+      c.hidden = !!r.ok && isAuto();
+      if (!ctx || (r.auto && r.ok)) return;
       if (r.ok) ctx.flash(TF('sAppDone', fmt(r.steps)));
       else if (r.code === 'permission') ctx.flash(TA('sAppPerm'));
       else if (r.code === 'nohc') ctx.flash(TA('sAppNoHc'));
