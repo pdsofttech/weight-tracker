@@ -107,7 +107,9 @@ class AppActivity : ComponentActivity() {
             top.layoutParams = (top.layoutParams as LinearLayout.LayoutParams).apply { height = t }
             bottom.layoutParams = (bottom.layoutParams as LinearLayout.LayoutParams).apply { height = b }
             top.requestLayout(); bottom.requestLayout()
-            ins
+            // Insets are handled here, so the page itself must not add its own space for the bars.
+            if (Build.VERSION.SDK_INT >= 30) android.view.WindowInsets.CONSUMED
+            else @Suppress("DEPRECATION") ins.consumeSystemWindowInsets()
         }
         setContentView(root)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
