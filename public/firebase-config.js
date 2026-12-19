@@ -9,3 +9,5 @@ self.FIREBASE_CONFIG = {
 };
 // Web Push key: Firebase console > Project settings > Cloud Messaging > Web Push certificates
 self.FIREBASE_VAPID_KEY = 'BAl9GkHDnnJpnm6QoDpqymMGebei3zplA4odCnI0IJ39hqjFMO9oEDTi_shjwNgaCC7S5lNioxLgT4jiC47etYM';
+// Extra features (meal plan, progress photos, Android app tools) live in extra.js.
+(function () { var s = document.createElement('script'); s.src = 'extra.js'; s.async = true; (document.head || document.documentElement).appendChild(s); })();
