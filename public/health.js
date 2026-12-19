@@ -45,7 +45,15 @@
     var C = self.CONTENT || {}, en = C.en || {}, hi = C.hi || {}, g0 = self.GU_FOODS0 || [];
     var gu = (self.GU && self.GU.foods) || [], home = self.GU && self.GU.home, names = {};
     PMAP = {};
-    var reg = function (list, p) { list.forEach(function (n) { if (n) PMAP[low(n)] = p; }); return low(list.join(' | ')); };
+    // Same food, different words or spellings: a search for any of them finds the others.
+    var SYN = [['bhajiya', 'bhajia', 'pakoda', 'pakora', 'भजिया', 'पकौड़', 'पकोड़', 'ભજીયા', 'ભજિયા', 'ગોટા'], ['curd', 'dahi', 'yogurt', 'दही', 'દહીં', 'દહી'],
+      ['roti', 'chapati', 'phulka', 'रोटी', 'चपाती', 'રોટલી', 'રોટી'], ['chai', 'tea', 'चाय'], ['bun', 'pav', 'પાઉં', 'પાવ', 'पाव'], ['chaas', 'buttermilk', 'छाछ', 'છાશ'], ['egg', 'anda', 'अंडा', 'ઈંડા', 'ઇંડા']];
+    var reg = function (list, p) {
+      list.forEach(function (n) { if (n) PMAP[low(n)] = p; });
+      var k = low(list.join(' | '));
+      SYN.forEach(function (g) { if (g.some(function (w) { return k.indexOf(w) >= 0; })) k += ' ' + g.join(' '); });
+      return k;
+    };
     FOODS = gu.map(function (f, i) {
       var m = /≈\s*(\d+)/.exec(f[1]); names[f[0]] = 1;
       var all = [f[0], g0[i] && g0[i][0], en.foods && en.foods[i] && en.foods[i][0], hi.foods && hi.foods[i] && hi.foods[i][0]];
@@ -60,6 +68,10 @@
     EXTRA.forEach(function (x, i) {
       var n = x[li], sk = reg([x[0], x[2], x[4]], PE[i] || 0);
       if (!names[n]) { names[n] = 1; FOODS.push({ n: n, u: x[li + 1], k: x[6], p: PE[i] || 0, s: sk }); }
+    });
+    (self.GU_MORE || []).forEach(function (x) {
+      var n = x[li], sk = reg([x[0], x[2], x[4]], x[7] || 0);
+      if (!names[n]) { names[n] = 1; FOODS.push({ n: n, u: x[li + 1], k: x[6], p: x[7] || 0, s: sk }); }
     });
     FOODS.sort(function (a, b) { return a.n.localeCompare(b.n, lang); });
     FL = lang; return FOODS;
