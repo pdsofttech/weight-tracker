@@ -247,7 +247,9 @@
       '<div class="drops">' + dr + '</div><div class="sub" style="margin-top:8px">' + (w >= g ? T('hWaterDone') : T('hWaterLeft', g - w)) + (wc ? T('hWater7', f1(w7 / wc)) : '') + '</div>' +
       '<div class="hchips">' + [6, 8, 10, 12].map(function (n) { return '<button type="button" data-wg="' + n + '" aria-pressed="' + (n === g) + '">' + T('hGlasses', n) + '</button>'; }).join('') + '</div>';
     // food
-    var tgt = ctx.kcalTarget, tot = foodTotal(td), pc = tgt ? Math.min(100, tot / tgt * 100) : 0;
+    // Exercise logged today (extra.js) raises today's calorie target by the calories burned.
+    var burn = (td.ex || []).reduce(function (t, e) { return t + (+e.k || 0); }, 0);
+    var tgt = ctx.kcalTarget ? ctx.kcalTarget + burn : null, tot = foodTotal(td), pc = tgt ? Math.min(100, tot / tgt * 100) : 0;
     $('hfsum').innerHTML = '<div class="wbig">' + fmt(tot) + ' <small>' + (tgt ? '/ ' + fmt(tgt) + ' kcal' : 'kcal') + '</small></div>' +
       (tgt ? '<div class="hbar"><i class="' + (tot > tgt ? 'over' : '') + '" style="width:' + pc + '%"></i></div><div class="sub">' + (tot > tgt ? T('hOver', fmt(tot - tgt)) : T('hKcalLeft', fmt(tgt - tot))) + '</div>'
         : '<div class="sub">' + T('hNeedProfile') + '</div>');
@@ -339,5 +341,7 @@
     svg.innerHTML = o;
   }
 
-  self.HEALTH = { render: function (c) { ctx = c; if (built()) render(); }, chart: mchart };
+  self.HEALTH = { render: function (c) { ctx = c; if (built()) render(); }, chart: mchart,
+    // used by extra.js (barcode scan): add to today's food and remember it
+    addFood: function (f) { if (!ctx) return; addFood(f); saveMine(f); } };
 })();
