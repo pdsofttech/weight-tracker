@@ -109,7 +109,7 @@ class AppActivity : ComponentActivity() {
                     if (sent.optDouble(id, -1.0) == w) continue
                     val zt = LocalDateTime.parse(o.getString("t").take(16), tfmt).atZone(ZoneId.systemDefault())
                     recs.add(WeightRecord(time = zt.toInstant(), zoneOffset = zt.offset, weight = Mass.kilograms(w),
-                        metadata = Metadata(clientRecordId = "wt-$id", clientRecordVersion = now)))
+                        metadata = Metadata.manualEntry(clientRecordId = "wt-$id", clientRecordVersion = now)))
                     sent.put(id, w)
                 }
                 if (recs.isNotEmpty()) {
