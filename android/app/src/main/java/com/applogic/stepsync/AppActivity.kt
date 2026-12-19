@@ -42,6 +42,15 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.util.Base64
+import androidx.core.content.FileProvider
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import java.io.File
 
 /**
@@ -139,6 +148,48 @@ class AppActivity : ComponentActivity() {
         }
     }
 
+    private fun online(): Boolean {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    /** Google's barcode scanner (no camera permission needed); the code goes back to the page. */
+    private fun scanBarcode() {
+        val opts = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_CODE_128)
+            .build()
+        GmsBarcodeScanning.getClient(this, opts).startScan()
+            .addOnSuccessListener { b -> val v = b.rawValue ?: ""; web.evaluateJavascript("window.__appBarcode && window.__appBarcode(" + JSONObject.quote(v) + ")", null) }
+            .addOnFailureListener { web.evaluateJavascript("window.__appBarcode && window.__appBarcode('')", null) }
+    }
+
+    /** Shares a picture made by the page (progress card). */
+    private fun shareImage(dataUrl: String, text: String) {
+        try {
+            val bytes = Base64.decode(dataUrl.substringAfter("base64,"), Base64.DEFAULT)
+            val dir = File(cacheDir, "share").apply { mkdirs() }
+            val f = File(dir, "weight-progress.png"); f.writeBytes(bytes)
+            val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+            val i = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(Intent.createChooser(i, null))
+        } catch (e: Throwable) { Toast.makeText(this, e.message ?: "share", Toast.LENGTH_SHORT).show() }
+    }
+
+    private var printView: WebView? = null
+    /** Prints a report made by the page; Android's print screen offers "Save as PDF". */
+    private fun printHtml(html: String, title: String) {
+        val v = WebView(this); printView = v
+        v.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                val pm = getSystemService(PrintManager::class.java)
+                pm.print(title, view.createPrintDocumentAdapter(title), PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build())
+            }
+        }
+        v.loadDataWithBaseURL(Sync.SITE, html, "text/html", "utf-8", null)
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -198,11 +249,14 @@ class AppActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
         })
+        // Without internet, open the last saved copy of the app (data is kept on the phone and syncs later).
+        if (!online()) web.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(Sync.SITE)
     }
 
     override fun onResume() {
         super.onResume()
+        if (online()) web.settings.cacheMode = WebSettings.LOAD_DEFAULT
         if (autoOn() && System.currentTimeMillis() - Sync.lastSync(this) > 60_000) {
             val uid = Sync.uid(this)
             lifecycleScope.launch { if (hasStepsPermission()) doSync(uid, true) else { setAuto(false); reply("__appSync", JSONObject().put("ok", false).put("code", "permission").put("auto", true)) } }
@@ -322,6 +376,9 @@ class AppActivity : ComponentActivity() {
         @JavascriptInterface fun hcWeightPush(json: String) { runOnUiThread { pushWeights(json) } }
         @JavascriptInterface fun hcWeightPull() { runOnUiThread { pullWeights() } }
         @JavascriptInterface fun openUrl(url: String) { runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Throwable) {} } }
+        @JavascriptInterface fun scanBarcode() { runOnUiThread { this@AppActivity.scanBarcode() } }
+        @JavascriptInterface fun shareImage(dataUrl: String, text: String) { runOnUiThread { this@AppActivity.shareImage(dataUrl, text) } }
+        @JavascriptInterface fun printHtml(html: String, title: String) { runOnUiThread { this@AppActivity.printHtml(html, title) } }
         @JavascriptInterface fun toast(msg: String) { runOnUiThread { Toast.makeText(this@AppActivity, msg, Toast.LENGTH_SHORT).show() } }
     }
 }
