@@ -41,7 +41,8 @@
   // Every food with its name in all three languages, so search works in any language.
   function foods() {
     var lang = self.I18N.lang;
-    if (FOODS && FL === lang) return FOODS;
+    var mine = (ctx && ctx.settings && ctx.settings.myFoods) || [], key = lang + '|' + mine.length;
+    if (FOODS && FL === key) return FOODS;
     var C = self.CONTENT || {}, en = C.en || {}, hi = C.hi || {}, g0 = self.GU_FOODS0 || [];
     var gu = (self.GU && self.GU.foods) || [], home = self.GU && self.GU.home, names = {};
     PMAP = {};
@@ -73,8 +74,9 @@
       var n = x[li], sk = reg([x[0], x[2], x[4]], x[7] || 0);
       if (!names[n]) { names[n] = 1; FOODS.push({ n: n, u: x[li + 1], k: x[6], p: x[7] || 0, s: sk }); }
     });
+    mine.forEach(function (f) { if (f && f.n && !names[f.n]) { names[f.n] = 1; PMAP[low(f.n)] = f.p || 0; FOODS.push({ n: f.n, u: f.u || '', k: +f.k || 0, p: +f.p || 0, s: low(f.n + ' ' + (f.b || '')), my: 1 }); } });
     FOODS.sort(function (a, b) { return a.n.localeCompare(b.n, lang); });
-    FL = lang; return FOODS;
+    FL = key; return FOODS;
   }
   // Protein of one logged item (older entries have no p saved, so look the name up in any language).
   function protOf(f) { if (f.p != null) return f.p; if (!PMAP) foods(); var v = PMAP[low(f.n)]; return v == null ? 0 : v; }
@@ -82,6 +84,13 @@
   var PL = {
     prot: ['💪 Protein', '💪 प्रोटीन', '💪 પ્રોટીન'],
     left: ['{0} g more protein today — dal, paneer, curd, sprouts, chana help.', 'आज {0} ग्राम और प्रोटीन — दाल, पनीर, दही, अंकुरित, चना लें।', 'આજે {0} ગ્રામ પ્રોટીન બાકી — દાળ, પનીર, દહીં, ફણગાવેલા કઠોળ, ચણા લો.'],
+    online: ['🌐 Searching online…', '🌐 ऑनलाइन खोज रहे हैं…', '🌐 ઓનલાઇન શોધી રહ્યા છીએ…'],
+    onlineH: ['🌐 Online (Open Food Facts) — mostly packed / branded food', '🌐 ऑनलाइन (Open Food Facts) — ज़्यादातर पैक्ड / ब्रांडेड खाना', '🌐 ઓનલાઇન (Open Food Facts) — મોટે ભાગે પેક્ડ / બ્રાન્ડેડ ખાવાનું'],
+    onlineNone: ['No online result.', 'ऑनलाइन कुछ नहीं मिला।', 'ઓનલાઇન કંઈ ન મળ્યું.'],
+    google: ['🔍 Search calories on Google', '🔍 Google पर कैलोरी खोजें', '🔍 Google પર calories શોધો'],
+    googleSub: ['Then type the name and kcal below — it is saved to your list for next time.', 'फिर नीचे नाम और kcal लिखें — अगली बार के लिए आपकी लिस्ट में सेव हो जाएगा।', 'પછી નીચે નામ અને kcal લખો — આગલી વખત માટે તમારી યાદીમાં સેવ થઈ જશે.'],
+    per100: ['100 g', '100 ग्राम', '100 ગ્રામ'],
+    mine: ['⭐ my food', '⭐ मेरा', '⭐ મારું'],
     done: ['Protein goal done for today ✅', 'आज का प्रोटीन लक्ष्य पूरा ✅', 'આજનું પ્રોટીન લક્ષ્ય પૂરું ✅']
   };
   function PT(k, v) { var a = PL[k]; var t = a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; return v == null ? t : t.replace('{0}', v); }
@@ -138,7 +147,7 @@
     $('hfcadd').addEventListener('click', function () {
       var n = $('hfcn').value.trim(), k = Math.round(+$('hfck').value);
       if (!n || !(k > 0)) { ctx.flash(T('hNeedNameKcal')); return; }
-      addFood({ n: n, u: T('hCustom'), k: k }); $('hfcn').value = ''; $('hfck').value = '';
+      addFood({ n: n, u: T('hCustom'), k: k }); saveMine({ n: n, u: T('hCustom'), k: k }); $('hfcn').value = ''; $('hfck').value = '';
     });
     $('hslsave').addEventListener('click', function () { var h = +$('hslv').value; if (!(h > 0 && h <= 16)) return; setSleep(h); $('hslv').value = ''; $('hslv').blur(); });
     $('hmform').addEventListener('submit', function (e) {
@@ -182,6 +191,7 @@
     if (b.dataset.wg) { ctx.setSettings({ waterGoal: +b.dataset.wg }); }
     if (b.id === 'hfadd') { var p = $('hfpanel'); p.hidden = !p.hidden; b.textContent = p.hidden ? T('hFoodAdd') : T('hClose'); if (!p.hidden) { listFoods(); $('hfq').focus(); } }
     if (b.dataset.fa != null) { addFood(foods()[+b.dataset.fa]); }
+    if (b.dataset.fo != null) { var of = ONL[+b.dataset.fo]; if (of) { addFood(of); saveMine(of); } }
     if (b.dataset.fq != null) {
       var i = +b.dataset.fq, dq = +b.dataset.d;
       upd(function (x) { var f = x.food && x.food[i]; if (!f) return; f.q = Math.round((f.q + dq) * 2) / 2; if (f.q <= 0) x.food.splice(i, 1); });
@@ -189,10 +199,42 @@
     if (b.dataset.sl) setSleep(+b.dataset.sl);
   }
 
+  // Foods the user adds (typed or found online) are kept in settings, so they show in search next time, on web and app.
+  function saveMine(f) {
+    var mine = ((ctx.settings && ctx.settings.myFoods) || []).filter(function (x) { return x.n !== f.n; });
+    mine.unshift({ n: String(f.n).slice(0, 60), u: String(f.u || '').slice(0, 40), k: Math.round(+f.k) || 0, p: Math.round((+f.p || 0) * 10) / 10, b: String(f.b || '').slice(0, 40) });
+    ctx.setSettings({ myFoods: mine.slice(0, 200) }); FOODS = null;
+  }
+  var ONL = [], onlT = 0, onlQ = '';
+  function online(q) {
+    clearTimeout(onlT); onlQ = q;
+    onlT = setTimeout(function () {
+      var url = 'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&json=1&page_size=12&fields=product_name,brands,nutriments,serving_size,serving_quantity&search_terms=' + encodeURIComponent(q);
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        if (q !== onlQ) return;
+        ONL = (j.products || []).map(function (p) {
+          var n = p.nutriments || {}, ks = n['energy-kcal_serving'], k1 = n['energy-kcal_100g'], name = (p.product_name || '').trim();
+          if (!name || !(ks > 0 || k1 > 0)) return null;
+          var serv = ks > 0 && p.serving_size;
+          return { n: name, b: (p.brands || '').split(',')[0].trim(), u: serv ? String(p.serving_size) : PT('per100'), k: Math.round(serv ? ks : k1), p: Math.round((serv ? n.proteins_serving : n.proteins_100g) * 10 || 0) / 10 };
+        }).filter(Boolean).slice(0, 8);
+        var el = $('hfon'); if (!el) return;
+        el.outerHTML = ONL.length ? '<li class="sub"><b>' + PT('onlineH') + '</b></li>' + ONL.map(function (f, i) {
+          return '<li><div><b>' + esc(f.n) + '</b>' + (f.b ? ' <span class="sub">' + esc(f.b) + '</span>' : '') + '<div class="sub">' + esc(f.u) + ' · ' + f.k + ' kcal' + (f.p ? ' · 💪 ' + f.p + ' g' : '') + '</div></div><button type="button" data-fo="' + i + '" aria-label="+">+</button></li>';
+        }).join('') : '<li class="sub">' + PT('onlineNone') + '</li>';
+      }).catch(function () { var el = $('hfon'); if (el) el.remove(); });
+    }, 600);
+  }
+
   function listFoods() {
     var q = low(fq).trim(), ws = q ? q.split(/\s+/) : [], L = foods().map(function (f, i) { return [f, i]; }).filter(function (p) { return ws.every(function (w) { return p[0].s.indexOf(w) >= 0; }); }).slice(0, 60);
-    $('hflist').innerHTML = L.length ? L.map(function (p) { var f = p[0]; return '<li><div><b>' + esc(f.n) + '</b><div class="sub">' + esc(f.u) + ' · ' + f.k + ' kcal' + (f.p ? ' · 💪 ' + f.p + ' g' : '') + '</div></div><button type="button" data-fa="' + p[1] + '" aria-label="' + esc(T('hAdd') + ' ' + f.n) + '">+</button></li>'; }).join('')
+    $('hflist').innerHTML = L.length ? L.map(function (p) { var f = p[0]; return '<li><div><b>' + esc(f.n) + '</b>' + (f.my ? ' <span class="sub">' + PT('mine') + '</span>' : '') + '<div class="sub">' + esc(f.u) + ' · ' + f.k + ' kcal' + (f.p ? ' · 💪 ' + f.p + ' g' : '') + '</div></div><button type="button" data-fa="' + p[1] + '" aria-label="' + esc(T('hAdd') + ' ' + f.n) + '">+</button></li>'; }).join('')
       : '<li class="sub">' + T('hNoMatch') + '</li>';
+    if (q.length >= 3 && L.length < 5) {
+      $('hflist').innerHTML += '<li id="hfon" class="sub">' + PT('online') + '</li>' +
+        '<li><div><a href="https://www.google.com/search?q=' + encodeURIComponent(fq + ' calories per serving') + '" target="_blank" rel="noopener"><b>' + PT('google') + '</b></a><div class="sub">' + PT('googleSub') + '</div></div></li>';
+      online(fq);
+    }
   }
 
   function render() {
