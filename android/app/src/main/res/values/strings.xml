@@ -26,4 +26,9 @@
     <string name="google_btn">🔐 Sign in with Google</string>
     <string name="google_none">No Google account found on this phone. Add one in phone Settings → Accounts.</string>
     <string name="google_fail">Google sign-in did not work.</string>
+    <string name="notif_channel">Reminders</string>
+    <string name="w_weight">Weight</string>
+    <string name="w_steps">Steps</string>
+    <string name="w_water">Water</string>
+    <string name="widget_desc">Today’s weight, steps and water</string>
 </resources>

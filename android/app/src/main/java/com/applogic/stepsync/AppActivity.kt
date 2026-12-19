@@ -28,7 +28,20 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Mass
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.io.File
 
 /**
@@ -57,9 +70,79 @@ class AppActivity : ComponentActivity() {
         else reply("__appSync", JSONObject().put("ok", false).put("code", "permission"))
     }
 
+    private val notifLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        Reminders.setOn(this, ok)
+        refreshPage()
+    }
+
+    private val weightPerms = setOf(HealthPermission.getReadPermission(WeightRecord::class), HealthPermission.getWritePermission(WeightRecord::class))
+    private val weightLauncher = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        appPrefs.edit().putBoolean("hcw", granted.containsAll(weightPerms)).remove("hcsent").apply()
+        refreshPage()
+    }
+
+    private fun refreshPage() { runOnUiThread { web.evaluateJavascript("window.__appRefresh && window.__appRefresh()", null) } }
+
+    private fun setNotif(on: Boolean) {
+        if (!on) { Reminders.setOn(this, false); refreshPage(); return }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else { Reminders.setOn(this, true); refreshPage() }
+    }
+
+    private fun askWeight() {
+        if (sdkStatus() != HealthConnectClient.SDK_AVAILABLE) { openHealthConnectStore(); return }
+        weightLauncher.launch(weightPerms)
+    }
+
+    private val tfmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
+
+    /** Writes weights saved in the app to Health Connect (only new or changed ones). */
+    private fun pushWeights(json: String) {
+        if (!appPrefs.getBoolean("hcw", false)) return
+        lifecycleScope.launch {
+            try {
+                val sent = JSONObject(appPrefs.getString("hcsent", "{}") ?: "{}")
+                val arr = JSONArray(json); val recs = ArrayList<WeightRecord>(); val now = System.currentTimeMillis()
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i); val id = o.getString("id"); val w = o.getDouble("w")
+                    if (sent.optDouble(id, -1.0) == w) continue
+                    val zt = LocalDateTime.parse(o.getString("t").take(16), tfmt).atZone(ZoneId.systemDefault())
+                    recs.add(WeightRecord(time = zt.toInstant(), zoneOffset = zt.offset, weight = Mass.kilograms(w),
+                        metadata = Metadata(clientRecordId = "wt-$id", clientRecordVersion = now)))
+                    sent.put(id, w)
+                }
+                if (recs.isNotEmpty()) {
+                    HealthConnectClient.getOrCreate(this@AppActivity).insertRecords(recs)
+                    appPrefs.edit().putString("hcsent", sent.toString()).apply()
+                }
+            } catch (e: SecurityException) { appPrefs.edit().putBoolean("hcw", false).apply(); refreshPage() }
+            catch (_: Throwable) {}
+        }
+    }
+
+    /** Reads the last 30 days of weights from other apps (e.g. a smart scale) and gives them to the page. */
+    private fun pullWeights() {
+        if (!appPrefs.getBoolean("hcw", false)) return
+        lifecycleScope.launch {
+            try {
+                val res = HealthConnectClient.getOrCreate(this@AppActivity).readRecords(
+                    ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.after(Instant.now().minusSeconds(30L * 86400))))
+                val out = JSONArray()
+                res.records.filter { it.metadata.dataOrigin.packageName != packageName }.forEach {
+                    val lt = LocalDateTime.ofInstant(it.time, ZoneId.systemDefault())
+                    out.put(JSONObject().put("t", lt.format(tfmt)).put("w", Math.round(it.weight.inKilograms * 100) / 100.0))
+                }
+                if (out.length() > 0) runOnUiThread { web.evaluateJavascript("window.__hcWeights && window.__hcWeights($out)", null) }
+            } catch (e: SecurityException) { appPrefs.edit().putBoolean("hcw", false).apply(); refreshPage() }
+            catch (_: Throwable) {}
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Reminders.channel(this)
         // Draw behind the system bars on every Android version; the insets below keep the page clear of them.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         web = WebView(this)
@@ -229,6 +312,16 @@ class AppActivity : ComponentActivity() {
         @JavascriptInterface fun isAuto(): Boolean = autoOn()
         @JavascriptInterface fun saveFile(name: String, text: String): Boolean = this@AppActivity.saveFile(name, text)
         @JavascriptInterface fun lastSync(): Long = Sync.lastSync(this@AppActivity)
+        @JavascriptInterface fun versionCode(): Int = BuildConfig.VERSION_CODE
+        @JavascriptInterface fun notifOn(): Boolean = Reminders.isOn(this@AppActivity)
+        @JavascriptInterface fun setNotif(on: Boolean) { runOnUiThread { this@AppActivity.setNotif(on) } }
+        @JavascriptInterface fun schedule(json: String) { Reminders.save(this@AppActivity, json) }
+        @JavascriptInterface fun setWidget(json: String) { WeightWidget.save(this@AppActivity, json) }
+        @JavascriptInterface fun hcWeightOn(): Boolean = appPrefs.getBoolean("hcw", false)
+        @JavascriptInterface fun hcWeightAsk() { runOnUiThread { askWeight() } }
+        @JavascriptInterface fun hcWeightPush(json: String) { runOnUiThread { pushWeights(json) } }
+        @JavascriptInterface fun hcWeightPull() { runOnUiThread { pullWeights() } }
+        @JavascriptInterface fun openUrl(url: String) { runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Throwable) {} } }
         @JavascriptInterface fun toast(msg: String) { runOnUiThread { Toast.makeText(this@AppActivity, msg, Toast.LENGTH_SHORT).show() } }
     }
 }

@@ -26,4 +26,9 @@
     <string name="google_btn">🔐 Google से साइन इन करें</string>
     <string name="google_none">इस फ़ोन में कोई Google account नहीं मिला। फ़ोन Settings → Accounts में जोड़ें।</string>
     <string name="google_fail">Google साइन इन नहीं हुआ।</string>
+    <string name="notif_channel">रिमाइंडर</string>
+    <string name="w_weight">वज़न</string>
+    <string name="w_steps">स्टेप्स</string>
+    <string name="w_water">पानी</string>
+    <string name="widget_desc">आज का वज़न, स्टेप्स और पानी</string>
 </resources>
