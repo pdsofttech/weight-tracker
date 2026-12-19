@@ -78,12 +78,24 @@
 
   // ---------- data from the app (captured each time the Home cards render) ----------
   var ctx = null;
-  function hook() {
-    if (!self.HEALTH || self.HEALTH.__x) return !!(self.HEALTH && self.HEALTH.__x);
-    var orig = self.HEALTH.render;
-    self.HEALTH.render = function (c) { var r = orig.apply(this, arguments); ctx = c; setTimeout(onData, 0); return r; };
-    self.HEALTH.__x = true; return true;
+  // Wrap HEALTH.render to see the data each time the Home cards render. extra.js loads before health.js,
+  // so catch the moment health.js sets self.HEALTH.
+  function wrap(h) {
+    if (!h || h.__x) return;
+    var orig = h.render;
+    h.render = function (c) {
+      var r = orig.apply(this, arguments); ctx = c; self.__xctx = c; setTimeout(onData, 0);
+      try { window.dispatchEvent(new Event('wt-data')); } catch (e) {}
+      return r;
+    };
+    h.__x = true;
   }
+  (function () {
+    if (self.HEALTH) { wrap(self.HEALTH); return; }
+    var H;
+    try { Object.defineProperty(self, 'HEALTH', { configurable: true, get: function () { return H; }, set: function (v) { H = v; wrap(v); } }); } catch (e) {}
+  })();
+  function hook() { if (self.HEALTH) wrap(self.HEALTH); return !!(self.HEALTH && self.HEALTH.__x); }
 
   // ---------- weekly meal plan ----------
   // Recipe roles by position in the recipe list: b breakfast, m dal/sabzi (with phulka), d one-pot dinner, s snack/soup/salad.
@@ -329,6 +341,8 @@
   }
 
   function start() {
+    // more features live in extra2.js
+    var x2 = document.createElement('script'); x2.src = 'extra2.js'; x2.async = true; document.head.appendChild(x2);
     var tries = 0;
     (function wait() { if (!hook() && ++tries < 60) return setTimeout(wait, 100); })();
     renderPlan(); renderPhotos();
