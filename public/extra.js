@@ -84,7 +84,7 @@
     if (!h || h.__x) return;
     var orig = h.render;
     h.render = function (c) {
-      var r = orig.apply(this, arguments); ctx = c; self.__xctx = c; setTimeout(onData, 0);
+      var r = orig.apply(this, arguments); ctx = c; self.__xctx = c; setTimeout(onData, 0); setTimeout(fillSplash, 0);
       try { window.dispatchEvent(new Event('wt-data')); } catch (e) {}
       return r;
     };
@@ -96,6 +96,80 @@
     try { Object.defineProperty(self, 'HEALTH', { configurable: true, get: function () { return H; }, set: function (v) { H = v; wrap(v); } }); } catch (e) {}
   })();
   function hook() { if (self.HEALTH) wrap(self.HEALTH); return !!(self.HEALTH && self.HEALTH.__x); }
+
+  // ---------- opening screen: a daily boost every time the app opens ----------
+  var SP = {
+    morning: ['Good morning', 'सुप्रभात', 'સુપ્રભાત'], noon: ['Good afternoon', 'नमस्ते', 'શુભ બપોર'], eve: ['Good evening', 'शुभ संध्या', 'શુભ સાંજ'], night: ['Good night', 'शुभ रात्रि', 'શુભ રાત્રિ'],
+    today: ['Today’s thought', 'आज का विचार', 'આજનો વિચાર'],
+    streak: ['🔥 {0}-day streak', '🔥 {0} दिन लगातार', '🔥 {0} દિવસ સળંગ'], keep: ['Weigh in today to keep it going!', 'आज वज़न लिखें, सिलसिला जारी रखें!', 'આજે વજન લખો, સિલસિલો ચાલુ રાખો!'],
+    lost: ['⚖️ {0} kg down so far', '⚖️ अब तक {0} kg कम', '⚖️ અત્યાર સુધી {0} kg ઓછું'], togo: ['🎯 {0} kg to goal', '🎯 लक्ष्य तक {0} kg', '🎯 લક્ષ્ય સુધી {0} kg'],
+    reached: ['🎯 Goal reached — keep it steady!', '🎯 लक्ष्य पूरा — इसे बनाए रखें!', '🎯 લક્ષ્ય પૂરું — હવે જાળવી રાખો!'],
+    mission: ['Today’s mission', 'आज का मिशन', 'આજનું મિશન'],
+    mis: ['⚖️ Weigh in · 💧 {0} glasses water · 👟 {1} steps', '⚖️ वज़न · 💧 {0} गिलास पानी · 👟 {1} steps', '⚖️ વજન · 💧 {0} ગ્લાસ પાણી · 👟 {1} steps'],
+    go: ['Let’s go 💪', 'चलो शुरू करें 💪', 'ચાલો શરૂ કરીએ 💪'], tap: ['Tap anywhere to start', 'शुरू करने के लिए कहीं भी दबाएँ', 'શરૂ કરવા ક્યાંય પણ દબાવો']
+  };
+  var spLang = function () { var l = (self.I18N && self.I18N.lang) || (function () { try { return localStorage.getItem('wt-lang'); } catch (e) { return null; } })() || 'en'; return Math.max(0, ['en', 'hi', 'gu'].indexOf(l)); };
+  function st(k) { var a = SP[k], s = a[spLang()] || a[0], args = arguments; return s.replace(/\{(\d)\}/g, function (m, i) { return args[+i + 1]; }); }
+  var spEl = null, spFull = true, spT = 0;
+  (function splash() {
+    if (!/\/(index\.html)?$/.test(location.pathname) && location.pathname.indexOf('index.html') < 0) return;
+    try { if (sessionStorage.getItem('wt-splash')) return; sessionStorage.setItem('wt-splash', '1'); } catch (e) {}
+    var today = new Date().toDateString();
+    try { spFull = localStorage.getItem('wt-splash-day') !== today; localStorage.setItem('wt-splash-day', today); } catch (e) {}
+    var cs = document.createElement('style');
+    cs.textContent = '#xsp{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;text-align:center;color:#fff;' +
+      'background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.18),transparent 40%),linear-gradient(160deg,#FB923C,#F97316 45%,#E11D48);transition:opacity .45s ease,transform .45s ease;font-family:Inter,"Hind Vadodara","Hind",sans-serif}' +
+      '#xsp.out{opacity:0;transform:scale(1.04);pointer-events:none}#xsp img{width:92px;height:92px;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:xspp 1.6s ease-in-out infinite}' +
+      '@keyframes xspp{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}#xsp h1{font:800 26px/1.25 Manrope,Inter,sans-serif;margin:18px 0 4px}' +
+      '#xsp .q{max-width:440px;font-size:19px;line-height:1.5;font-weight:600;margin:18px 0 4px;opacity:0;transform:translateY(8px);transition:all .6s ease .25s}#xsp.on .q{opacity:1;transform:none}' +
+      '#xsp .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-top:14px}#xsp .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}' +
+      '#xsp .chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700}' +
+      '#xsp .mis{background:rgba(0,0,0,.14);border-radius:16px;padding:12px 14px;margin-top:8px;font-size:14px;max-width:440px}#xsp button{margin-top:24px;background:#fff;color:#E11D48;border:0;border-radius:999px;padding:14px 30px;font:800 17px Manrope,Inter,sans-serif;min-height:0;width:auto;box-shadow:0 10px 24px rgba(0,0,0,.2)}' +
+      '#xsp .bar{position:absolute;left:0;bottom:0;height:4px;background:rgba(255,255,255,.85);width:0;transition:width linear}#xsp .tap{position:absolute;bottom:22px;font-size:12px;opacity:.75}';
+    document.documentElement.appendChild(cs);
+    spEl = document.createElement('div'); spEl.id = 'xsp'; spEl.setAttribute('role', 'dialog');
+    spEl.innerHTML = '<img src="icon.svg" alt=""><h1></h1><div class="lbl tq"></div><div class="q"></div><div class="chips"></div><div class="mx"></div><div class="bar"></div>';
+    document.documentElement.appendChild(spEl);
+    spEl.addEventListener('click', closeSplash);
+    spT = setTimeout(closeSplash, spFull ? 9000 : 1800);
+  })();
+  function closeSplash() {
+    if (!spEl) return; clearTimeout(spT);
+    var e = spEl; spEl = null; e.classList.add('out'); setTimeout(function () { e.remove(); }, 500);
+  }
+  function fillSplash() {
+    if (!spEl) return;
+    var h = new Date().getHours(), g = h < 12 ? st('morning') : h < 17 ? st('noon') : h < 21 ? st('eve') : st('night');
+    var c = ctx, p = c && c.settings && c.settings.profile || {}, nm = (p.name || '').trim().split(' ')[0];
+    if (!nm) { var hel = $('hello'); var m = hel && /,\s*([^,]+?),/.exec(hel.textContent || ''); if (m) nm = m[1].trim().split(' ')[0]; }
+    var Q = (self.GU && self.GU.quotes) || [], dn = Math.floor(Date.now() / 864e5), q = Q.length ? Q[dn % Q.length] : '';
+    spEl.querySelector('h1').textContent = g + (nm ? ', ' + nm : '') + ' 👋';
+    spEl.querySelector('.q').textContent = q ? '“' + q + '”' : '';
+    spEl.querySelector('.tq').textContent = q ? st('today') : '';
+    var chips = '';
+    if (c && (c.weights || []).length) {
+      var W = c.weights, set = {}; W.forEach(function (e) { set[e.t.slice(0, 10)] = 1; });
+      var d = new Date(), n = 0; if (!set[dstr(d)]) d.setDate(d.getDate() - 1); while (set[dstr(d)]) { n++; d.setDate(d.getDate() - 1); }
+      var gl = (c.settings && c.settings.goal) || {}, cur = W[W.length - 1].w, start = +gl.start || W[0].w, lost = start - cur;
+      if (n) chips += '<span>' + st('streak', n) + '</span>';
+      if (lost >= 0.05) chips += '<span>' + st('lost', lost.toFixed(2)) + '</span>';
+      if (gl.target && (gl.mode || 'lose') === 'lose') chips += '<span>' + (cur <= +gl.target ? st('reached') : st('togo', (cur - gl.target).toFixed(2))) + '</span>';
+      var weighed = !!set[dstr(new Date())];
+      if (spFull) {
+        var s = c.settings || {};
+        spEl.querySelector('.mx').innerHTML = '<div class="lbl">' + st('mission') + '</div><div class="mis">' + st('mis', +s.waterGoal || 8, fmt(+s.stepGoal || 10000)) + (weighed ? '' : '<br><b>' + st('keep') + '</b>') + '</div>';
+      }
+    }
+    spEl.querySelector('.chips').innerHTML = chips;
+    if (spFull && !spEl.querySelector('button')) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = st('go'); spEl.appendChild(b);
+      var tp = document.createElement('div'); tp.className = 'tap'; tp.textContent = st('tap'); spEl.appendChild(tp);
+    }
+    spEl.classList.add('on');
+    var bar = spEl.querySelector('.bar'); if (bar && !bar.style.width) { var ms = spFull ? 9000 : 1800; bar.style.transitionDuration = ms + 'ms'; requestAnimationFrame(function () { bar.style.width = '100%'; }); }
+  }
+  // a brand-new user sees the welcome screens instead
+  setInterval(function () { if (spEl && document.getElementById('xob')) closeSplash(); }, 300);
 
   // ---------- weekly meal plan ----------
   // Recipe roles by position in the recipe list: b breakfast, m dal/sabzi (with phulka), d one-pot dinner, s snack/soup/salad.
@@ -341,6 +415,7 @@
   }
 
   function start() {
+    setTimeout(fillSplash, 50);
     // more features live in extra2.js
     var x2 = document.createElement('script'); x2.src = 'extra2.js'; x2.async = true; document.head.appendChild(x2);
     var tries = 0;
