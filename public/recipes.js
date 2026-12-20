@@ -1,3 +1,43 @@
+// Search helper: turns Gujarati / Hindi script and Hinglish/Gujlish spellings into one simple sound "skeleton",
+// so "rotli", "roti", "રોટલી", "रोटी" and "kakdi", "કાકડી" can find each other.
+(function () {
+  var C = { 0x15: 'k', 0x16: 'kh', 0x17: 'g', 0x18: 'gh', 0x19: 'n', 0x1A: 'c', 0x1B: 'ch', 0x1C: 'j', 0x1D: 'jh', 0x1E: 'n', 0x1F: 't', 0x20: 'th', 0x21: 'd', 0x22: 'dh', 0x23: 'n',
+    0x24: 't', 0x25: 'th', 0x26: 'd', 0x27: 'dh', 0x28: 'n', 0x2A: 'p', 0x2B: 'ph', 0x2C: 'b', 0x2D: 'bh', 0x2E: 'm', 0x2F: 'y', 0x30: 'r', 0x32: 'l', 0x33: 'l', 0x35: 'v', 0x36: 'sh', 0x37: 'sh', 0x38: 's', 0x39: 'h',
+    0x05: 'a', 0x06: 'aa', 0x07: 'i', 0x08: 'ii', 0x09: 'u', 0x0A: 'uu', 0x0B: 'ri', 0x0F: 'e', 0x10: 'ai', 0x13: 'o', 0x14: 'au', 0x0D: 'e', 0x11: 'o',
+    0x3E: 'aa', 0x3F: 'i', 0x40: 'ii', 0x41: 'u', 0x42: 'uu', 0x43: 'ri', 0x47: 'e', 0x48: 'ai', 0x4B: 'o', 0x4C: 'au', 0x45: 'e', 0x49: 'o', 0x02: 'n', 0x01: 'n', 0x03: 'h', 0x58: 'k', 0x5C: 'd', 0x5D: 'dh', 0x5E: 'f', 0x5B: 'j' };
+  function roman(s) {
+    var o = '';
+    for (var i = 0; i < s.length; i++) {
+      var cp = s.charCodeAt(i), off = -1;
+      if (cp >= 0x900 && cp <= 0x97F) off = cp - 0x900; else if (cp >= 0xA80 && cp <= 0xAFF) off = cp - 0xA80;
+      if (off < 0) { o += s.charAt(i); continue; }
+      if (off === 0x3C) { o = o.replace(/ph$/, 'f').replace(/j$/, 'z'); continue; } // nukta
+      o += C[off] || '';
+    }
+    return o;
+  }
+  var CONS = 'bcdfgjklmnpqrstvxyzh';
+  function skel(s) {
+    s = roman(String(s || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    s = s.replace(/x/g, 'ks').replace(/q/g, 'k').replace(/w/g, 'v').replace(/z/g, 'j').replace(/f/g, 'p').replace(/ee/g, 'i').replace(/oo/g, 'u');
+    s = s.replace(/a/g, '').replace(/m(?=[bp])/g, 'n');
+    var o = '';
+    for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); if (ch === 'h' && i > 0 && CONS.indexOf(o.charAt(o.length - 1)) >= 0) continue; o += ch; }
+    o = o.replace(/[^a-z0-9 ]+/g, ' ').replace(/(.)\1+/g, '$1');
+    return o.replace(/\s+/g, ' ').trim();
+  }
+  // true if every word of the query is found in the text, by letters or by sound
+  function match(text, sk, q) {
+    var ws = String(q || '').toLowerCase().normalize('NFC').trim().split(/\s+/).filter(Boolean);
+    return ws.every(function (w) {
+      if (text.indexOf(w) >= 0) return true;
+      var k = skel(w); if (k.length > 3) k = k.replace(/[eiou]+$/, '');
+      return k.length >= 2 && (' ' + sk).indexOf(' ' + k) >= 0;
+    });
+  }
+  self.WTSearch = { skel: skel, roman: roman, match: match };
+})();
+
 // Easy home recipes (Gujarati), one a day.
 // Gujarati food list as written, kept before the language switch (used by the food search in every language).
 self.GU_FOODS0 = JSON.parse(JSON.stringify(self.GU.foods || []));
@@ -26,7 +66,7 @@ self.GU.dayRecipe = function (dayNum, k) { var n = self.GU.recipes.length, i = (
     IDX = GUJ.map(function (r, i) {
       var parts = [r[0], r[4]];
       ['en', 'hi'].forEach(function (l) { var c = C[l] && C[l].recipes && C[l].recipes[i]; if (c) parts.push(c[0], c[2]); });
-      return norm(parts.join(' | '));
+      var t = norm(parts.join(' | ')); return { t: t, k: self.WTSearch.skel(t) };
     });
     return IDX;
   }
@@ -38,8 +78,8 @@ self.GU.dayRecipe = function (dayNum, k) { var n = self.GU.recipes.length, i = (
   function render(card) {
     var q = norm(card.querySelector('input').value).trim(), out = card.querySelector('.rsres');
     if (!q) { out.innerHTML = '<div class="sub">' + t('count', G.recipes.length) + '</div>'; return; }
-    var words = q.split(' '), hits = [];
-    index().forEach(function (s, i) { if (words.every(function (w) { return s.indexOf(w) >= 0; })) hits.push(i); });
+    var hits = [];
+    index().forEach(function (s, i) { if (self.WTSearch.match(s.t, s.k, q)) hits.push(i); });
     out.innerHTML = hits.length ? hits.map(function (i) {
       return '<details class="rcp" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><summary style="cursor:pointer;font-weight:700">' +
         esc(G.recipes[i][0]) + ' <span class="sub">· ' + G.recipes[i][1] + ' kcal</span></summary>' + show(i) + '</details>';
