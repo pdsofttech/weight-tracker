@@ -41,14 +41,19 @@
   // Every food with its name in all three languages, so search works in any language.
   function foods() {
     var lang = self.I18N.lang;
-    var mine = (ctx && ctx.settings && ctx.settings.myFoods) || [], key = lang + '|' + mine.length;
+    var mine = (ctx && ctx.settings && ctx.settings.myFoods) || [], key = lang + '|' + mine.length + '|' + (self.GU_MORE || []).length;
     if (FOODS && FL === key) return FOODS;
     var C = self.CONTENT || {}, en = C.en || {}, hi = C.hi || {}, g0 = self.GU_FOODS0 || [];
     var gu = (self.GU && self.GU.foods) || [], home = self.GU && self.GU.home, names = {};
     PMAP = {};
     // Same food, different words or spellings: a search for any of them finds the others.
     var SYN = [['bhajiya', 'bhajia', 'pakoda', 'pakora', 'भजिया', 'पकौड़', 'पकोड़', 'ભજીયા', 'ભજિયા', 'ગોટા'], ['curd', 'dahi', 'yogurt', 'दही', 'દહીં', 'દહી'],
-      ['roti', 'chapati', 'phulka', 'रोटी', 'चपाती', 'રોટલી', 'રોટી'], ['chai', 'tea', 'चाय'], ['bun', 'pav', 'પાઉં', 'પાવ', 'पाव'], ['chaas', 'buttermilk', 'छाछ', 'છાશ'], ['egg', 'anda', 'अंडा', 'ઈંડા', 'ઇંડા'], ['chips', 'wafer', 'વેફર', 'चिप्स'], ['namkeen', 'નમકીન', 'नमकीन', 'farsan', 'ફરસાણ'], ['chevdo', 'chivda', 'chiwda', 'ચેવડો', 'चिवड़ा'], ['bhujia', 'ભુજીયા', 'ભુજિયા', 'भुजिया'], ['sing', 'peanut', 'મગફળી', 'સીંગ', 'मूँगफली'], ['fryums', 'ફ્રાયમ્સ', 'फ्रायम्स', 'papad']];
+      ['roti', 'chapati', 'phulka', 'रोटी', 'चपाती', 'રોટલી', 'રોટી'], ['chai', 'tea', 'चाय'], ['bun', 'pav', 'પાઉં', 'પાવ', 'पाव'], ['chaas', 'buttermilk', 'छाछ', 'છાશ'], ['egg', 'anda', 'अंडा', 'ઈંડા', 'ઇંડા'], ['chips', 'wafer', 'વેફર', 'चिप्स'], ['namkeen', 'નમકીન', 'नमकीन', 'farsan', 'ફરસાણ'], ['chevdo', 'chivda', 'chiwda', 'ચેવડો', 'चिवड़ा'], ['bhujia', 'ભુજીયા', 'ભુજિયા', 'भुजिया'], ['sing', 'peanut', 'મગફળી', 'સીંગ', 'मूँगफली'], ['fryums', 'ફ્રાયમ્સ', 'फ्रायम्स', 'papad'],
+      ['guava', 'gawava', 'jamfal', 'jamfad', 'jamrukh', 'amrood', 'amrud', 'જામફળ', 'જમરૂખ', 'अमरूद'], ['cucumber', 'kakdi', 'kakadi', 'kheera', 'khira', 'કાકડી', 'खीरा'],
+      ['tomato', 'tameta', 'tametu', 'tamatar', 'ટામેટ', 'टमाटर'], ['watermelon', 'tarbuch', 'tarbooj', 'tarbuj', 'તરબૂચ', 'तरबूज़'], ['papaya', 'papaiyu', 'papayu', 'papita', 'પપૈયું', 'पपीता'],
+      ['orange', 'santra', 'santru', 'narangi', 'સંતરું', 'संतरा'], ['apple', 'safarjan', 'seb', 'સફરજન', 'सेब'], ['pomegranate', 'dadam', 'anar', 'દાડમ', 'अनार'],
+      ['banana', 'kela', 'kelu', 'કેળ', 'केला'], ['mango', 'keri', 'aam', 'કેરી', 'आम'], ['chikoo', 'chiku', 'sapota', 'ચીકુ', 'चीकू'], ['grapes', 'draksh', 'angoor', 'angur', 'દ્રાક્ષ', 'अंगूर'],
+      ['coconut', 'naliyer', 'nariyal', 'નાળિયેર', 'नारियल'], ['spinach', 'palak', 'પાલક', 'पालक'], ['bottle gourd', 'dudhi', 'lauki', 'દૂધી', 'लौकी'], ['salad', 'kachumber', 'kachumbar', 'સલાડ', 'सलाद']];
     var reg = function (list, p) {
       list.forEach(function (n) { if (n) PMAP[low(n)] = p; });
       var k = low(list.join(' | '));
@@ -71,7 +76,7 @@
       if (!names[n]) { names[n] = 1; FOODS.push({ n: n, u: x[li + 1], k: x[6], p: PE[i] || 0, s: sk }); }
     });
     (self.GU_MORE || []).forEach(function (x) {
-      var n = x[li], sk = reg([x[0], x[2], x[4]], x[7] || 0);
+      var n = x[li], sk = reg([x[0], x[2], x[4], x[8] || ''], x[7] || 0);
       if (!names[n]) { names[n] = 1; FOODS.push({ n: n, u: x[li + 1], k: x[6], p: x[7] || 0, s: sk }); }
     });
     mine.forEach(function (f) { if (f && f.n && !names[f.n]) { names[f.n] = 1; PMAP[low(f.n)] = f.p || 0; FOODS.push({ n: f.n, u: f.u || '', k: +f.k || 0, p: +f.p || 0, s: low(f.n + ' ' + (f.b || '')), my: 1 }); } });
