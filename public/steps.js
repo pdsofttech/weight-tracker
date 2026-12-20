@@ -25,6 +25,9 @@
   sAppAcct: ['A different Google account was chosen. Choose the same account you are logged in with here.', 'अलग Google account चुना गया। वही account चुनें जिससे यहाँ लॉगिन है।', 'બીજું Google account પસંદ થયું. અહીં જે account થી login છો એ જ પસંદ કરો.'],
   sAppNoAcc: ['No Google account on this phone. Add one in phone Settings → Accounts.', 'इस फ़ोन में Google account नहीं है। Settings → Accounts में जोड़ें।', 'આ ફોનમાં Google account નથી. Settings → Accounts માં ઉમેરો.'],
   sAppFail: ['Sync did not work: {0}', 'सिंक नहीं हुआ: {0}', 'Sync ન થયું: {0}'],
+  sNotWeight: ['This box is for steps (like 8500). Enter your weight on the Home tab.', 'यह बॉक्स steps के लिए है (जैसे 8500)। वज़न Home टैब में लिखें।', 'આ બૉક્સ steps માટે છે (જેમ કે 8500). વજન હોમ ટેબમાં લખો.'],
+  sWhole: ['Enter steps as a whole number, like 8500.', 'steps पूरे नंबर में लिखें, जैसे 8500।', 'Steps પૂરા આંકડામાં લખો, જેમ કે 8500.'],
+  wSame: ['Saved the same weight as last time: {0} kg', 'पिछली बार जैसा ही वज़न सेव: {0} kg', 'ગઈ વખત જેટલું જ વજન સેવ: {0} kg'],
   sAutoTag: ['auto', 'ऑटो', 'ઓટો'],
   };
   var TA = function (k) { var a = AUTO[k] || [k]; return a[Math.max(0, ['en', 'hi', 'gu'].indexOf(self.I18N.lang))] || a[0]; };
@@ -81,6 +84,20 @@
       ctx.save({ id: d, d: d, n: n }); $('sval').value = ''; $('sval').blur(); $('ssave').textContent = T('save'); $('sdate').value = dstr(new Date());
       ctx.flash(T('sSaved', fmt(n)));
     });
+    // A weight-like number (e.g. 53.75) in the steps box: explain instead of the browser's "nearest values" popup.
+    $('sval').addEventListener('invalid', function (e) {
+      e.preventDefault();
+      var v = +$('sval').value;
+      if (ctx) ctx.flash(v > 0 && v < 400 && $('sval').value.indexOf('.') >= 0 ? TA('sNotWeight') : TA('sWhole'));
+    });
+    // Coming back to the app on a new day: move the date box from yesterday to today.
+    var sToday = dstr(new Date());
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      var now = dstr(new Date()); if (now === sToday) return;
+      if ($('sdate').value === sToday && !$('sval').value) $('sdate').value = now;
+      sToday = now;
+    });
     $('sdate').addEventListener('change', function () { var x = find($('sdate').value); $('sval').value = x ? x.n : ''; $('ssave').textContent = x ? T('update') : T('save'); });
     $('srng').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; view = b.dataset.v === 'w' ? 'w' : +b.dataset.v; Array.prototype.forEach.call($('srng').children, function (x) { x.setAttribute('aria-pressed', x === b); }); chart(); });
     $('sgsave').addEventListener('click', function () { var g = Math.round(+$('sgoal').value); if (g >= 1000 && ctx) { ctx.setGoal(g); ctx.flash(T('sNewTarget', fmt(g))); } });
@@ -103,6 +120,15 @@
     }
     return true;
   }
+  // Weight box left empty: Save uses the last weight shown in the box (to log the same weight again).
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#fsave') : null; if (!b) return;
+    var f = document.getElementById('fw'); if (!f || f.value || document.getElementById('editbar') && !document.getElementById('editbar').hidden) return;
+    var ph = parseFloat(f.placeholder); if (!(ph >= 20 && ph <= 400)) return;
+    f.value = ph.toFixed(2);
+    setTimeout(function () { if (ctx) ctx.flash(TA('wSame').replace('{0}', ph.toFixed(2))); }, 400);
+  }, true);
+
   // Inside the Android app (window.WTApp): Google login is done by the phone and shared with this page,
   // logout also signs the phone out, and backup files are saved to the phone's Downloads.
   if (self.WTApp) {
