@@ -404,11 +404,69 @@
     w.document.write(html); w.document.close(); setTimeout(function () { w.focus(); w.print(); }, 600);
   }
 
+  // ---------- steps calendar (month view: steps of every day in one place) ----------
+  var calM = null;
+  var SC = {
+    title: ['📅 Steps calendar', '📅 Steps कैलेंडर', '📅 Steps કૅલેન્ડર'],
+    tot: ['{0} steps', '{0} steps', '{0} steps'],
+    avg: ['Avg {0}/day · goal met {1} days', 'औसत {0}/दिन · लक्ष्य पूरा {1} दिन', 'સરેરાશ {0}/દિવસ · લક્ષ્ય પૂરું {1} દિવસ'],
+    day: ['{0}: {1} steps', '{0}: {1} steps', '{0}: {1} steps'],
+    none: ['{0}: no steps saved', '{0}: कोई steps नहीं', '{0}: કોઈ steps નથી'],
+    wd: [['M', 'T', 'W', 'T', 'F', 'S', 'S'], ['सो', 'मं', 'बु', 'गु', 'शु', 'श', 'र'], ['સો', 'મં', 'બુ', 'ગુ', 'શુ', 'શ', 'ર']]
+  };
+  function tc(k) { var a = SC[k], s = a[li()] || a[0], args = arguments; return typeof s === 'string' ? s.replace(/\{(\d)\}/g, function (m, i) { return args[+i + 1]; }) : s; }
+  function kfmt(n) { if (!n) return ''; if (n >= 1000) { var k = n / 1000; return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + 'k'; } return String(n); }
+  function stepCal() {
+    var c0 = ctx(), host = $('v-steps'); if (!c0 || !host) return;
+    var c = $('xcal');
+    if (!c) {
+      c = document.createElement('div'); c.className = 'card'; c.id = 'xcal';
+      var ref = $('scarry'); host.insertBefore(c, ref && ref.parentNode === host ? ref : null);
+      c.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.cm) { calM.setMonth(calM.getMonth() + (+b.dataset.cm)); stepCal(); }
+        if (b.dataset.cd) {
+          var n = +b.dataset.n, dt = new Date(b.dataset.cd + 'T12:00').toLocaleDateString((self.I18N && self.I18N.loc) || 'en-IN', { day: 'numeric', month: 'short' });
+          flash(n ? tc('day', dt, fmt(n)) : tc('none', dt));
+        }
+      });
+    }
+    var now = new Date(); if (!calM) calM = new Date(now.getFullYear(), now.getMonth(), 1);
+    var y = calM.getFullYear(), m = calM.getMonth(), map = {}, goal = +(c0.settings || {}).stepGoal || 10000;
+    (c0.steps || []).forEach(function (x) { map[x.d] = +x.n || 0; });
+    var days = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7, tot = 0, cnt = 0, met = 0, today = dstr(now), cells = '';
+    for (var i = 0; i < lead; i++) cells += '<span></span>';
+    for (var d = 1; d <= days; d++) {
+      var k = y + '-' + pad(m + 1) + '-' + pad(d), n = map[k] || 0;
+      if (n) { tot += n; cnt++; if (n >= goal) met++; }
+      var cls = n >= goal ? 'g' : n > 0 ? 'p' : '';
+      cells += '<button type="button" class="' + cls + (k === today ? ' t' : '') + '" data-cd="' + k + '" data-n="' + n + '"' + (k > today ? ' disabled' : '') + '><b>' + (kfmt(n) || '·') + '</b><i>' + d + '</i></button>';
+    }
+    var title = calM.toLocaleDateString((self.I18N && self.I18N.loc) || 'en-IN', { month: 'long', year: 'numeric' });
+    var isNow = y === now.getFullYear() && m === now.getMonth();
+    c.innerHTML = '<h2>' + tc('title') + '</h2>' +
+      '<div class="xcalbox"><div class="xcalh"><button type="button" class="ghost" data-cm="-1" aria-label="previous">‹</button><div><b>' + esc(title) + '</b><span>' + tc('tot', kfmt(tot) || '0') + '</span></div>' +
+      '<button type="button" class="ghost" data-cm="1" aria-label="next"' + (isNow ? ' disabled' : '') + '>›</button></div>' +
+      '<div class="xcalg xcalw">' + tc('wd').map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+      '<div class="xcalg">' + cells + '</div>' +
+      '<div class="xcals">' + (cnt ? tc('avg', fmt(tot / cnt), met) : '') + '</div></div>';
+  }
+  var calCss = document.createElement('style');
+  calCss.textContent = '.xcalbox{background:#111;color:#fff;border-radius:18px;padding:14px 12px;margin-top:10px}' +
+    '.xcalh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.xcalh div{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px}' +
+    '.xcalh b{font:800 17px Manrope,Inter,sans-serif}.xcalh span{color:#a3a3a3;font-size:13px}.xcalh button{min-height:34px;width:34px;padding:0;color:#fff;background:#262626;border-color:#333;font-size:20px;line-height:1}.xcalh button:disabled{opacity:.3}' +
+    '.xcalg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.xcalw span{text-align:center;color:#8a8a8a;font-size:11px;padding:2px 0}' +
+    '.xcalg button{min-height:46px;padding:4px 0;border-radius:10px;border:0;background:#1c1c1c;color:#e5e5e5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:auto}' +
+    '.xcalg button b{font:700 13px Inter,sans-serif}.xcalg button i{font-style:normal;font-size:10px;color:#8a8a8a}' +
+    '.xcalg button.p b{color:#fdba74}.xcalg button.g{background:linear-gradient(135deg,#F97316,#E11D48)}.xcalg button.g b,.xcalg button.g i{color:#fff}' +
+    '.xcalg button.t{outline:2px solid #fff;outline-offset:-2px}.xcalg button:disabled{opacity:.35}.xcals{color:#a3a3a3;font-size:12px;margin-top:10px;text-align:center}';
+  document.head.appendChild(calCss);
+
   // ---------- wiring ----------
   var timer = 0;
   function onData() {
     clearTimeout(timer);
-    timer = setTimeout(function () { welcome(); accountCard(); drawAccount(); exCard(); bcButton(); achCard(); }, 350);
+    timer = setTimeout(function () { welcome(); accountCard(); drawAccount(); exCard(); bcButton(); achCard(); stepCal(); }, 350);
   }
   window.addEventListener('wt-data', onData);
   if (self.I18N && self.I18N.on) self.I18N.on(function () { setTimeout(function () { var b = $('xbc'); if (b) b.textContent = t('bcBtn'); accState = ''; drawOb(); onData(); }, 60); });
