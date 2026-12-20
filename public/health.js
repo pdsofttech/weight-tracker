@@ -48,7 +48,7 @@
     PMAP = {};
     // Same food, different words or spellings: a search for any of them finds the others.
     var SYN = [['bhajiya', 'bhajia', 'pakoda', 'pakora', 'भजिया', 'पकौड़', 'पकोड़', 'ભજીયા', 'ભજિયા', 'ગોટા'], ['curd', 'dahi', 'yogurt', 'दही', 'દહીં', 'દહી'],
-      ['roti', 'chapati', 'phulka', 'रोटी', 'चपाती', 'રોટલી', 'રોટી'], ['chai', 'tea', 'चाय'], ['bun', 'pav', 'પાઉં', 'પાવ', 'पाव'], ['chaas', 'buttermilk', 'छाछ', 'છાશ'], ['egg', 'anda', 'अंडा', 'ઈંડા', 'ઇંડા']];
+      ['roti', 'chapati', 'phulka', 'रोटी', 'चपाती', 'રોટલી', 'રોટી'], ['chai', 'tea', 'चाय'], ['bun', 'pav', 'પાઉં', 'પાવ', 'पाव'], ['chaas', 'buttermilk', 'छाछ', 'છાશ'], ['egg', 'anda', 'अंडा', 'ઈંડા', 'ઇંડા'], ['chips', 'wafer', 'વેફર', 'चिप्स'], ['namkeen', 'નમકીન', 'नमकीन', 'farsan', 'ફરસાણ'], ['chevdo', 'chivda', 'chiwda', 'ચેવડો', 'चिवड़ा'], ['bhujia', 'ભુજીયા', 'ભુજિયા', 'भुजिया'], ['sing', 'peanut', 'મગફળી', 'સીંગ', 'मूँगफली'], ['fryums', 'ફ્રાયમ્સ', 'फ्रायम्स', 'papad']];
     var reg = function (list, p) {
       list.forEach(function (n) { if (n) PMAP[low(n)] = p; });
       var k = low(list.join(' | '));
@@ -84,6 +84,7 @@
   var PL = {
     prot: ['💪 Protein', '💪 प्रोटीन', '💪 પ્રોટીન'],
     left: ['{0} g more protein today — dal, paneer, curd, sprouts, chana help.', 'आज {0} ग्राम और प्रोटीन — दाल, पनीर, दही, अंकुरित, चना लें।', 'આજે {0} ગ્રામ પ્રોટીન બાકી — દાળ, પનીર, દહીં, ફણગાવેલા કઠોળ, ચણા લો.'],
+    onlineErr: ['Online search did not answer — check internet, or use Google below.', 'ऑनलाइन खोज नहीं हुई — इंटरनेट देखें, या नीचे Google इस्तेमाल करें।', 'ઓનલાઇન શોધ ન થઈ — internet તપાસો, અથવા નીચે Google વાપરો.'],
     online: ['🌐 Searching online…', '🌐 ऑनलाइन खोज रहे हैं…', '🌐 ઓનલાઇન શોધી રહ્યા છીએ…'],
     onlineH: ['🌐 Online (Open Food Facts) — mostly packed / branded food', '🌐 ऑनलाइन (Open Food Facts) — ज़्यादातर पैक्ड / ब्रांडेड खाना', '🌐 ઓનલાઇન (Open Food Facts) — મોટે ભાગે પેક્ડ / બ્રાન્ડેડ ખાવાનું'],
     onlineNone: ['No online result.', 'ऑनलाइन कुछ नहीं मिला।', 'ઓનલાઇન કંઈ ન મળ્યું.'],
@@ -186,6 +187,8 @@
   function setSleep(h) { upd(function (x) { x.sleep = Math.round(h * 2) / 2; }); ctx.flash(T('hSleepSaved', f1(h))); }
 
   function onHomeClick(e) {
+    var g = e.target.closest && e.target.closest('a.xgl');
+    if (g && self.WTApp && typeof self.WTApp.openUrl === 'function') { e.preventDefault(); self.WTApp.openUrl(g.href); return; }
     var b = e.target.closest('button'); if (!b || !ctx) return;
     if (b.dataset.w) { var dlt = +b.dataset.w; upd(function (x) { x.water = Math.max(0, (x.water || 0) + dlt); }); if (dlt > 0) { var n = ((day(new Date()) || {}).water || 0); if (n === wGoal()) ctx.flash(T('hWaterGoalDone')); } }
     if (b.dataset.wg) { ctx.setSettings({ waterGoal: +b.dataset.wg }); }
@@ -206,24 +209,42 @@
     ctx.setSettings({ myFoods: mine.slice(0, 200) }); FOODS = null;
   }
   var ONL = [], onlT = 0, onlQ = '';
+  // Online lookup in Open Food Facts: the fast search service first, the older one if that fails.
+  var ONLC = {};
+  function getJson(url, ms) {
+    var ctl = self.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function offItems(list) {
+    return (list || []).map(function (p) {
+      var n = p.nutriments || {}, ks = +n['energy-kcal_serving'], k1 = +n['energy-kcal_100g'] || (+n['energy_100g'] ? +n['energy_100g'] / 4.184 : 0);
+      var name = String(p.product_name || p.product_name_en || '').trim(); if (Array.isArray(p.brands)) p.brands = p.brands.join(',');
+      if (!name || !(ks > 0 || k1 > 0)) return null;
+      var serv = ks > 0 && p.serving_size;
+      return { n: name, b: String(p.brands || '').split(',')[0].trim(), u: serv ? String(p.serving_size) : PT('per100'), k: Math.round(serv ? ks : k1), p: Math.round(((serv ? +n.proteins_serving : +n.proteins_100g) || 0) * 10) / 10 };
+    }).filter(Boolean).slice(0, 8);
+  }
+  function showOnline(q, items, failed) {
+    if (q !== onlQ) return;
+    ONL = items || [];
+    var el = $('hfon'); if (!el) return;
+    el.outerHTML = ONL.length ? '<li class="sub"><b>' + PT('onlineH') + '</b></li>' + ONL.map(function (f, i) {
+      return '<li><div><b>' + esc(f.n) + '</b>' + (f.b ? ' <span class="sub">' + esc(f.b) + '</span>' : '') + '<div class="sub">' + esc(f.u) + ' · ' + f.k + ' kcal' + (f.p ? ' · 💪 ' + f.p + ' g' : '') + '</div></div><button type="button" data-fo="' + i + '" aria-label="+">+</button></li>';
+    }).join('') : '<li class="sub">' + PT(failed ? 'onlineErr' : 'onlineNone') + '</li>';
+  }
   function online(q) {
     clearTimeout(onlT); onlQ = q;
+    if (ONLC[q]) { setTimeout(function () { showOnline(q, ONLC[q]); }, 0); return; }
     onlT = setTimeout(function () {
-      var url = 'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&json=1&page_size=12&fields=product_name,brands,nutriments,serving_size,serving_quantity&search_terms=' + encodeURIComponent(q);
-      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-        if (q !== onlQ) return;
-        ONL = (j.products || []).map(function (p) {
-          var n = p.nutriments || {}, ks = n['energy-kcal_serving'], k1 = n['energy-kcal_100g'], name = (p.product_name || '').trim();
-          if (!name || !(ks > 0 || k1 > 0)) return null;
-          var serv = ks > 0 && p.serving_size;
-          return { n: name, b: (p.brands || '').split(',')[0].trim(), u: serv ? String(p.serving_size) : PT('per100'), k: Math.round(serv ? ks : k1), p: Math.round((serv ? n.proteins_serving : n.proteins_100g) * 10 || 0) / 10 };
-        }).filter(Boolean).slice(0, 8);
-        var el = $('hfon'); if (!el) return;
-        el.outerHTML = ONL.length ? '<li class="sub"><b>' + PT('onlineH') + '</b></li>' + ONL.map(function (f, i) {
-          return '<li><div><b>' + esc(f.n) + '</b>' + (f.b ? ' <span class="sub">' + esc(f.b) + '</span>' : '') + '<div class="sub">' + esc(f.u) + ' · ' + f.k + ' kcal' + (f.p ? ' · 💪 ' + f.p + ' g' : '') + '</div></div><button type="button" data-fo="' + i + '" aria-label="+">+</button></li>';
-        }).join('') : '<li class="sub">' + PT('onlineNone') + '</li>';
-      }).catch(function () { var el = $('hfon'); if (el) el.remove(); });
-    }, 600);
+      var F = 'product_name,product_name_en,brands,nutriments,serving_size';
+      getJson('https://search.openfoodfacts.org/search?page_size=15&fields=' + F + '&q=' + encodeURIComponent(q), 9000)
+        .then(function (j) { var it = offItems(j.hits || j.products); if (!it.length) throw new Error('none'); return it; })
+        .catch(function () {
+          return getJson('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=15&fields=' + F + '&search_terms=' + encodeURIComponent(q), 12000)
+            .then(function (j) { return offItems(j.products); });
+        })
+        .then(function (it) { ONLC[q] = it; showOnline(q, it); }, function () { showOnline(q, [], true); });
+    }, 500);
   }
 
   function listFoods() {
@@ -232,7 +253,7 @@
       : '<li class="sub">' + T('hNoMatch') + '</li>';
     if (q.length >= 3 && L.length < 5) {
       $('hflist').innerHTML += '<li id="hfon" class="sub">' + PT('online') + '</li>' +
-        '<li><div><a href="https://www.google.com/search?q=' + encodeURIComponent(fq + ' calories per serving') + '" target="_blank" rel="noopener"><b>' + PT('google') + '</b></a><div class="sub">' + PT('googleSub') + '</div></div></li>';
+        '<li><div><a class="xgl" href="https://www.google.com/search?q=' + encodeURIComponent(fq + ' calories per serving') + '" target="_blank" rel="noopener"><b>' + PT('google') + '</b></a><div class="sub">' + PT('googleSub') + '</div></div></li>';
       online(fq);
     }
   }
