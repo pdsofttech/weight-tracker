@@ -10,7 +10,7 @@ self.FIREBASE_CONFIG = {
 // Web Push key: Firebase console > Project settings > Cloud Messaging > Web Push certificates
 self.FIREBASE_VAPID_KEY = 'BAl9GkHDnnJpnm6QoDpqymMGebei3zplA4odCnI0IJ39hqjFMO9oEDTi_shjwNgaCC7S5lNioxLgT4jiC47etYM';
 // Extra features (meal plan, progress photos, Android app tools) live in extra.js.
-if (document.readyState === 'loading') document.write('<script src="extra.js"><\/script>');
+if (document.readyState === 'loading') document.write('<script src="foods-more.js"><\/script><script src="extra.js"><\/script>');
 else (function () { var s = document.createElement('script'); s.src = 'extra.js'; (document.head || document.documentElement).appendChild(s); })();
 // Keep the data on the phone too, so the app works without internet and syncs when back online.
 (function () {
