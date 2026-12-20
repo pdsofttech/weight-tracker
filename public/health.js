@@ -36,7 +36,7 @@
   var PF = [0, 0.3, 0, 0.7, 1, 0.5, 3, 2, 1, 0.7, 1.5, 1.2, 0.5, 4, 4, 7, 2.3, 7, 1.4, 2.5, 12, 5, 6, 4, 6, 6, 2.5, 9, 3, 2.5, 6];
   var PM = [3, 3.5, 3.5, 5, 2, 4.5, 4, 8, 6, 4, 3, 3.5, 2.5, 2.5, 6, 12, 10, 10, 10, 1.5, 3.5, 2.5, 2, 3, 6.5, 6, 0, 0.5, 8, 6, 4, 3.5, 9, 10, 5, 4, 4, 7, 7, 5, 1, 7, 10, 7, 6.3, 13, 1.3, 1.5, 0.5, 1, 2.5, 2, 3, 2, 6, 2.5, 1.5];
   var PE = [4, 6, 11, 8, 8, 4, 4, 6, 4, 4.5, 8, 11, 9, 11, 8, 10, 5, 5, 6, 4, 3, 3.5, 4, 4, 1.5, 2, 2.5, 8, 9, 10, 11, 12, 12, 4, 15, 7, 6, 4, 6, 6, 6, 7, 7, 5, 6, 6, 5, 10, 7, 4, 2, 6, 5, 8, 3, 1.5, 4, 5, 2, 2, 5, 3, 9, 9, 3.5, 6, 9, 7, 12, 2.5, 6, 6.5, 2, 7, 0.5, 8, 0, 0.1, 0, 0, 0, 0.3, 0.2, 0.5, 2.5, 7.5, 3, 6.5, 2.5, 0.9, 1, 6, 5, 7, 2, 2, 3, 9, 3, 3, 3, 30, 32, 30, 25, 16, 16, 15, 18, 20, 6, 7, 6, 9, 7, 9, 20, 7, 6, 8, 4, 3, 3, 4, 2, 7, 6, 16, 5, 5, 10, 8, 7, 8, 40, 55, 10, 14, 8, 13, 5, 11, 11, 9, 14, 13, 18, 8, 11, 20, 15, 15, 5, 7, 14, 5, 11, 7, 14, 13, 14, 10, 16, 17, 10, 5, 10, 7, 4, 0, 12, 6, 9, 10];
-  var FOODS = null, FL = null, PMAP = null;
+  var FOODS = null, FL = null, PMAP = null, SK = {};
   function low(x) { return String(x || '').toLowerCase().normalize('NFC'); }
   // Every food with its name in all three languages, so search works in any language.
   function foods() {
@@ -58,6 +58,7 @@
       list.forEach(function (n) { if (n) PMAP[low(n)] = p; });
       var k = low(list.join(' | '));
       SYN.forEach(function (g) { if (g.some(function (w) { return k.indexOf(w) >= 0; })) k += ' ' + g.join(' '); });
+      SK[k] = self.WTSearch ? self.WTSearch.skel(k) : k; // sound skeleton for Hinglish/Gujlish search
       return k;
     };
     FOODS = gu.map(function (f, i) {
@@ -253,7 +254,7 @@
   }
 
   function listFoods() {
-    var q = low(fq).trim(), ws = q ? q.split(/\s+/) : [], L = foods().map(function (f, i) { return [f, i]; }).filter(function (p) { return ws.every(function (w) { return p[0].s.indexOf(w) >= 0; }); }).slice(0, 60);
+    var q = low(fq).trim(), ws = q ? q.split(/\s+/) : [], L = foods().map(function (f, i) { return [f, i]; }).filter(function (p) { return !q || (self.WTSearch ? self.WTSearch.match(p[0].s, SK[p[0].s] || (SK[p[0].s] = self.WTSearch.skel(p[0].s)), q) : ws.every(function (w) { return p[0].s.indexOf(w) >= 0; })); }).sort(function (a, b) { var x = ws.every(function (w) { return a[0].s.indexOf(w) >= 0; }) ? 0 : 1, y = ws.every(function (w) { return b[0].s.indexOf(w) >= 0; }) ? 0 : 1; return x - y || a[1] - b[1]; }).slice(0, 60);
     $('hflist').innerHTML = L.length ? L.map(function (p) { var f = p[0]; return '<li><div><b>' + esc(f.n) + '</b>' + (f.my ? ' <span class="sub">' + PT('mine') + '</span>' : '') + '<div class="sub">' + esc(f.u) + ' · ' + f.k + ' kcal' + (f.p ? ' · 💪 ' + f.p + ' g' : '') + '</div></div><button type="button" data-fa="' + p[1] + '" aria-label="' + esc(T('hAdd') + ' ' + f.n) + '">+</button></li>'; }).join('')
       : '<li class="sub">' + T('hNoMatch') + '</li>';
     if (q.length >= 3 && L.length < 5) {
