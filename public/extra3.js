@@ -21,7 +21,7 @@
   var S = {
     // categories
     cW: ['⚖️ Weight & goal', '⚖️ वज़न और गोल', '⚖️ વજન અને ગોલ'], cF: ['🍽️ Food & water', '🍽️ खाना और पानी', '🍽️ ખોરાક અને પાણી'],
-    cX: ['🏃 Exercise & sleep', '🏃 कसरत और नींद', '🏃 કસરત અને ઊંઘ'], cH: ['🧘 Habits & fasting', '🧘 आदतें और उपवास', '🧘 ટેવો અને ઉપવાસ'],
+    cX: ['🏋️ Gym, exercise & sleep', '🏋️ जिम, कसरत और नींद', '🏋️ જિમ, કસરત અને ઊંઘ'], cH: ['🧘 Habits & fasting', '🧘 आदतें और उपवास', '🧘 ટેવો અને ઉપવાસ'],
     cM: ['✨ Motivation & fun', '✨ मोटिवेशन और मज़ा', '✨ મોટિવેશન અને મજા'], cR: ['🍲 Recipes', '🍲 रेसिपी', '🍲 રેસિપી'],
     cJ: ['📈 Weight journey', '📈 वज़न का सफ़र', '📈 વજનની સફર'], cB: ['📏 Body & photos', '📏 शरीर और फ़ोटो', '📏 શરીર અને ફોટા'], cA: ['🏆 Reports & badges', '🏆 रिपोर्ट और बैज', '🏆 રિપોર્ટ અને સિદ્ધિઓ'],
     cD: ['🥗 Diet', '🥗 डाइट', '🥗 ડાયટ'], cT: ['💡 Health tips', '💡 सेहत टिप्स', '💡 સ્વાસ્થ્ય ટિપ્સ'], cFa: ['⏱️ Fasting', '⏱️ उपवास', '⏱️ ઉપવાસ'],
@@ -99,7 +99,7 @@
   // ---------- categories ----------
   // per tab: [category key, [element ids or tags]]; tags (t:…) mark unnamed static cards, set once below
   var CATS = {
-    'v-home': [['cW', ['addf', 'goalc', 'near', 'xfc', 't:three', 'cele']], ['cF', ['xdph', 'hfood', 'hwater']], ['cX', ['xex', 'hsleep']], ['cH', ['xhab', 'xfast']], ['cM', ['xquiz', 'xchal', 't:dtip', 't:msg']], ['cR', ['rcp', 'rsearch']]],
+    'v-home': [['cW', ['addf', 'goalc', 'near', 'xfc', 't:three', 'cele']], ['cF', ['xdph', 'hfood', 'hwater']], ['cX', ['xgymh', 'xex', 'hsleep']], ['cH', ['xhab', 'xfast']], ['cM', ['xquiz', 'xchal', 't:dtip', 't:msg']], ['cR', ['rcp', 'rsearch']]],
     'v-progress': [['cJ', ['t:pj', 'xfc2', 'svn', 't:pc', 't:pa']], ['cB', ['hmform', 'xbf', 'xba', 'xph']], ['cA', ['hrep', 'xach', 't:po']]],
     'v-tips': [['cD', ['xdpt', 't:tp', 't:tl', 't:ts']], ['cFa', ['t:tf']], ['cT', ['t:tn', 'stp', 'htips']]],
     'v-me': [['cP', ['hpf', 'goalf']], ['cS', ['notifc', 'xapp', 'langc', 'thmc']], ['cK', ['acct', 'bkc', 'xdel']]]
@@ -284,7 +284,7 @@
     var k = dstr(new Date()), cur = dayRec(k), x = cur ? JSON.parse(JSON.stringify(cur)) : { id: k, d: k };
     x.id = x.id || k; x.d = k; x.hab = (x.hab || []).slice();
     var i = x.hab.indexOf(id); if (i >= 0) x.hab.splice(i, 1); else x.hab.push(id);
-    c.saveDaily(x); if (cur) cur.hab = x.hab; else (c.daily = c.daily || []).push(x);
+    c.saveDaily(x); var _a = (c.daily = c.daily || []).filter(function (y) { return y.d === k; })[0]; if (!_a) c.daily.push(x); else if (_a !== x) Object.assign(_a, x);
     renderHab();
     var H = habits(); if (i < 0 && H.every(function (h) { return x.hab.indexOf(h) >= 0; })) flash(t('hbAll'));
   }
@@ -400,5 +400,5 @@
   setTimeout(all, 1500); setTimeout(arrange, 4000);
   self.XTRA3 = { arrange: arrange, all: all };
 
-  (function () { var d = document.createElement('script'); d.src = 'extra4.js'; d.async = true; document.head.appendChild(d); })();
+  ['extra4.js', 'gym.js'].forEach(function (f) { var d = document.createElement('script'); d.src = f; d.async = true; document.head.appendChild(d); });
 })();
