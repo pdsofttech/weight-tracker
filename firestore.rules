@@ -6,22 +6,28 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Steps challenges with friends: anyone signed in who knows the 6-letter code can open one
-    // (no listing), and each person can only add, change or remove their own row in it.
+    // Steps challenges with friends, by email: a challenge can be seen only by the people whose
+    // email is in its list. Each person can change only their own row; anyone in it can invite
+    // more emails, and can remove only their own email.
+    function me() { return request.auth.token.email.lower(); }
+    function inList(d) { return request.auth != null && request.auth.token.email != null && me() in d.emails; }
     function okMember(m) {
       return m.keys().hasOnly(['n', 'v', 'at']) && m.n is string && m.n.size() <= 20 && m.v is number && m.at is number;
     }
-    match /challenges/{code} {
-      allow get: if request.auth != null;
-      allow create: if request.auth != null && code.size() == 6
+    match /challenges/{id} {
+      allow get, list: if inList(resource.data);
+      allow create: if inList(request.resource.data)
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.members.keys().hasOnly([request.auth.uid])
         && okMember(request.resource.data.members[request.auth.uid])
-        && request.resource.data.days in [7, 14, 30];
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && request.resource.data.days in [7, 14, 30]
+        && request.resource.data.emails is list && request.resource.data.emails.size() <= 30;
+      allow update: if inList(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'emails'])
         && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
         && request.resource.data.members.size() <= 30
+        && request.resource.data.emails is list && request.resource.data.emails.size() <= 30
+        && request.resource.data.emails.toSet().hasAll(resource.data.emails.toSet().difference([me()].toSet()))
         && (!(request.auth.uid in request.resource.data.members) || okMember(request.resource.data.members[request.auth.uid]));
       allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
     }

@@ -19,7 +19,7 @@
     qRight: ['✅ Right! +10 points', '✅ सही! +10 पॉइंट', '✅ સાચું! +10 પોઇન્ટ'], qWrong: ['❌ Not quite.', '❌ सही नहीं।', '❌ સાચું નથી.'],
     qPts: ['⭐ {0} points · 🔥 {1}-day streak', '⭐ {0} पॉइंट · 🔥 {1} दिन लगातार', '⭐ {0} પોઇન્ટ · 🔥 {1} દિવસ સતત'], qNext: ['New question tomorrow 🌅', 'नया सवाल कल 🌅', 'નવો સવાલ કાલે 🌅'],
     cT: ['🏁 Steps challenge with friends', '🏁 दोस्तों के साथ स्टेप्स चैलेंज', '🏁 મિત્રો સાથે Steps ચેલેન્જ'],
-    cSub: ['Make a challenge, send the code on WhatsApp, and see who walks the most.', 'चैलेंज बनाएँ, कोड WhatsApp पर भेजें, और देखें कौन सबसे ज़्यादा चलता है।', 'ચેલેન્જ બનાવો, code WhatsApp પર મોકલો, અને જુઓ કોણ સૌથી વધુ ચાલે છે.'],
+    cSub: ['Make a challenge, add friends by their email, and see who walks the most. Friends can add you by your email too.', 'चैलेंज बनाएँ, दोस्तों को उनके ईमेल से जोड़ें, और देखें कौन सबसे ज़्यादा चलता है। दोस्त भी आपको आपके ईमेल से जोड़ सकते हैं।', 'ચેલેન્જ બનાવો, મિત્રોને એમના email થી ઉમેરો, અને જુઓ કોણ સૌથી વધુ ચાલે છે. મિત્રો પણ તમને તમારા email થી ઉમેરી શકે છે.'],
     cLogin: ['Log in to make or join a challenge.', 'चैलेंज बनाने या जुड़ने के लिए लॉगिन करें।', 'ચેલેન્જ બનાવવા કે જોડાવા login કરો.'],
     cName: ['Your name in the challenge', 'चैलेंज में आपका नाम', 'ચેલેન્જમાં તમારું નામ'], cDays: ['Days', 'दिन', 'દિવસ'],
     cMake: ['＋ New challenge', '＋ नया चैलेंज', '＋ નવી ચેલેન્જ'], cJoin: ['Join', 'जुड़ें', 'જોડાઓ'], cCode: ['Friend’s code', 'दोस्त का कोड', 'મિત્રનો code'],
@@ -28,7 +28,13 @@
     cYou: ['you', 'आप', 'તમે'], cNoFind: ['No challenge with this code.', 'इस कोड का कोई चैलेंज नहीं।', 'આ code ની કોઈ ચેલેન્જ નથી.'], cFull: ['This challenge is full (30 people).', 'यह चैलेंज भर गया (30 लोग)।', 'આ ચેલેન્જ ભરાઈ ગઈ (30 લોકો).'],
     cJoined: ['You joined the challenge ✅', 'आप चैलेंज से जुड़ गए ✅', 'તમે ચેલેન્જમાં જોડાયા ✅'], cMade: ['Challenge made ✅ Now invite friends.', 'चैलेंज बन गया ✅ अब दोस्तों को बुलाएँ।', 'ચેલેન્જ બની ગઈ ✅ હવે મિત્રોને બોલાવો.'],
     cErr: ['Could not connect right now. Please try again in a little while.', 'अभी कनेक्ट नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।', 'હમણાં connect ન થયું. થોડી વાર પછી ફરી પ્રયત્ન કરો.'],
-    cInv: ['Join my {0}-day steps challenge in Weight Tracker! 🏁\nCode: {1}\nOpen: {2}', 'Weight Tracker में मेरे {0} दिन के स्टेप्स चैलेंज से जुड़ें! 🏁\nकोड: {1}\nखोलें: {2}', 'Weight Tracker માં મારી {0} દિવસની Steps ચેલેન્જમાં જોડાઓ! 🏁\nCode: {1}\nખોલો: {2}'],
+    cInv: ['Join my {0}-day steps challenge in Weight Tracker! 🏁\nI added you by your email — open the app, log in with that email and tap Join.\nMy email: {1}\n{2}', 'Weight Tracker में मेरे {0} दिन के स्टेप्स चैलेंज से जुड़ें! 🏁\nमैंने आपको आपके ईमेल से जोड़ा है — ऐप खोलें, उसी ईमेल से लॉगिन करें और जुड़ें दबाएँ।\nमेरा ईमेल: {1}\n{2}', 'Weight Tracker માં મારી {0} દિવસની Steps ચેલેન્જમાં જોડાઓ! 🏁\nમેં તમને તમારા email થી ઉમેર્યા છે — એપ ખોલો, એ જ email થી login કરો અને જોડાઓ દબાવો.\nમારો email: {1}\n{2}'],
+    cMe: ['Friends can add you with: <b>{0}</b>', 'दोस्त आपको इससे जोड़ सकते हैं: <b>{0}</b>', 'મિત્રો તમને આ email થી ઉમેરી શકે: <b>{0}</b>'],
+    cMails: ['Friends’ emails (the email they log in with)', 'दोस्तों के ईमेल (जिससे वे लॉगिन करते हैं)', 'મિત્રોના email (જેનાથી એ login કરે છે)'],
+    cMailPh: ['friend@gmail.com', 'friend@gmail.com', 'friend@gmail.com'], cAddF: ['＋ Add friend', '＋ दोस्त जोड़ें', '＋ મિત્ર ઉમેરો'], cAddB: ['Add', 'जोड़ें', 'ઉમેરો'],
+    cAdded: ['{0} friend(s) added ✅ They will see the invite when they open the app.', '{0} दोस्त जुड़े ✅ ऐप खोलने पर उन्हें न्योता दिखेगा।', '{0} મિત્ર ઉમેરાયા ✅ એપ ખોલશે ત્યારે એમને આમંત્રણ દેખાશે.'],
+    cBadMail: ['Please write a correct email.', 'सही ईमेल लिखें।', 'સાચો email લખો.'], cInvT: ['{0} invited you to a {1}-day steps challenge', '{0} ने आपको {1} दिन के स्टेप्स चैलेंज में बुलाया', '{0} એ તમને {1} દિવસની Steps ચેલેન્જમાં બોલાવ્યા'],
+    cIgnore: ['Not now', 'अभी नहीं', 'હમણાં નહીં'], cInfo: ['{0} days · {1} people', '{0} दिन · {1} लोग', '{0} દિવસ · {1} લોકો'], cWaiting: ['{0} invited, not joined yet', '{0} बुलाए गए, अभी जुड़े नहीं', '{0} ને બોલાવ્યા, હજુ જોડાયા નથી'],
     cMax: ['You can be in up to 3 challenges.', 'आप ज़्यादा से ज़्यादा 3 चैलेंज में रह सकते हैं।', 'તમે વધુમાં વધુ 3 ચેલેન્જમાં રહી શકો.'], cLeaveQ: ['Leave this challenge?', 'यह चैलेंज छोड़ें?', 'આ ચેલેન્જ છોડવી છે?'],
     cWait: ['Please wait…', 'रुकिए…', 'થોડી રાહ જુઓ…']
   };
@@ -90,8 +96,10 @@
     if (c.innerHTML !== h) c.innerHTML = h;
   }
 
-  // ---------- friends challenge ----------
-  var FB = 'https://www.gstatic.com/firebasejs/10.12.2/', fbP = null, CH = {}, lastFetch = 0, busy = false, err = '';
+  // ---------- friends challenge (invite by email) ----------
+  // challenges/{id}: { owner, start, days, type, made, emails: [invited + joined, lower case], members: { uid: { n, v, at } } }
+  var FB = 'https://www.gstatic.com/firebasejs/10.12.2/', fbP = null, CH = {}, lastFetch = 0, busy = false, err = '', hidden = {};
+  try { hidden = JSON.parse(localStorage.getItem('wt-chal-hide') || '{}'); } catch (e) {}
   function fb() {
     if (!fbP) fbP = Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]).then(function (m) {
       var app = m[0].getApps()[0]; if (!app) throw new Error('no app');
@@ -99,71 +107,74 @@
     });
     return fbP.catch(function (e) { fbP = null; throw e; });
   }
-  function user() { return fb().then(function (x) { var u = x.auth.currentUser; if (!u) throw new Error('login'); x.u = u; return x; }); }
-  function codes() { var c = ctx(), a = c && c.settings && c.settings.chal; return Array.isArray(a) ? a : []; }
+  function user() { return fb().then(function (x) { var u = x.auth.currentUser; if (!u || !u.email) throw new Error('login'); x.u = u; x.em = u.email.toLowerCase(); return x; }); }
   function myName() { var c = ctx(), n = c && c.settings && c.settings.chalName; return n || ''; }
   function stepsBetween(a, b) { var c = ctx(); return ((c && c.steps) || []).reduce(function (s, x) { return x.d >= a && x.d <= b ? s + (+x.n || 0) : s; }, 0); }
   function endD(ch) { var p = ch.start.split('-'); return dstr(new Date(+p[0], +p[1] - 1, +p[2] + ch.days - 1)); }
   function mine(ch) { var today = dstr(new Date()), e = endD(ch); return stepsBetween(ch.start, today < e ? today : e); }
+  function joined(ch) { return !!(ch.members && self.__xuid && ch.members[self.__xuid]); }
+  var okMail = function (s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); };
+  function mails(txt) { return String(txt || '').toLowerCase().split(/[\s,;]+/).filter(okMail).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+  // read every challenge my email is in, and keep my own steps up to date in the ones I joined
   function refresh(force) {
-    var cs = codes(); if (!cs.length || busy) return;
+    if (busy) return;
     if (!force && Date.now() - lastFetch < 120000) return;
     lastFetch = Date.now();
     user().then(function (x) {
-      return Promise.all(cs.map(function (code) {
-        var ref = x.F.doc(x.fs, 'challenges/' + code);
-        return x.F.getDoc(ref).then(function (d) {
-          if (!d.exists()) { delete CH[code]; return; }
-          var ch = d.data(); ch.code = code; CH[code] = ch;
-          var me = ch.members && ch.members[x.u.uid], v = mine(ch), nm = myName() || (me && me.n) || 'Me';
-          if (!me || me.v !== v || me.n !== nm) {
-            var up = {}; up['members.' + x.u.uid] = { n: nm, v: v, at: Date.now() };
-            ch.members = ch.members || {}; ch.members[x.u.uid] = up['members.' + x.u.uid];
-            return x.F.updateDoc(ref, up);
+      self.__xuid = x.u.uid; self.__xem = x.em;
+      return x.F.getDocs(x.F.query(x.F.collection(x.fs, 'challenges'), x.F.where('emails', 'array-contains', x.em))).then(function (snap) {
+        CH = {}; var ups = [];
+        snap.forEach(function (d) {
+          var ch = d.data(); ch.id = d.id; CH[d.id] = ch;
+          var me = ch.members && ch.members[x.u.uid];
+          if (me) {
+            var v = mine(ch), nm = myName() || me.n;
+            if (me.v !== v || me.n !== nm) { var up = {}; up['members.' + x.u.uid] = { n: nm, v: v, at: Date.now() }; ch.members[x.u.uid] = up['members.' + x.u.uid]; ups.push(x.F.updateDoc(d.ref, up)); }
           }
         });
-      }));
+        return Promise.all(ups);
+      });
     }).then(function () { err = ''; renderChal(); }, function (e) { err = e && e.message === 'login' ? '' : t('cErr'); renderChal(); });
   }
-  function code6() { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
-  function make(days, name) {
-    if (codes().length >= 3) { flash(t('cMax')); return; }
+  function code6() { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 8; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+  function activeCount() { return Object.keys(CH).filter(function (k) { return joined(CH[k]) && dstr(new Date()) <= endD(CH[k]); }).length; }
+  function make(days, name, friends) {
+    if (activeCount() >= 3) { flash(t('cMax')); return; }
     busy = true; renderChal();
     user().then(function (x) {
-      var code = code6(), today = dstr(new Date()), m = {}; m[x.u.uid] = { n: name, v: 0, at: Date.now() };
-      var ch = { owner: x.u.uid, start: today, days: days, type: 'steps', made: Date.now(), members: m };
-      return x.F.setDoc(x.F.doc(x.fs, 'challenges/' + code), ch).then(function () { ch.code = code; CH[code] = ch; setS({ chal: codes().concat([code]), chalName: name }); flash(t('cMade')); });
-    }).then(function () { busy = false; err = ''; lastFetch = 0; setTimeout(function () { refresh(true); }, 600); }, function () { busy = false; err = t('cErr'); renderChal(); });
+      var m = {}; m[x.u.uid] = { n: name, v: 0, at: Date.now() };
+      var em = [x.em].concat(friends.filter(function (e) { return e !== x.em; })).slice(0, 30);
+      var ch = { owner: x.u.uid, start: dstr(new Date()), days: days, type: 'steps', made: Date.now(), emails: em, members: m };
+      return x.F.setDoc(x.F.doc(x.fs, 'challenges/' + code6()), ch).then(function () { setS({ chalName: name }); flash(t('cMade')); });
+    }).then(function () { busy = false; err = ''; refresh(true); }, function () { busy = false; err = t('cErr'); renderChal(); });
   }
-  function join(code, name) {
-    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 6) { flash(t('cNoFind')); return; }
-    if (codes().indexOf(code) >= 0) { refresh(true); return; }
-    if (codes().length >= 3) { flash(t('cMax')); return; }
+  function join(id, name) {
+    if (activeCount() >= 3) { flash(t('cMax')); return; }
     busy = true; renderChal();
     user().then(function (x) {
-      var ref = x.F.doc(x.fs, 'challenges/' + code);
-      return x.F.getDoc(ref).then(function (d) {
-        if (!d.exists()) { flash(t('cNoFind')); return; }
-        var ch = d.data(); if (Object.keys(ch.members || {}).length >= 30) { flash(t('cFull')); return; }
-        var up = {}; up['members.' + x.u.uid] = { n: name, v: 0, at: Date.now() };
-        return x.F.updateDoc(ref, up).then(function () { ch.code = code; CH[code] = ch; setS({ chal: codes().concat([code]), chalName: name }); flash(t('cJoined')); });
-      });
-    }).then(function () { busy = false; err = ''; lastFetch = 0; setTimeout(function () { refresh(true); }, 600); }, function () { busy = false; err = t('cErr'); renderChal(); });
+      var up = {}; up['members.' + x.u.uid] = { n: name, v: 0, at: Date.now() };
+      return x.F.updateDoc(x.F.doc(x.fs, 'challenges/' + id), up).then(function () { setS({ chalName: name }); flash(t('cJoined')); });
+    }).then(function () { busy = false; err = ''; refresh(true); }, function () { busy = false; err = t('cErr'); renderChal(); });
   }
-  function leave(code) {
+  function invite(id, list) {
+    if (!list.length) { flash(t('cBadMail')); return; }
+    var ch = CH[id]; if (ch && (ch.emails || []).length + list.length > 30) { flash(t('cFull')); return; }
+    busy = true; renderChal();
+    user().then(function (x) { return x.F.updateDoc(x.F.doc(x.fs, 'challenges/' + id), { emails: x.F.arrayUnion.apply(null, list) }); })
+      .then(function () { busy = false; err = ''; flash(t('cAdded', list.length)); refresh(true); }, function () { busy = false; err = t('cErr'); renderChal(); });
+  }
+  function leave(id) {
     if (!confirm(t('cLeaveQ'))) return;
-    setS({ chal: codes().filter(function (c) { return c !== code; }) });
-    user().then(function (x) { var up = {}; up['members.' + x.u.uid] = x.F.deleteField(); return x.F.updateDoc(x.F.doc(x.fs, 'challenges/' + code), up); }).catch(function () {});
-    delete CH[code]; setTimeout(renderChal, 300);
+    user().then(function (x) { var up = { emails: x.F.arrayRemove(x.em) }; up['members.' + x.u.uid] = x.F.deleteField(); return x.F.updateDoc(x.F.doc(x.fs, 'challenges/' + id), up); })
+      .then(function () { delete CH[id]; renderChal(); }, function () { err = t('cErr'); renderChal(); });
   }
-  function invite(code) {
-    var ch = CH[code], link = 'https://myweighttraker.web.app/#join=' + code, txt = t('cInv', ch ? ch.days : 7, code, link), url = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  function share(id) {
+    var ch = CH[id], txt = t('cInv', ch ? ch.days : 7, self.__xem || '', 'https://myweighttraker.web.app'), url = 'https://wa.me/?text=' + encodeURIComponent(txt);
     if (self.WTApp && self.WTApp.openUrl) { try { self.WTApp.openUrl(url); return; } catch (e) {} }
     if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; }
     window.open(url, '_blank');
   }
-  var pendingJoin = '';
-  try { var m0 = /join=([A-Za-z0-9]{6})/.exec(location.hash); if (m0) { pendingJoin = m0[1].toUpperCase(); history.replaceState(null, '', location.pathname + '#home'); } } catch (e) {}
+  var openAdd = '';
   function renderChal() {
     var host = $('v-home'), cx = ctx(); if (!host || !cx) return;
     var c = $('xchal');
@@ -172,34 +183,45 @@
       c.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b || busy) return;
         var nm = (($('xcname') || {}).value || myName() || '').trim().slice(0, 20);
-        if (b.dataset.a === 'make') { if (!nm) { $('xcname').focus(); return; } make(+(($('xcdays') || {}).value || 7), nm); }
-        if (b.dataset.a === 'join') { if (!nm) { $('xcname').focus(); return; } join(($('xccode') || {}).value, nm); }
-        if (b.dataset.inv) invite(b.dataset.inv);
+        if (b.dataset.a === 'make') { if (!nm) { $('xcname').focus(); return; } make(+(($('xcdays') || {}).value || 7), nm, mails(($('xcmails') || {}).value)); }
+        if (b.dataset.jn) { if (!nm) { var n0 = $('xcname'); if (n0) n0.focus(); flash(t('cName')); return; } join(b.dataset.jn, nm); }
+        if (b.dataset.ig) { hidden[b.dataset.ig] = 1; try { localStorage.setItem('wt-chal-hide', JSON.stringify(hidden)); } catch (e2) {} renderChal(); }
+        if (b.dataset.ad) { openAdd = openAdd === b.dataset.ad ? '' : b.dataset.ad; renderChal(); }
+        if (b.dataset.ads) { invite(b.dataset.ads, mails(($('xcadd') || {}).value)); openAdd = ''; }
+        if (b.dataset.sh) share(b.dataset.sh);
         if (b.dataset.lv) leave(b.dataset.lv);
       });
     }
     var logged = !!(self.FIREBASE_CONFIG && $('acct') && !$('acct').hidden), h = '<h2>' + t('cT') + '</h2><div class="sub">' + t('cSub') + '</div>';
     if (!logged) { h += '<div class="sub" style="margin-top:8px">' + t('cLogin') + '</div>'; if (c.innerHTML !== h) c.innerHTML = h; return; }
-    var today = dstr(new Date());
-    codes().forEach(function (code) {
-      var ch = CH[code]; if (!ch) { h += '<div class="xcb"><b>' + esc(code) + '</b> <span class="sub">' + t('cWait') + '</span></div>'; return; }
-      var M = Object.keys(ch.members || {}).map(function (k) { var m = ch.members[k]; return { k: k, n: m.n, v: +m.v || 0 }; }).sort(function (a, b) { return b.v - a.v; });
-      var e = endD(ch), ended = today > e, left = Math.max(0, Math.round((new Date(e + 'T12:00') - new Date(today + 'T12:00')) / 864e5) + 1), top = M[0] ? M[0].v || 1 : 1;
-      h += '<div class="xcb"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + (ended ? t('cEnded', esc(M[0] ? M[0].n : '')) : t('cLeft', left)) + '</b><span class="sub">' + t('cStarts', esc(code), ch.days, M.length) + '</span></div>' +
-        M.map(function (m, i) { var me = m.k === self.__xuid; return '<div class="xlb' + (me ? ' me' : '') + '"><span>' + (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + '</span><span style="flex:1">' + esc(m.n) + (me ? ' (' + t('cYou') + ')' : '') + '<i style="width:' + Math.round(m.v / top * 100) + '%"></i></span><b>' + fmt(m.v) + '</b></div>'; }).join('') +
-        '<div style="display:flex;gap:8px;margin-top:10px">' + (ended ? '' : '<button type="button" data-inv="' + code + '" style="flex:1">' + t('cShare') + '</button>') + '<button type="button" class="ghost" data-lv="' + code + '">' + t('cLeave') + '</button></div></div>';
+    var today = dstr(new Date()), ids = Object.keys(CH).sort(function (a, b) { return (CH[b].made || 0) - (CH[a].made || 0); });
+    var inv = ids.filter(function (id) { return !joined(CH[id]) && !hidden[id] && today <= endD(CH[id]); }), act = ids.filter(function (id) { return joined(CH[id]); });
+    if (self.__xem) h += '<div class="sub" style="margin-top:6px">' + t('cMe', esc(self.__xem)) + '</div>';
+    inv.forEach(function (id) {
+      var ch = CH[id], ow = ch.members && ch.members[ch.owner];
+      h += '<div class="xcb inv"><b>📩 ' + t('cInvT', esc(ow ? ow.n : '?'), ch.days) + '</b><div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-jn="' + id + '" style="flex:2">' + t('cJoin') + '</button><button type="button" class="ghost" data-ig="' + id + '" style="flex:1">' + t('cIgnore') + '</button></div></div>';
     });
-    if (codes().length < 3) {
+    act.forEach(function (id) {
+      var ch = CH[id], M = Object.keys(ch.members || {}).map(function (k) { var m = ch.members[k]; return { k: k, n: m.n, v: +m.v || 0 }; }).sort(function (a, b) { return b.v - a.v; });
+      var e = endD(ch), ended = today > e, left = Math.max(0, Math.round((new Date(e + 'T12:00') - new Date(today + 'T12:00')) / 864e5) + 1), top = M[0] ? M[0].v || 1 : 1;
+      var waiting = (ch.emails || []).length - M.length;
+      h += '<div class="xcb"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + (ended ? t('cEnded', esc(M[0] ? M[0].n : '')) : t('cLeft', left)) + '</b><span class="sub">' + t('cInfo', ch.days, M.length) + '</span></div>' +
+        M.map(function (m, i) { var me = m.k === self.__xuid; return '<div class="xlb' + (me ? ' me' : '') + '"><span>' + (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + '</span><span style="flex:1">' + esc(m.n) + (me ? ' (' + t('cYou') + ')' : '') + '<i style="width:' + Math.round(m.v / top * 100) + '%"></i></span><b>' + fmt(m.v) + '</b></div>'; }).join('') +
+        (waiting > 0 ? '<div class="sub" style="margin-top:4px">⏳ ' + t('cWaiting', waiting) + '</div>' : '') +
+        (openAdd === id ? '<div style="display:flex;gap:8px;margin-top:10px"><input id="xcadd" type="email" inputmode="email" placeholder="' + esc(t('cMailPh')) + '" style="flex:1;min-width:0"><button type="button" data-ads="' + id + '">' + t('cAddB') + '</button></div>' : '') +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + (ended ? '' : '<button type="button" data-ad="' + id + '" style="flex:1">' + t('cAddF') + '</button><button type="button" class="ghost" data-sh="' + id + '">' + t('cShare') + '</button>') + '<button type="button" class="ghost" data-lv="' + id + '">' + t('cLeave') + '</button></div></div>';
+    });
+    if (activeCount() < 3) {
       h += '<div class="xcf"><label for="xcname">' + t('cName') + '</label><input id="xcname" maxlength="20" value="' + esc(myName()) + '">' +
-        '<div style="display:flex;gap:8px;margin-top:10px;align-items:end"><div style="flex:1"><label for="xcdays">' + t('cDays') + '</label><select id="xcdays"><option>7</option><option>14</option><option>30</option></select></div><button type="button" data-a="make" style="flex:2">' + t('cMake') + '</button></div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;align-items:end"><div style="flex:2"><label for="xccode">' + t('cCode') + '</label><input id="xccode" maxlength="6" autocapitalize="characters" value="' + esc(pendingJoin) + '" style="text-transform:uppercase"></div><button type="button" class="ghost" data-a="join" style="flex:1">' + t('cJoin') + '</button></div></div>';
+        '<label for="xcmails" style="margin-top:8px;display:block">' + t('cMails') + '</label><textarea id="xcmails" rows="2" inputmode="email" placeholder="friend1@gmail.com, friend2@gmail.com" style="width:100%"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;align-items:end"><div style="flex:1"><label for="xcdays">' + t('cDays') + '</label><select id="xcdays"><option>7</option><option>14</option><option>30</option></select></div><button type="button" data-a="make" style="flex:2">' + t('cMake') + '</button></div></div>';
     }
     if (busy) h += '<div class="sub" style="margin-top:8px">' + t('cWait') + '</div>';
     if (err) h += '<div class="sub" style="margin-top:8px;color:#dc2626">' + esc(err) + '</div>';
     var ae = document.activeElement; if (ae && c.contains(ae) && ae.tagName !== 'BUTTON') return;
     if (c.innerHTML !== h) c.innerHTML = h;
   }
-  function who() { user().then(function (x) { if (self.__xuid !== x.u.uid) { self.__xuid = x.u.uid; if (!myName() && x.u.displayName) { var n = $('xcname'); if (n && !n.value) n.value = x.u.displayName.split(' ')[0]; } renderChal(); } }).catch(function () {}); }
+  function who() { user().then(function (x) { var ch = self.__xuid !== x.u.uid; self.__xuid = x.u.uid; self.__xem = x.em; if (ch) { if (!myName() && x.u.displayName) { var n = $('xcname'); if (n && !n.value) n.value = x.u.displayName.split(' ')[0]; } refresh(true); } }).catch(function () {}); }
 
   var css = document.createElement('style');
   css.textContent = '.xqo{display:grid;gap:8px}.xqo button{text-align:left;justify-content:flex-start;min-height:44px}.xqo button.ok{background:#dcfce7;border-color:#16a34a;color:#14532d;opacity:1}.xqo button.no{background:#fee2e2;border-color:#dc2626;color:#7f1d1d;opacity:1}' +
@@ -214,5 +236,4 @@
   if (self.I18N && self.I18N.on) self.I18N.on(function () { setTimeout(all, 150); });
   if (self.__xctx) later();
   setTimeout(all, 1500);
-  if (pendingJoin) setTimeout(function () { var c = $('xchal'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 2500);
 })();
