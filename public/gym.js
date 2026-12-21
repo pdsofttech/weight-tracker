@@ -62,7 +62,7 @@
   }
 
   // ---------- helpers ----------
-  function opt() { var c = ctx(), g = c && c.settings && c.settings.gym; return { pl: g && g.pl === 'g' ? 'g' : 'h', lv: g && g.lv === 'r' ? 'r' : 'b' }; }
+  function opt() { var c = ctx(), g = c && c.settings && c.settings.gym, o = { pl: g && g.pl === 'g' ? 'g' : 'h', lv: g && g.lv === 'r' ? 'r' : 'b', fig: g && g.fig === 'f' ? 'f' : 'm' }; if (self.MOVES && self.MOVES.look) self.MOVES.look(o.fig); return o; }
   function dow(d) { return (d.getDay() + 6) % 7; }
   function wid(o, di) { return D.WEEK[o.pl + '-' + o.lv][di]; }
   function nm(e) { return L([e[0], e[1], e[2]]); }
@@ -143,7 +143,8 @@
     var o = opt(), id = wid(o, day), w = D.W[id], todayI = dow(new Date()), isToday = day === todayI;
     var tk = isToday ? ticks(dstr(new Date())) : null, h = '';
     h += '<div class="seg"><button type="button" data-pl="h" aria-pressed="' + (o.pl === 'h') + '">' + t('home') + '</button><button type="button" data-pl="g" aria-pressed="' + (o.pl === 'g') + '">' + t('gym') + '</button>' +
-      '<span style="width:8px"></span><button type="button" data-lv="b" aria-pressed="' + (o.lv === 'b') + '">' + t('beg') + '</button><button type="button" data-lv="r" aria-pressed="' + (o.lv === 'r') + '">' + t('reg') + '</button></div>';
+      '<span style="width:8px"></span><button type="button" data-lv="b" aria-pressed="' + (o.lv === 'b') + '">' + t('beg') + '</button><button type="button" data-lv="r" aria-pressed="' + (o.lv === 'r') + '">' + t('reg') + '</button>' +
+      '<span style="width:8px"></span><button type="button" data-fg="m" aria-pressed="' + (o.fig === 'm') + '" aria-label="man">👨</button><button type="button" data-fg="f" aria-pressed="' + (o.fig === 'f') + '" aria-label="woman">👩</button></div>';
     h += '<div class="wd">' + D.DAYS[li()].map(function (dn, i) { var x = D.W[wid(o, i)]; return '<button type="button" data-dy="' + i + '" aria-pressed="' + (i === day) + '"' + (i === todayI ? ' class="td"' : '') + '><b>' + dn + '</b>' + (x[1] === 'r' ? '😴' : x[1] === 'c' ? '🏃' : x[1] === 'w' ? '🚶' : '💪') + '</button>'; }).join('') + '</div>';
     if (w[1] === 'r') return h + '<div class="card"><h2>' + t('restDay') + '</h2><div class="sub">' + t('restT') + '</div><button type="button" data-tb="1" class="ghost" style="width:100%;margin-top:10px">🧘 ' + L(Yg.YR[4].n) + '</button></div>';
     var es = est(o, id), n = w[2].length, dn = tk ? w[2].filter(function (x, i) { return tk[i]; }).length : 0;
@@ -204,8 +205,9 @@
     if (b.dataset.a === 'close') { close(); return; }
     if (b.dataset.yt) { yt(b.dataset.yt); return; }
     if (b.dataset.tb != null) { tab = +b.dataset.tb; show(); $('xgym').scrollTop = 0; return; }
-    if (b.dataset.pl) { setS({ gym: { pl: b.dataset.pl, lv: o.lv } }); setTimeout(show, 50); return; }
-    if (b.dataset.lv) { setS({ gym: { pl: o.pl, lv: b.dataset.lv } }); setTimeout(show, 50); return; }
+    if (b.dataset.pl) { setS({ gym: { pl: b.dataset.pl, lv: o.lv, fig: o.fig } }); setTimeout(show, 50); return; }
+    if (b.dataset.lv) { setS({ gym: { pl: o.pl, lv: b.dataset.lv, fig: o.fig } }); setTimeout(show, 50); return; }
+    if (b.dataset.fg) { setS({ gym: { pl: o.pl, lv: o.lv, fig: b.dataset.fg } }); setTimeout(function () { opt(); show(); var h = $('xgymh'); if (h) h.dataset.h = ''; }, 50); return; }
     if (b.dataset.dy != null) { day = +b.dataset.dy; show(); return; }
     if (b.dataset.pt != null) { part = +b.dataset.pt; show(); return; }
     if (b.dataset.oy != null) { openY = openY === +b.dataset.oy ? -1 : +b.dataset.oy; show(); return; }
