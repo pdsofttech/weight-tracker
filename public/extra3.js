@@ -22,6 +22,7 @@
     // categories
     cW: ['⚖️ Weight & goal', '⚖️ वज़न और गोल', '⚖️ વજન અને ગોલ'], cF: ['🍽️ Food & water', '🍽️ खाना और पानी', '🍽️ ખોરાક અને પાણી'],
     cX: ['🏋️ Gym, exercise & sleep', '🏋️ जिम, कसरत और नींद', '🏋️ જિમ, કસરત અને ઊંઘ'], cH: ['🧘 Habits & fasting', '🧘 आदतें और उपवास', '🧘 ટેવો અને ઉપવાસ'],
+    cHb: ['✅ Daily habits', '✅ रोज़ की आदतें', '✅ રોજની ટેવો'], cC: ['👥 Friends challenge', '👥 दोस्तों का चैलेंज', '👥 મિત્રો સાથે ચેલેન્જ'],
     cM: ['✨ Motivation & fun', '✨ मोटिवेशन और मज़ा', '✨ મોટિવેશન અને મજા'], cR: ['🍲 Recipes', '🍲 रेसिपी', '🍲 રેસિપી'],
     cJ: ['📈 Weight journey', '📈 वज़न का सफ़र', '📈 વજનની સફર'], cB: ['📏 Body & photos', '📏 शरीर और फ़ोटो', '📏 શરીર અને ફોટા'], cA: ['🏆 Reports & badges', '🏆 रिपोर्ट और बैज', '🏆 રિપોર્ટ અને સિદ્ધિઓ'],
     cD: ['🥗 Diet', '🥗 डाइट', '🥗 ડાયટ'], cT: ['💡 Health tips', '💡 सेहत टिप्स', '💡 સ્વાસ્થ્ય ટિપ્સ'], cFa: ['⏱️ Fasting', '⏱️ उपवास', '⏱️ ઉપવાસ'],
@@ -115,11 +116,13 @@
   // ---------- categories ----------
   // per tab: [category key, [element ids or tags]]; tags (t:…) mark unnamed static cards, set once below
   var CATS = {
-    'v-home': [['cW', ['addf', 'goalc', 'near', 'xfc', 't:three', 'cele']], ['cF', ['xdph', 'hfood', 'hwater']], ['cX', ['xgymh', 'xex', 'hsleep']], ['cH', ['xhab', 'xfast']], ['cM', ['xquiz', 'xchal', 't:dtip', 't:msg']], ['cR', ['rcp', 'rsearch']]],
+    'v-home': [['cW', ['addf', 'goalc', 'near', 'xfc', 't:three', 'cele']], ['cF', ['xdph', 'hfood', 'hwater']], ['cX', ['xgymh', 'xex', 'hsleep']], ['cHb', ['xhab']]],
     'v-progress': [['cJ', ['t:pj', 'xfc2', 'svn', 't:pc', 't:pa']], ['cB', ['hmform', 'xbf', 'xba', 'xph']], ['cA', ['hrep', 'xach', 't:po']]],
-    'v-tips': [['cD', ['xdpt', 't:tp', 't:tl', 't:ts']], ['cFa', ['t:tf']], ['cT', ['t:tn', 'stp', 'htips']]],
-    'v-me': [['cP', ['hpf', 'goalf']], ['cS', ['notifc', 'xapp', 'langc', 'thmc']], ['cK', ['acct', 'bkc', 'xdel']]]
+    'v-tips': [['cD', ['xdpt', 't:tp', 't:tl', 't:ts']], ['cFa', ['xfast', 't:tf']], ['cM', ['xquiz', 't:dtip', 't:msg']], ['cR', ['rcp', 'rsearch']], ['cT', ['t:tn', 'stp', 'htips']]],
+    'v-me': [['cP', ['hpf', 'goalf']], ['cC', ['xchal']], ['cS', ['notifc', 'xapp', 'langc', 'thmc']], ['cK', ['acct', 'bkc', 'xdel']]]
   };
+  // cards that live in another tab than where they are first made: [element id or tag, tab]
+  var MOVE = [['xchal', 'v-me'], ['xquiz', 'v-tips'], ['xfast', 'v-tips'], ['t:dtip', 'v-tips'], ['t:msg', 'v-tips'], ['rcp', 'v-tips'], ['rsearch', 'v-tips']];
   function tagStatic() {
     var tag = function (el, k) { if (el && !el.dataset.xt) el.dataset.xt = k; };
     var h = $('v-home'); if (h) { tag(h.querySelector(':scope>.three'), 'three'); tag(h.querySelector(':scope>.dtip'), 'dtip'); tag(h.querySelector(':scope>.msg'), 'msg'); }
@@ -133,6 +136,7 @@
   function find(sec, key) { return key.slice(0, 2) === 't:' ? sec.querySelector('[data-xt="' + key.slice(2) + '"]') : $(key); }
   function arrange() {
     tagStatic();
+    MOVE.forEach(function (mv) { var to = $(mv[1]); if (!to) return; var el = mv[0].slice(0, 2) === 't:' ? document.querySelector('[data-xt="' + mv[0].slice(2) + '"]') : $(mv[0]); if (el && el.parentNode !== to) to.appendChild(el); });
     Object.keys(CATS).forEach(function (vid) {
       var sec = $(vid); if (!sec) return;
       sec.classList.add('xcat');
