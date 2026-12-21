@@ -469,6 +469,8 @@
     timer = setTimeout(function () { welcome(); accountCard(); drawAccount(); exCard(); bcButton(); achCard(); stepCal(); }, 350);
   }
   window.addEventListener('wt-data', onData);
+  // Diet Planner page
+  (function () { var d = document.createElement('script'); d.src = 'dietplan.js'; d.async = true; document.head.appendChild(d); })();
   if (self.I18N && self.I18N.on) self.I18N.on(function () { setTimeout(function () { var b = $('xbc'); if (b) b.textContent = t('bcBtn'); accState = ''; drawOb(); onData(); }, 60); });
   // the Me tab account card shows/hides with login
   setInterval(function () { if ($('xdel')) drawAccount(); }, 5000);
