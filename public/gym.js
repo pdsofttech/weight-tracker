@@ -57,7 +57,7 @@
   function load(files, done) {
     if (!files.length) { done(); return; }
     var f = files[0];
-    if ((f === 'moves.js' && self.MOVES) || (f === 'gymdata.js' && self.GYMD) || (f === 'yoga.js' && self.GYMY) || (f === 'gymtips.js' && self.GYMTIPS)) { load(files.slice(1), done); return; }
+    if ((f === 'moves.js' && self.MOVES) || (f === 'gymdata.js' && self.GYMD) || (f === 'yoga.js' && self.GYMY) || (f === 'gymtips.js' && self.GYMTIPS) || (f === 'photos1.js' && self.EXPH)) { load(files.slice(1), done); return; }
     var d = document.createElement('script'); d.src = f; d.onload = function () { load(files.slice(1), done); }; d.onerror = function () { load(files.slice(1), done); }; document.head.appendChild(d);
   }
 
@@ -326,7 +326,7 @@
   function stopPlayer() { if (P) clearInterval(P.iv); P = null; keepAwake(false); var p = $('xply'); if (p) p.remove(); if ($('xgym')) show(); }
   function closePlayer() { if (history.state && history.state.xply) history.back(); else stopPlayer(); }
 
-  self.GYM = { open: function () { if (!ready) { load(['moves.js', 'gymdata.js', 'yoga.js', 'gymtips.js'], function () { ready = !!(self.GYMD && self.GYMY); D = self.GYMD; Yg = self.GYMY; if (ready) self.GYM.open(); }); return; } tab = 0; day = dow(new Date()); show(); } };
+  self.GYM = { open: function () { if (!ready) { load(['moves.js', 'photos1.js', 'gymdata.js', 'yoga.js', 'gymtips.js'], function () { ready = !!(self.GYMD && self.GYMY); D = self.GYMD; Yg = self.GYMY; if (ready) self.GYM.open(); }); return; } tab = 0; day = dow(new Date()); show(); } };
 
   // ---------- Home card ----------
   function renderHome() {
@@ -346,5 +346,5 @@
   function later() { clearTimeout(tm); tm = setTimeout(function () { renderHome(); if (self.XTRA3) self.XTRA3.arrange(); }, 380); }
   window.addEventListener('wt-data', later);
   if (self.I18N && self.I18N.on) self.I18N.on(function () { setTimeout(function () { if ($('xgymh')) $('xgymh').dataset.h = ''; renderHome(); if ($('xgym')) show(); }, 100); });
-  load(['moves.js', 'gymdata.js', 'yoga.js', 'gymtips.js'], function () { D = self.GYMD; Yg = self.GYMY; ready = !!(D && Yg); later(); });
+  load(['moves.js', 'photos1.js', 'gymdata.js', 'yoga.js', 'gymtips.js'], function () { D = self.GYMD; Yg = self.GYMY; ready = !!(D && Yg); later(); });
 })();
