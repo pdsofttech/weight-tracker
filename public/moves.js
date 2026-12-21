@@ -246,6 +246,8 @@
   pcss.textContent = '.mvp{display:block;position:relative;width:100%;height:100%;background:#fff;overflow:hidden}.mvp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}' +
     '.mvp img+img{animation:mvf var(--d,2s) ease-in-out infinite alternate}@keyframes mvf{0%,30%{opacity:0}70%,100%{opacity:1}}.mvp.one img{transform-origin:50% 95%;animation:mvb 2.6s ease-in-out infinite alternate}@keyframes mvb{to{transform:scale(1.025) translateY(-1%)}}';
   document.head.appendChild(pcss);
+  // photos uploaded to ex/ on the site are found by loading one of them
+  (function () { var t = new Image(); t.onload = function () { var o = self.EXPH = self.EXPH || {}; ['stand', 'squat', 'lunge', 'pushup', 'plank'].forEach(function (n) { if (!o[n]) o[n] = 'ex/' + n + '.webp'; }); }; t.src = 'ex/stand.webp'; })();
   function photo(id) {
     var f = PH[id], sp = document.createElement('span'); sp.className = 'mvp' + (f.length < 2 ? ' one' : ''); sp.setAttribute('aria-hidden', 'true');
     var mv = M[id], d = mv ? (mv.d + (mv.h || 0)) / 1000 * 1.4 : 1.6; sp.style.setProperty('--d', d.toFixed(2) + 's');
