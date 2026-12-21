@@ -142,8 +142,8 @@
     prog.innerHTML =
       '<div class="card" id="hrep"></div>' +
       '<form class="card" id="hmform"><h2 data-t="hMeas"></h2><div class="sub" data-t="hMeasSub"></div>' +
-      '<div class="mform"><div><label for="hmd" data-t="date"></label><input id="hmd" type="date"></div><div><label for="hmw"><span data-t="hWaist"></span> (cm)</label><input id="hmw" type="number" step="0.5" min="40" max="200" inputmode="decimal"></div>' +
-      '<div><label for="hmb"><span data-t="hBelly"></span> (cm)</label><input id="hmb" type="number" step="0.5" min="40" max="200" inputmode="decimal"></div><div><label for="hmh"><span data-t="hHip"></span> (cm)</label><input id="hmh" type="number" step="0.5" min="40" max="200" inputmode="decimal"></div></div>' +
+      '<div class="mform"><div><label for="hmd" data-t="date"></label><input id="hmd" type="date"></div><div><label for="hmw"><span data-t="hWaist"></span> (cm)</label><input id="hmw" type="number" step="any" min="40" max="200" inputmode="decimal"></div>' +
+      '<div><label for="hmb"><span data-t="hBelly"></span> (cm)</label><input id="hmb" type="number" step="any" min="40" max="200" inputmode="decimal"></div><div><label for="hmh"><span data-t="hHip"></span> (cm)</label><input id="hmh" type="number" step="any" min="40" max="200" inputmode="decimal"></div></div>' +
       '<button type="submit" style="margin-top:12px" data-t="hMeasSave"></button>' +
       '<div id="hmsum"></div><svg id="hmchart" role="img" data-ta="hMeasChart"></svg><ul class="mlist" id="hmlist"></ul></form>';
 
@@ -159,7 +159,7 @@
     $('hslsave').addEventListener('click', function () { var h = +$('hslv').value; if (!(h > 0 && h <= 16)) return; setSleep(h); $('hslv').value = ''; $('hslv').blur(); });
     $('hmform').addEventListener('submit', function (e) {
       e.preventDefault();
-      var d = $('hmd').value || dstr(new Date()), v = function (id) { var x = +$(id).value; return x > 0 ? Math.round(x * 10) / 10 : null; };
+      var d = $('hmd').value || dstr(new Date()), v = function (id) { var x = +$(id).value; return x > 0 ? Math.round(x * 100) / 100 : null; };
       var m = { id: d, d: d, waist: v('hmw'), belly: v('hmb'), hip: v('hmh') };
       if (!m.waist && !m.belly && !m.hip) { ctx.flash(T('hMeasNeed')); return; }
       ctx.saveMeas(m); ['hmw', 'hmb', 'hmh'].forEach(function (i) { $(i).value = ''; }); $('hmd').value = dstr(new Date());
@@ -342,11 +342,11 @@
     parts.forEach(function (p) {
       var L = M.filter(function (m) { return m[p[0]]; }); if (!L.length) return;
       var a = L[0][p[0]], b = L[L.length - 1][p[0]];
-      out.push('<div class="st"><div class="sub">' + p[1] + '</div><div class="num">' + f1(b) + ' <small style="font-size:13px">cm</small></div><div class="sub ' + (L.length < 2 ? '' : b - a <= 0 ? 'dn' : 'up') + '">' + (L.length > 1 ? T('hFromStart', sg(b - a)) : T('hFirstMeas')) + '</div></div>');
+      out.push('<div class="st"><div class="sub">' + p[1] + '</div><div class="num">' + f2(b) + ' <small style="font-size:13px">cm</small></div><div class="sub ' + (L.length < 2 ? '' : b - a <= 0 ? 'dn' : 'up') + '">' + (L.length > 1 ? T('hFromStart', sg2(b - a)) : T('hFirstMeas')) + '</div></div>');
     });
     $('hmsum').innerHTML = out.length ? '<div class="rep">' + out.join('') + '</div>' : '<p class="sub" style="margin:12px 0 0">' + T('hMeasEmpty') + '</p>';
     var R = M.slice().reverse().slice(0, 20);
-    $('hmlist').innerHTML = R.map(function (m) { return '<li><div><b>' + esc(sd(pd(m.d))) + '</b> <span class="sub">' + parts.filter(function (p) { return m[p[0]]; }).map(function (p) { return p[1] + ' ' + f1(m[p[0]]); }).join(' · ') + '</span></div><div style="display:flex;gap:6px"><button type="button" class="ghost" data-med="' + m.d + '">' + T('edit') + '</button><button type="button" class="ghost" data-mdel="' + m.d + '">' + T('del') + '</button></div></li>'; }).join('');
+    $('hmlist').innerHTML = R.map(function (m) { return '<li><div><b>' + esc(sd(pd(m.d))) + '</b> <span class="sub">' + parts.filter(function (p) { return m[p[0]]; }).map(function (p) { return p[1] + ' ' + f2(m[p[0]]); }).join(' · ') + '</span></div><div style="display:flex;gap:6px"><button type="button" class="ghost" data-med="' + m.d + '">' + T('edit') + '</button><button type="button" class="ghost" data-mdel="' + m.d + '">' + T('del') + '</button></div></li>'; }).join('');
     mchart();
   }
 
