@@ -340,6 +340,7 @@
 
   // Notifications for the next 7 days, worked out here (in the user's language) and kept by the phone.
   var lastSched = '';
+  self.__xresched = function () { lastSched = ''; schedule(true); };
   function schedule(force) {
     if (!has('schedule') || !ctx) return;
     var st = ctx.settings || {}, rem = st.remind || {}, wHour = rem.weight == null ? 8 : +rem.weight, tips = (self.GU && self.GU.tips) || [], R = (self.GU && self.GU.recipes) || [];
@@ -359,6 +360,8 @@
       }
       add(day, 22, 0, t('nNightT'), t('nNightB'));
     }
+    // extra one-off alerts from other parts of the app (e.g. fasting end, from extra3.js)
+    try { (typeof self.__xalerts === 'function' ? self.__xalerts() : []).forEach(function (a) { if (a && a.at > Date.now() + 30000) list.push(a); }); } catch (e) {}
     var js = JSON.stringify(list);
     if (!force && js === lastSched) return;
     lastSched = js;
