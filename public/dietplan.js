@@ -228,7 +228,7 @@
   var css = document.createElement('style');
   css.textContent =
     '#xdp{position:fixed;inset:0;z-index:9000;background:var(--bg,#faf7f5);overflow:auto;-webkit-overflow-scrolling:touch}#xdp .in{max-width:620px;margin:0 auto;padding:14px 16px 40px}' +
-    '#xdp .top{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg,#faf7f5);padding:8px 0;z-index:2}#xdp .top button{min-height:42px;width:42px;padding:0;border-radius:12px;font-size:20px}' +
+    '#xdp .top::before,#xdp .top::after{display:none}#xdp .top{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg,#faf7f5);padding:8px 0;z-index:2}#xdp .top button{min-height:42px;width:42px;padding:0;border-radius:12px;font-size:20px}' +
     '#xdp .hero{display:flex;gap:14px;align-items:center;margin:6px 0 14px}#xdp .hero .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#FDBA74,#F97316)}' +
     '#xdp h1{margin:0;font:800 26px Manrope,Inter,sans-serif;background:linear-gradient(90deg,#F97316,#E11D48);-webkit-background-clip:text;background-clip:text;color:transparent}' +
     '#xdp .card{margin:12px 0}#xdp .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#xdp .chips span{background:var(--soft,#f3f3f3);border-radius:999px;padding:6px 11px;font-size:13px}' +
@@ -415,7 +415,7 @@
       var r = c.saveDaily(x);
       if (r && r.then) r.then(null, function (e) { note('⚠️ ' + (e && (e.code || e.message) || 'error')); });
       // keep our copy current, so a second meal added right away is not lost
-      if (cur) Object.assign(cur, x); else (c.daily = c.daily || []).push(x);
+      var _a = (c.daily = c.daily || []).filter(function (y) { return y.d === k; })[0]; if (!_a) c.daily.push(x); else if (_a !== x) Object.assign(_a, x);
       var nm = sl(plan[day].meals[mi].slot);
       note(t('added', nm));
       if (btn) { btn.textContent = '✅ ' + t('addedBtn'); btn.disabled = true; }
