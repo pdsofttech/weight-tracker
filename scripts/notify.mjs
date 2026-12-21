@@ -8,6 +8,14 @@ const SITE = 'https://myweighttraker.web.app';
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 const db = admin.firestore();
 
+// The hosting deploy does not publish firestore.rules, so keep the live rules in step with the file here.
+try {
+  const src = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+  const live = await admin.securityRules().getFirestoreRuleset().catch(() => null);
+  const liveSrc = live && live.source && live.source[0] ? live.source[0].content : '';
+  if (liveSrc.trim() !== src.trim()) { await admin.securityRules().releaseFirestoreRulesetFromSource(src); console.log('Firestore rules updated'); }
+} catch (e) { console.log('Firestore rules not updated:', e.message); }
+
 // Tips shared with the app: Gujarati in tips.js, English and Hindi in content.*.js
 const ctx = { self: {} };
 for (const f of ['tips.js', 'content.en.js', 'content.hi.js'])
