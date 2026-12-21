@@ -53,8 +53,24 @@
     hbToday: ['Today {0} / {1} done', 'आज {0} / {1} पूरे', 'આજે {0} / {1} પૂરી'], hbAll: ['🎉 All habits done today — well done!', '🎉 आज की सारी आदतें पूरी — शाबाश!', '🎉 આજની બધી ટેવો પૂરી — શાબાશ!'],
     hbEdit: ['✏️ Choose habits', '✏️ आदतें चुनें', '✏️ ટેવો પસંદ કરો'], hbDoneE: ['Done', 'हो गया', 'થઈ ગયું'],
     hbAdd: ['Add your own habit…', 'अपनी आदत लिखें…', 'તમારી ટેવ લખો…'], hbAddB: ['＋ Add', '＋ जोड़ें', '＋ ઉમેરો'], hbNeed: ['Please log in first.', 'पहले लॉगिन करें।', 'પહેલાં login કરો.'],
-    hbDays: ['🔥 {0} days', '🔥 {0} दिन', '🔥 {0} દિવસ'],
+    hbDays: ['🔥 {0} days', '🔥 {0} दिन', '🔥 {0} દિવસ'], hbAuto: ['auto', 'अपने आप', 'આપમેળે'],
     H: {
+      waterAM: ['Morning: only water first (1–2 glasses)', 'सुबह सबसे पहले सिर्फ़ पानी (1–2 गिलास)', 'સવારે સૌથી પહેલાં ફક્ત પાણી (1–2 ગ્લાસ)'],
+      weighin: ['Weighed in the morning', 'सुबह वज़न किया', 'સવારે વજન કર્યું'],
+      blackcoffee: ['Black coffee, no sugar', 'बिना चीनी ब्लैक कॉफ़ी', 'ખાંડ વગરની બ્લેક કૉફી પીધી'],
+      protlunch: ['Healthy lunch with protein', 'प्रोटीन वाला हेल्दी लंच', 'પ્રોટીનવાળું હેલ્ધી લંચ લીધું'],
+      greentea: ['Green tea', 'ग्रीन टी पी', 'ગ્રીન ટી પીધી'],
+      lightdinner: ['Light dinner', 'रात का खाना हल्का', 'રાત્રે હળવું જમ્યા'],
+      walkfirst: ['Walking first — took my walk', 'वॉक को पहले रखा — टहलने गए', 'ચાલવાને પ્રાથમિકતા — ચાલવા ગયા'],
+      steps8k: ['8,000+ steps', '8,000+ कदम', '8,000+ steps ચાલ્યા'],
+      workout: ['Did today’s workout / yoga', 'आज का वर्कआउट / योग किया', 'આજનો workout / યોગ કર્યો'],
+      deficit: ['Stayed in calorie deficit today', 'आज कैलोरी डेफ़िसिट में रहे', 'આજે calorie deficit માં રહ્યા'],
+      water3l: ['3 litres of water', '3 लीटर पानी', '3 લિટર પાણી પીધું'],
+      nojunk: ['No junk / outside food', 'जंक / बाहर का खाना नहीं', 'જંક / બહારનું ખાવાનું નહીં'],
+      fruitsweet: ['Fruit instead of sweets', 'मिठाई की जगह फल', 'મીઠાઈને બદલે ફળ'],
+      sunlight: ['10 min of morning sunlight', 'सुबह 10 मिनट धूप', 'સવારે 10 મિનિટ તડકો'],
+      stretch: ['5 min stretching', '5 मिनट स्ट्रेचिंग', '5 મિનિટ stretching'],
+      noscreen: ['No phone 30 min before bed', 'सोने से 30 मिनट पहले फ़ोन नहीं', 'સૂતાં પહેલાં 30 મિનિટ ફોન નહીં'],
       nosugar: ['No sugar / sweets', 'चीनी / मिठाई नहीं', 'ખાંડ / મીઠાઈ નહીં'], walkmeal: ['10-min walk after a meal', 'खाने के बाद 10 मिनट टहलना', 'જમ્યા પછી 10 મિનિટ ચાલવું'],
       no8pm: ['Nothing to eat after 8 PM', 'रात 8 बजे के बाद कुछ नहीं खाना', 'રાત્રે 8 પછી કંઈ ન ખાવું'], nofried: ['No fried food', 'तला हुआ नहीं', 'તળેલું નહીં'],
       sleep11: ['Asleep before 11 PM', 'रात 11 से पहले सोना', 'રાત્રે 11 પહેલાં સૂવું'], fruitveg: ['Fruit + salad today', 'आज फल + सलाद', 'આજે ફળ + સલાડ'],
@@ -269,7 +285,7 @@
   }, 30000);
 
   // ---------- daily habits ----------
-  var DEF_H = ['nosugar', 'walkmeal', 'no8pm'], ALL_H = Object.keys(S.H), editH = false;
+  var DEF_H = ['waterAM', 'protlunch', 'lightdinner', 'walkfirst', 'nosugar', 'deficit'], ALL_H = Object.keys(S.H), editH = false;
   function habits() { var c = ctx(), h = c && c.settings && c.settings.habits; return Array.isArray(h) ? h : DEF_H.slice(); }
   function hName(id) { return id.slice(0, 2) === 'u:' ? id.slice(2) : hn(id); }
   function dayRec(d) { var c = ctx(); return ((c && c.daily) || []).filter(function (x) { return x.d === d; })[0]; }
@@ -278,6 +294,17 @@
     if (!has(d)) d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
     while (has(d) && n < 999) { n++; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); }
     return n;
+  }
+  // some habits tick themselves from today's data (food, steps, weight, exercise)
+  function auto(id) {
+    var c = ctx(); if (!c) return false;
+    var k = dstr(new Date()), r = dayRec(k) || {};
+    if (id === 'weighin') return (c.weights || []).some(function (w) { return w.t.slice(0, 10) === k; });
+    if (id === 'steps8k') return ((c.steps || []).filter(function (x) { return x.d === k; })[0] || {}).n >= 8000;
+    if (id === 'workout') return (r.ex || []).length > 0;
+    if (id === 'water3l') return (+r.water || 0) >= 12;
+    if (id === 'deficit') { var f = (r.food || []).reduce(function (a, x) { return a + (+x.k || 0) * (+x.q || 1); }, 0), ex = (r.ex || []).reduce(function (a, x) { return a + (+x.k || 0); }, 0); return f > 0 && c.kcalTarget && f <= c.kcalTarget + ex && new Date().getHours() >= 20; }
+    return false;
   }
   function tickHabit(id) {
     var c = ctx(); if (!c || !c.saveDaily) { flash(t('hbNeed')); return; }
@@ -306,7 +333,7 @@
         setS({ habits: H }); renderHab();
       });
     }
-    var H = habits(), r = dayRec(dstr(new Date())), done = (r && r.hab) || [], n = H.filter(function (h) { return done.indexOf(h) >= 0; }).length, h;
+    var H = habits(), r = dayRec(dstr(new Date())), done = ((r && r.hab) || []).slice(); H.forEach(function (k) { if (done.indexOf(k) < 0 && auto(k)) done.push(k); }); var n = H.filter(function (h) { return done.indexOf(h) >= 0; }).length, h;
     h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">' + t('hbT') + '</h2><button type="button" class="ghost" data-a="edit" style="min-height:34px;padding:0 12px">' + (editH ? t('hbDoneE') : t('hbEdit')) + '</button></div>';
     if (editH) {
       h += ALL_H.map(function (k) { return '<label><input type="checkbox" data-hc="' + k + '"' + (H.indexOf(k) >= 0 ? ' checked' : '') + '> ' + esc(hn(k)) + '</label>'; }).join('') +
@@ -314,7 +341,7 @@
         '<div class="addh"><input id="xhnew" maxlength="40" placeholder="' + esc(t('hbAdd')) + '"><button type="button" data-a="addh">' + t('hbAddB') + '</button></div>';
     } else {
       h += '<div class="sub">' + t('hbSub') + '</div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:700"><span>' + t('hbToday', n, H.length) + '</span></div><div class="pb"><i style="width:' + (H.length ? Math.round(n / H.length * 100) : 0) + '%"></i></div><div style="margin-top:6px">' +
-        H.map(function (k) { var on = done.indexOf(k) >= 0, s = streak(k); return '<div class="hb"><button type="button" class="ck" data-h="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + esc(hName(k)) + '">' + (on ? '✓' : '') + '</button><span>' + esc(hName(k)) + '</span>' + (s ? '<small>' + t('hbDays', s) + '</small>' : '') + '</div>'; }).join('') + '</div>' +
+        H.map(function (k) { var on = done.indexOf(k) >= 0, s = streak(k); return '<div class="hb"><button type="button" class="ck" data-h="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + esc(hName(k)) + '">' + (on ? '✓' : '') + '</button><span>' + esc(hName(k)) + '</span>' + (s ? '<small>' + t('hbDays', s) + '</small>' : (on && auto(k) && (((r && r.hab) || []).indexOf(k) < 0) ? '<small style="color:#16a34a">' + t('hbAuto') + '</small>' : '')) + '</div>'; }).join('') + '</div>' +
         (H.length && n === H.length ? '<div style="margin-top:8px;font-weight:700;color:#16a34a">' + t('hbAll') + '</div>' : '');
     }
     if (document.activeElement && document.activeElement.id === 'xhnew') return;
