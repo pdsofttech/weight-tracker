@@ -38,6 +38,8 @@
     readySub: ['Simple food made at home — amounts in grams. A new menu every day. Tap a dish to see how to make it.', 'घर में बनने वाला सादा खाना — मात्रा ग्राम में। हर दिन नया मेन्यू। बनाने का तरीका देखने के लिए डिश दबाएँ।', 'ઘરમાં બનતું સાદું જમવાનું — માપ ગ્રામમાં. રોજ નવું મેનુ. બનાવવાની રીત જોવા ડિશ દબાવો.'],
     total: ['Day total', 'दिन का कुल', 'દિવસનું કુલ'], of: ['of {0}', '{0} में से', '{0} માંથી'],
     swap: ['🔄 Swap', '🔄 बदलें', '🔄 બદલો'], add: ['＋ Add to today', '＋ आज में जोड़ें', '＋ આજમાં ઉમેરો'],
+    addedBtn: ['Added to today', 'आज में जुड़ गया', 'આજમાં ઉમેરાયું'],
+    needLogin: ['Please log in first.', 'पहले लॉगिन करें।', 'પહેલાં login કરો.'],
     added: ['{0} added to today’s food ✅', '{0} आज के खाने में जुड़ा ✅', '{0} આજના ખાવામાં ઉમેરાયું ✅'],
     save: ['💾 Save plan', '💾 प्लान सेव करें', '💾 પ્લાન સેવ કરો'], saved: ['Plan saved ✅ It shows on Home every day.', 'प्लान सेव ✅ यह रोज़ Home पर दिखेगा।', 'પ્લાન સેવ ✅ એ રોજ હોમ પર દેખાશે.'],
     again: ['New plan', 'नया प्लान', 'નવો પ્લાન'], back: ['Back', 'वापस', 'પાછા'],
@@ -240,6 +242,7 @@
     '#xdp .it small{color:var(--mute,#777)}#xdp .it ol{margin:8px 0 0;padding-left:20px;line-height:1.55;font-size:14px}#xdp .row{display:flex;gap:8px;margin-top:8px}#xdp .row button{flex:1;min-height:38px;font-size:14px;border-radius:12px}' +
     '#xdp .tabs{display:flex;gap:6px;overflow:auto;margin:8px 0}#xdp .tabs button{min-height:38px;padding:0 14px;border-radius:999px;flex:none}#xdp .tabs button[aria-pressed="false"]{background:var(--soft,#f3f3f3);color:var(--ink,#222);border-color:transparent}' +
     '#xdp .foot{display:flex;gap:10px;margin-top:18px}#xdp .foot button{flex:1;min-height:52px;border-radius:16px}#xdp .tipx{background:#fff7ed;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}' +
+    '#xdpn{position:fixed;left:16px;right:16px;bottom:24px;z-index:9600;background:#16a34a;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;text-align:center;opacity:0;transform:translateY(12px);transition:all .3s;pointer-events:none}#xdpn.on{opacity:1;transform:none}' +
     '#xdph ul{margin:8px 0 0;padding-left:18px;line-height:1.7}#xdph li span{color:var(--mute,#777);font-size:13px}';
   document.head.appendChild(css);
 
@@ -324,12 +327,27 @@
       '<div class="foot"><button type="button" class="ghost" data-a="form">' + t('again') + '</button><button type="button" data-a="save">' + t('save') + '</button></div></div>';
   }
 
-  function addMeal(mi) {
-    var c = ctx(); if (!c || !c.saveDaily) return;
-    var k = dstr(new Date()), cur = (c.daily || []).filter(function (x) { return x.d === k; })[0], x = cur ? JSON.parse(JSON.stringify(cur)) : { id: k, d: k };
-    x.food = x.food || [];
-    plan[day].meals[mi].items.forEach(function (it) { x.food.push({ n: it.n, u: it.u, k: Math.round(it.k), p: it.p, q: 1 }); });
-    c.saveDaily(x); flash(t('added', sl(plan[day].meals[mi].slot)));
+  // a message shown on top of the planner page (the app's own message sits behind this page)
+  function note(m) {
+    var p = $('xdp'); if (!p) { flash(m); return; }
+    var n = $('xdpn'); if (!n) { n = document.createElement('div'); n.id = 'xdpn'; p.appendChild(n); }
+    n.textContent = m; n.className = 'on'; clearTimeout(note.t); note.t = setTimeout(function () { n.className = ''; }, 2600);
+  }
+  function addMeal(mi, btn) {
+    var c = ctx();
+    if (!c || !c.saveDaily) { note('⚠️ ' + t('needLogin')); return; }
+    try {
+      var k = dstr(new Date()), cur = (c.daily || []).filter(function (x) { return x.d === k; })[0], x = cur ? JSON.parse(JSON.stringify(cur)) : { id: k, d: k };
+      x.id = x.id || k; x.d = k; x.food = x.food || [];
+      plan[day].meals[mi].items.forEach(function (it) { x.food.push({ n: String(it.n), u: String(it.u), k: Math.round(+it.k || 0), p: Math.round((+it.p || 0) * 10) / 10, q: 1 }); });
+      var r = c.saveDaily(x);
+      if (r && r.then) r.then(null, function (e) { note('⚠️ ' + (e && (e.code || e.message) || 'error')); });
+      // keep our copy current, so a second meal added right away is not lost
+      if (cur) Object.assign(cur, x); else (c.daily = c.daily || []).push(x);
+      var nm = sl(plan[day].meals[mi].slot);
+      note(t('added', nm));
+      if (btn) { btn.textContent = '✅ ' + t('addedBtn'); btn.disabled = true; }
+    } catch (e) { note('⚠️ ' + (e && e.message || 'error')); }
   }
   function save() {
     var c = ctx(); if (!c || !c.setSettings) return;
@@ -349,7 +367,7 @@
     if (b.dataset.du) { opt.dur = b.dataset.du; showForm(); return; }
     if (b.dataset.dy != null) { day = +b.dataset.dy; showPlan(); return; }
     if (b.dataset.sw) { var dn0 = plan[day].dn, key = dn0 + '-' + b.dataset.sw; opt.swaps[key] = (opt.swaps[key] || 0) + 1; plan[day] = buildDay(opt, dn0); showPlan(); return; }
-    if (b.dataset.ad != null) { addMeal(+b.dataset.ad); return; }
+    if (b.dataset.ad != null) { addMeal(+b.dataset.ad, b); return; }
   }
   self.DIETPLAN = {
     open: function () { opt = defaults(); day = 0; if (saved()) { plan = buildPlan(opt); showPlan(); } else { plan = null; showForm(); } },
