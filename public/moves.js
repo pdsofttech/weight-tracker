@@ -240,10 +240,24 @@
     requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', function () { paused = document.hidden; });
+  // real photos (man look): [start, end] frames in ex/; one frame = gentle breathing motion
+  var PH = { squat: ['stand', 'squat'], lunge: ['stand', 'lunge'], pushup: ['pushup'], plank: ['plank'], goblet: ['stand', 'squat'], squatjump: ['squat', 'stand'] };
+  var pcss = document.createElement('style');
+  pcss.textContent = '.mvp{display:block;position:relative;width:100%;height:100%;background:#fff;overflow:hidden}.mvp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}' +
+    '.mvp img+img{animation:mvf var(--d,2s) ease-in-out infinite alternate}@keyframes mvf{0%,30%{opacity:0}70%,100%{opacity:1}}.mvp.one img{transform-origin:50% 95%;animation:mvb 2.6s ease-in-out infinite alternate}@keyframes mvb{to{transform:scale(1.025) translateY(-1%)}}';
+  document.head.appendChild(pcss);
+  function photo(id) {
+    var f = PH[id], sp = document.createElement('span'); sp.className = 'mvp' + (f.length < 2 ? ' one' : ''); sp.setAttribute('aria-hidden', 'true');
+    var mv = M[id], d = mv ? (mv.d + (mv.h || 0)) / 1000 * 1.4 : 1.6; sp.style.setProperty('--d', d.toFixed(2) + 's');
+    sp.innerHTML = f.map(function (n) { return '<img src="' + ((self.EXPH && self.EXPH[n]) || 'ex/' + n + '.webp') + '" alt="" decoding="async">'; }).join('');
+    return sp;
+  }
   self.MOVES = {
     has: function (id) { return !!M[id]; },
+    photo: function (id) { return LOOK === 'm' && !!PH[id] && !!(self.EXPH && self.EXPH[PH[id][0]]); },
     look: function (k) { k = k === 'f' ? 'f' : 'm'; if (k !== LOOK) { LOOK = k; } return LOOK; },
     el: function (id, cls) {
+      if (LOOK === 'm' && PH[id] && self.EXPH && self.EXPH[PH[id][0]]) return photo(id);
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 160 120'); svg.setAttribute('class', cls || 'mv'); svg.setAttribute('aria-hidden', 'true');
       if (!M[id]) return svg;
       draw(svg, keys(id)[0], M[id]);
