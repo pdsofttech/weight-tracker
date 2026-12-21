@@ -38,6 +38,12 @@
     readySub: ['Simple food made at home — amounts in grams. A new menu every day. Tap a dish to see how to make it.', 'घर में बनने वाला सादा खाना — मात्रा ग्राम में। हर दिन नया मेन्यू। बनाने का तरीका देखने के लिए डिश दबाएँ।', 'ઘરમાં બનતું સાદું જમવાનું — માપ ગ્રામમાં. રોજ નવું મેનુ. બનાવવાની રીત જોવા ડિશ દબાવો.'],
     total: ['Day total', 'दिन का कुल', 'દિવસનું કુલ'], of: ['of {0}', '{0} में से', '{0} માંથી'],
     swap: ['🔄 Swap', '🔄 बदलें', '🔄 બદલો'], add: ['＋ Add to today', '＋ आज में जोड़ें', '＋ આજમાં ઉમેરો'],
+    groBtn: ['Shopping list for this plan', 'इस प्लान की सामान सूची', 'આ પ્લાન માટે ખરીદીની યાદી'],
+    groT: ['🛒 Shopping list', '🛒 सामान की सूची', '🛒 ખરીદીની યાદી'],
+    groSub: ['For 1 person, {0} day(s) of this plan. Raw (uncooked) amounts, rounded up.', '1 व्यक्ति, इस प्लान के {0} दिन के लिए। कच्चा सामान, अंदाज़े से।', '1 વ્યક્તિ માટે, આ પ્લાનના {0} દિવસ. કાચો સામાન, અંદાજે.'],
+    groShare: ['📤 Share on WhatsApp', '📤 WhatsApp पर भेजें', '📤 WhatsApp પર મોકલો'],
+    groCat: [['🥦 Vegetables', '🫘 Dal, grains & flour', '🥛 Milk & curd', '🍎 Fruit & others'], ['🥦 सब्ज़ियाँ', '🫘 दाल, अनाज और आटा', '🥛 दूध और दही', '🍎 फल और अन्य'], ['🥦 શાકભાજી', '🫘 દાળ, અનાજ અને લોટ', '🥛 દૂધ અને દહીં', '🍎 ફળ અને બીજું']],
+    pcs: ['pcs', 'नग', 'નંગ'],
     addedBtn: ['Added to today', 'आज में जुड़ गया', 'આજમાં ઉમેરાયું'],
     needLogin: ['Please log in first.', 'पहले लॉगिन करें।', 'પહેલાં login કરો.'],
     added: ['{0} added to today’s food ✅', '{0} आज के खाने में जुड़ा ✅', '{0} આજના ખાવામાં ઉમેરાયું ✅'],
@@ -242,6 +248,7 @@
     '#xdp .it small{color:var(--mute,#777)}#xdp .it ol{margin:8px 0 0;padding-left:20px;line-height:1.55;font-size:14px}#xdp .row{display:flex;gap:8px;margin-top:8px}#xdp .row button{flex:1;min-height:38px;font-size:14px;border-radius:12px}' +
     '#xdp .tabs{display:flex;gap:6px;overflow:auto;margin:8px 0}#xdp .tabs button{min-height:38px;padding:0 14px;border-radius:999px;flex:none}#xdp .tabs button[aria-pressed="false"]{background:var(--soft,#f3f3f3);color:var(--ink,#222);border-color:transparent}' +
     '#xdp .foot{display:flex;gap:10px;margin-top:18px}#xdp .foot button{flex:1;min-height:52px;border-radius:16px}#xdp .tipx{background:#fff7ed;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}' +
+    '#xdp ul.gro{list-style:none;margin:8px 0 0;padding:0}#xdp ul.gro li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line,#eee)}#xdp ul.gro label{display:flex;gap:8px;align-items:center}#xdp ul.gro input{width:18px;height:18px;min-height:0}' +
     '#xdpn{position:fixed;left:16px;right:16px;bottom:24px;z-index:9600;background:#16a34a;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;text-align:center;opacity:0;transform:translateY(12px);transition:all .3s;pointer-events:none}#xdpn.on{opacity:1;transform:none}' +
     '#xdph ul{margin:8px 0 0;padding-left:18px;line-height:1.7}#xdph li span{color:var(--mute,#777);font-size:13px}';
   document.head.appendChild(css);
@@ -309,6 +316,70 @@
     var r = self.GU.recipes[x.r];
     return '<div class="it"><details>' + head + '<div class="sub" style="margin-top:6px">⏱ ' + t('min', r[3]) + ' · <b>' + t('ing') + ':</b> ' + esc(r[4]) + '</div><ol>' + r[5].map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details></div>';
   }
+
+  // ---------- shopping list: raw ingredients for each dish (per serving) ----------
+  // ingredient: [en, hi, gu, group 0 veg / 1 dal-grain / 2 dairy / 3 other, unit g / ml / pc]
+  var ING = {
+    onion: ['Onion', 'प्याज़', 'ડુંગળી', 0], tomato: ['Tomato', 'टमाटर', 'ટામેટાં', 0], potato: ['Potato', 'आलू', 'બટાકા', 0], peas: ['Green peas', 'हरी मटर', 'લીલા વટાણા', 0],
+    carrot: ['Carrot', 'गाजर', 'ગાજર', 0], cucumber: ['Cucumber', 'खीरा', 'કાકડી', 0], bhindi: ['Bhindi (okra)', 'भिंडी', 'ભીંડા', 0], dudhi: ['Dudhi (bottle gourd)', 'लौकी', 'દૂધી', 0],
+    turiya: ['Turiya (ridge gourd)', 'तुरई', 'તુરિયાં', 0], cabbage: ['Cabbage', 'पत्ता गोभी', 'કોબી', 0], cauli: ['Cauliflower', 'फूल गोभी', 'ફ્લાવર', 0], methi: ['Methi leaves', 'मेथी', 'મેથીની ભાજી', 0],
+    palak: ['Palak (spinach)', 'पालक', 'પાલક', 0], ringan: ['Ringan (brinjal)', 'बैंगन', 'રીંગણ', 0], guvar: ['Guvar (cluster beans)', 'ग्वार फली', 'ગુવાર', 0], tindora: ['Tindora', 'टिंडोरा / कुंदरू', 'ટીંડોરા', 0],
+    mixveg: ['Mixed vegetables', 'मिक्स सब्ज़ियाँ', 'મિક્સ શાકભાજી', 0], lemon: ['Lemon', 'नींबू', 'લીંબુ', 0, 'pc'],
+    poha: ['Poha', 'पोहा', 'પૌંઆ', 1], rava: ['Rava (sooji)', 'रवा / सूजी', 'રવો', 1], besan: ['Besan', 'बेसन', 'ચણાનો લોટ (બેસન)', 1], moongdal: ['Yellow moong dal', 'पीली मूंग दाल', 'મગની દાળ', 1],
+    tuvar: ['Tuvar dal', 'तुअर दाल', 'તુવેરની દાળ', 1], masoor: ['Masoor dal', 'मसूर दाल', 'મસૂરની દાળ', 1], chanadal: ['Chana dal', 'चना दाल', 'ચણાની દાળ', 1], rajma: ['Rajma', 'राजमा', 'રાજમા', 1],
+    chole: ['Kabuli chana', 'काबुली चना', 'કાબુલી ચણા', 1], moong: ['Whole moong', 'साबुत मूंग', 'આખા મગ', 1], rice: ['Rice', 'चावल', 'ચોખા', 1], wheat: ['Wheat flour (atta)', 'गेहूं का आटा', 'ઘઉંનો લોટ', 1],
+    bajra: ['Bajra flour', 'बाजरे का आटा', 'બાજરીનો લોટ', 1], dalia: ['Dalia', 'दलिया', 'ફાડા (દલિયા)', 1], idlib: ['Idli / dosa batter', 'इडली / डोसा बैटर', 'ઇડલી / ઢોસાનું ખીરું', 1],
+    murmura: ['Murmura', 'मुरमुरे', 'મમરા', 1], khakhra: ['Khakhra', 'खाखरा', 'ખાખરા', 1], chana: ['Roasted chana', 'भुने चने', 'શેકેલા ચણા', 3], makhana: ['Makhana', 'मखाना', 'મખાના', 3],
+    peanuts: ['Peanuts', 'मूंगफली', 'સિંગદાણા', 3], almonds: ['Almonds', 'बादाम', 'બદામ', 3, 'pc'], fruit: ['Seasonal fruit', 'मौसमी फल', 'મોસમી ફળ', 3, 'pc'], coconut: ['Tender coconut', 'नारियल पानी वाला नारियल', 'લીલું નાળિયેર', 3, 'pc'],
+    curd: ['Curd', 'दही', 'દહીં', 2], milk: ['Toned milk', 'टोंड दूध', 'દૂધ', 2, 'ml'], paneer: ['Paneer', 'पनीर', 'પનીર', 2]
+  };
+  // dish id -> 'ingredient amount ...' for one serving
+  var RAW = {
+    poha: 'poha 50 onion 30 peas 15', upma: 'rava 45 onion 20 carrot 20 peas 15', dhokla: 'besan 40 curd 30', idli: 'idlib 150 tuvar 15 mixveg 50 tomato 20', dosa: 'idlib 120 tuvar 15 mixveg 50 tomato 20',
+    uttapam: 'idlib 120 onion 30 tomato 30', pesarattu: 'moong 50 onion 20', mchilla: 'moongdal 45 onion 20 tomato 20', bchilla: 'besan 45 onion 20 tomato 20', thepla: 'wheat 40 methi 15 curd 10',
+    paratha: 'wheat 50 potato 60', handvo: 'rice 25 chanadal 20 dudhi 50 curd 20', muthiya: 'wheat 30 besan 15 methi 30', dalia: 'dalia 45 mixveg 60', usal: 'moong 50 onion 20 tomato 30',
+    tuvar: 'tuvar 35 tomato 20', moongd: 'moongdal 35', palakd: 'moongdal 30 palak 50', masoor: 'masoor 35 onion 20 tomato 20', tadka: 'tuvar 20 moongdal 15 onion 20 tomato 20',
+    laukichana: 'chanadal 25 dudhi 70', sambar: 'tuvar 25 mixveg 70 tomato 25', kadhi: 'curd 120 besan 12', rajma: 'rajma 40 onion 30 tomato 40', chole: 'chole 40 onion 30 tomato 40',
+    chanapalak: 'chole 30 palak 80', bhindi: 'bhindi 160 onion 20', dudhi: 'dudhi 180 tomato 20', turiya: 'turiya 180', cabpeas: 'cabbage 140 peas 30', aloogobi: 'cauli 120 potato 50',
+    aloomatar: 'potato 100 peas 50 tomato 30', methialoo: 'methi 80 potato 80', ringan: 'ringan 200 onion 30 tomato 30', guvar: 'guvar 160', tindora: 'tindora 160', mixveg: 'mixveg 160',
+    palakpaneer: 'palak 150 paneer 40 onion 20', methimoong: 'methi 60 moong 40', paneerb: 'paneer 80 onion 30 tomato 30', poriyal: 'cabbage 130', khichdi: 'rice 30 moongdal 25 mixveg 30',
+    bkhichdi: 'bajra 30 moongdal 15 mixveg 50', dhokli: 'tuvar 30 wheat 35', pulao: 'rice 50 mixveg 60', phulka: 'wheat 22', bhakri: 'wheat 38', rotla: 'bajra 45', rice: 'rice 25',
+    curd: 'curd 100', salad: 'cucumber 50 tomato 30 carrot 20', raita: 'curd 110 cucumber 40', chaas: 'curd 70', milk: 'milk 200', nariyel: 'coconut 1', fruit: 'fruit 1', chana: 'chana 30',
+    makhana: 'makhana 25', sprouts: 'moong 50 onion 15 tomato 20', chanachaat: 'chole 40 onion 20 tomato 20', bhel: 'murmura 30 onion 15 tomato 15 peanuts 5', khakhra: 'khakhra 30',
+    peanuts: 'peanuts 20', soup: 'moongdal 30', vegsoup: 'mixveg 120 tomato 30', lemon: 'lemon 0.5', almonds: 'almonds 6', paneer: 'paneer 50'
+  };
+  function groList() {
+    var tot = {};
+    (plan || []).forEach(function (D) { D.meals.forEach(function (m) { m.items.forEach(function (x) {
+      var r = (RAW[x.id] || '').split(' '); for (var i = 0; i + 1 < r.length; i += 2) tot[r[i]] = (tot[r[i]] || 0) + (+r[i + 1]) * (+x.q || 1);
+    }); }); });
+    var g = [[], [], [], []], L = li();
+    Object.keys(tot).forEach(function (k) {
+      var I = ING[k]; if (!I) return; var v = tot[k], u = I[4] || 'g', txt;
+      if (u === 'pc') txt = Math.ceil(v) + ' ' + t('pcs');
+      else { var r = v < 100 ? Math.ceil(v / 10) * 10 : v < 1000 ? Math.ceil(v / 50) * 50 : Math.ceil(v / 100) * 100; txt = r >= 1000 ? (r / 1000).toFixed(1).replace(/\.0$/, '') + (u === 'ml' ? ' L' : ' kg') : r + ' ' + u; }
+      g[I[3]].push({ n: I[L] || I[0], q: txt, v: v });
+    });
+    g.forEach(function (a) { a.sort(function (x, y) { return y.v - x.v; }); });
+    return g;
+  }
+  function showGro() {
+    var g = groList(), C = t('groCat');
+    page().innerHTML = '<div class="in"><div class="top"><button type="button" class="ghost" data-a="groback" aria-label="' + t('back') + '">←</button></div>' +
+      '<h1 style="font-size:24px">' + t('groT') + '</h1><div class="sub">' + t('groSub', plan.length) + '</div>' +
+      g.map(function (a, i) { return a.length ? '<div class="card" style="margin-top:12px"><b>' + C[i] + '</b><ul class="gro">' + a.map(function (x) { return '<li><label><input type="checkbox"> ' + esc(x.n) + '</label><b>' + esc(x.q) + '</b></li>'; }).join('') + '</ul></div>' : ''; }).join('') +
+      '<button type="button" data-a="groshare" style="width:100%;margin-top:14px">' + t('groShare') + '</button></div>';
+    $('xdp').scrollTop = 0;
+  }
+  function shareGro() {
+    var g = groList(), C = t('groCat'), txt = t('groT') + '\n';
+    g.forEach(function (a, i) { if (a.length) txt += '\n' + C[i] + '\n' + a.map(function (x) { return '• ' + x.n + ' — ' + x.q; }).join('\n') + '\n'; });
+    txt += '\n— Weight Tracker · myweighttraker.web.app';
+    var url = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    if (self.WTApp && self.WTApp.openUrl) { try { self.WTApp.openUrl(url); return; } catch (e) {} }
+    if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; }
+    window.open(url, '_blank');
+  }
   function showPlan() {
     var N = needs(), D = plan[day], dn = t('days');
     var tabs = plan.length > 1 ? '<div class="tabs">' + plan.map(function (x, i) { var dt = new Date(x.dn * 864e5); return '<button type="button" data-dy="' + i + '" aria-pressed="' + (i === day) + '">' + dn[(dt.getDay() + 6) % 7] + ' ' + dt.getDate() + '</button>'; }).join('') + '</div>' : '';
@@ -323,6 +394,7 @@
           m.items.map(function (x, ii) { return itemHtml(x, mi, ii); }).join('') +
           '<div class="row"><button type="button" class="ghost" data-sw="' + m.slot + '">' + t('swap') + '</button><button type="button" class="ghost" data-ad="' + mi + '">' + t('add') + '</button></div></div></div>';
       }).join('') + '</div>' +
+      '<button type="button" class="ghost" data-a="gro" style="width:100%;margin-top:12px">🛒 ' + t('groBtn') + '</button>' +
       '<div class="tipx">💡 ' + t('tip') + '</div>' +
       '<div class="foot"><button type="button" class="ghost" data-a="form">' + t('again') + '</button><button type="button" data-a="save">' + t('save') + '</button></div></div>';
   }
@@ -362,6 +434,9 @@
     if (a === 'get') { analyze(); return; }
     if (a === 'form') { plan = null; showForm(); return; }
     if (a === 'save') { save(); return; }
+    if (a === 'gro') { showGro(); return; }
+    if (a === 'groback') { showPlan(); return; }
+    if (a === 'groshare') { shareGro(); return; }
     if (b.dataset.cu != null) { opt.cu = +b.dataset.cu; showForm(); return; }
     if (b.dataset.ml != null) { opt.meals = +b.dataset.ml; showForm(); return; }
     if (b.dataset.du) { opt.dur = b.dataset.du; showForm(); return; }
@@ -397,4 +472,5 @@
   window.addEventListener('wt-data', onData);
   if (self.I18N && self.I18N.on) self.I18N.on(function () { setTimeout(function () { onData(); if ($('xdp')) { if (plan) showPlan(); else showForm(); } }, 80); });
   if (self.__xctx) onData();
+  (function () { var d = document.createElement('script'); d.src = 'extra3.js'; d.async = true; document.head.appendChild(d); })();
 })();
