@@ -35,7 +35,7 @@
     a3: ['Balancing calories and protein for every meal', 'हर खाने में कैलोरी और प्रोटीन संतुलित कर रहे हैं', 'દરેક ભોજનમાં calories અને protein સંતુલિત કરી રહ્યા છીએ'],
     making: ['Making your plan…', 'आपका प्लान बन रहा है…', 'તમારો પ્લાન બની રહ્યો છે…'],
     ready: ['Your plan is ready — just follow it! 💪', 'आपका प्लान तैयार है — बस इसे फॉलो करें! 💪', 'તમારો પ્લાન તૈયાર છે — બસ એને અનુસરો! 💪'],
-    readySub: ['We did the planning, you focus on eating well. Tap a dish to see how to make it.', 'प्लानिंग हमने कर दी, आप अच्छे से खाने पर ध्यान दें। बनाने का तरीका देखने के लिए डिश दबाएँ।', 'પ્લાનિંગ અમે કરી દીધું, તમે સારું જમવા પર ધ્યાન આપો. બનાવવાની રીત જોવા ડિશ દબાવો.'],
+    readySub: ['Simple food made at home — amounts in grams. A new menu every day. Tap a dish to see how to make it.', 'घर में बनने वाला सादा खाना — मात्रा ग्राम में। हर दिन नया मेन्यू। बनाने का तरीका देखने के लिए डिश दबाएँ।', 'ઘરમાં બનતું સાદું જમવાનું — માપ ગ્રામમાં. રોજ નવું મેનુ. બનાવવાની રીત જોવા ડિશ દબાવો.'],
     total: ['Day total', 'दिन का कुल', 'દિવસનું કુલ'], of: ['of {0}', '{0} में से', '{0} માંથી'],
     swap: ['🔄 Swap', '🔄 बदलें', '🔄 બદલો'], add: ['＋ Add to today', '＋ आज में जोड़ें', '＋ આજમાં ઉમેરો'],
     added: ['{0} added to today’s food ✅', '{0} आज के खाने में जुड़ा ✅', '{0} આજના ખાવામાં ઉમેરાયું ✅'],
@@ -52,96 +52,169 @@
   function t(k) { var a = S[k], s = a[li()] || a[0], args = arguments; return typeof s === 'string' ? s.replace(/\{(\d)\}/g, function (m, i) { return args[+i + 1]; }) : s; }
   function sl(k) { var a = S.slots[k]; return a[li()] || a[0]; }
 
-  // Recipe role (b breakfast, m dal/sabzi, d one-pot dinner, s snack/soup/salad) and cuisine (g Gujarati, n North, s South, x any), by recipe position.
-  var ROLE = 'bsbsbsmssmbbssbdmmsb-sbbmsmsbm' + 'mbbbdmmbbssmbbssssmbmsmdssbsmmsbmb';
-  var CUIS = 'nxgxxxnxgggsnxxgggxggxxsgxxxxggnxsggnggnnnssxgxxxgnxxxxssxngnggx';
-  var RP = [7, 7, 5, 2, 6, 3, 9, 3, 3, 7, 6, 5, 8, 3, 6, 9, 3, 2, 2, 3, 3, 1, 9, 5, 2, 3, 12, 2, 5, 4, 10, 7, 7, 5, 9, 11, 8, 9, 7, 18, 10, 11, 6, 9, 9, 4, 4, 2, 4, 3, 10, 16, 15, 5, 3, 6, 11, 7, 13, 4, 10, 6, 10, 10];
-  // Simple sides: [en, hi, gu, unit en, unit hi, unit gu, kcal, protein]
-  var SD = {
-    roti: ['Phulka', 'फुलका', 'ફુલકા રોટલી', '1 pc', '1 नग', '1 નંગ', 70, 2.5],
-    rotla: ['Bajra rotla', 'बाजरे की रोटी', 'બાજરીનો રોટલો', '1 pc', '1 नग', '1 નંગ', 130, 3.5],
-    rice: ['Rice', 'चावल', 'ભાત', '½ bowl', '½ कटोरी', '½ વાટકી', 100, 2],
-    curd: ['Curd', 'दही', 'દહીં', '1 bowl', '1 कटोरी', '1 વાટકી', 60, 3.5],
-    salad: ['Green salad', 'हरी सलाद', 'લીલું સલાડ', '1 bowl', '1 कटोरी', '1 વાટકી', 40, 1.5],
-    fruit: ['1 fruit (apple / orange / guava)', '1 फल (सेब / संतरा / अमरूद)', '1 ફળ (સફરજન / સંતરું / જામફળ)', '1 pc', '1 नग', '1 નંગ', 70, 1],
-    chaas: ['Buttermilk', 'छाछ', 'છાશ', '1 glass', '1 गिलास', '1 ગ્લાસ', 40, 2.5],
-    milk: ['Toned milk', 'टोन्ड दूध', 'ટોન્ડ દૂધ', '1 glass', '1 गिलास', '1 ગ્લાસ', 120, 6.5],
-    almonds: ['Soaked almonds', 'भीगे बादाम', 'પલાળેલી બદામ', '5 pcs', '5 नग', '5 નંગ', 35, 1.3],
-    lemon: ['Warm lemon water', 'गुनगुना नींबू पानी', 'હૂંફાળું લીંબુ પાણી', '1 glass', '1 गिलास', '1 ગ્લાસ', 6, 0],
-    chana: ['Roasted chana', 'भुने चने', 'શેકેલા ચણા', '30 g', '30 ग्राम', '30 ગ્રામ', 110, 6],
-    sprouts: ['Sprouted moong', 'अंकुरित मूँग', 'ફણગાવેલા મગ', '1 bowl', '1 कटोरी', '1 વાટકી', 100, 7],
-    paneer: ['Paneer', 'पनीर', 'પનીર', '50 g', '50 ग्राम', '50 ગ્રામ', 130, 9]
+  // Everyday home food (what most Indian homes cook). Each item:
+  // [en, hi, gu, unit en, unit hi, unit gu, grams (or ml) per serving, kcal, protein g, roles, cuisine, type, recipe index or -1, 'ml' for drinks]
+  // roles: E early, B breakfast, M mid-morning, L lunch, D dinner, S snack · cuisine: g Gujarati, n North, s South, x any
+  var F = {
+    poha: ['Poha', 'पोहा', 'પૌંઆ', '1 plate', '1 प्लेट', '1 પ્લેટ', 180, 250, 5, 'BS', 'x', 'main', 2],
+    upma: ['Veg upma', 'वेज उपमा', 'વેજ ઉપમા', '1 plate', '1 प्लेट', '1 પ્લેટ', 180, 230, 6, 'B', 'x', 'main', 42],
+    dhokla: ['Dhokla', 'ढोकला', 'ઢોકળાં', '4 pcs', '4 नग', '4 નંગ', 120, 180, 8, 'BS', 'g', 'main', 10],
+    idli: ['Idli with sambar', 'इडली सांभर', 'ઇડલી સાંભાર', '3 idli + 1 bowl', '3 इडली + 1 कटोरी', '3 ઇડલી + 1 વાટકી', 300, 260, 9, 'BD', 's', 'main', 43],
+    dosa: ['Plain dosa with sambar', 'सादा डोसा सांभर', 'સાદા ઢોંસા સાંભાર', '1 dosa + 1 bowl', '1 डोसा + 1 कटोरी', '1 ઢોંસા + 1 વાટકી', 280, 250, 8, 'BD', 's', 'main', -1],
+    uttapam: ['Uttapam', 'उत्तपम', 'ઉત્તપમ', '1 pc', '1 नग', '1 નંગ', 150, 180, 5, 'B', 's', 'main', 23],
+    pesarattu: ['Moong dosa', 'मूँग डोसा', 'મગના ઢોંસા', '2 pcs', '2 नग', '2 નંગ', 160, 170, 11, 'BD', 's', 'main', 56],
+    mchilla: ['Moong dal chilla', 'मूँग दाल चीला', 'મગની દાળનો ચિલ્લો', '2 pcs', '2 नग', '2 નંગ', 130, 240, 12, 'BD', 'x', 'main', 0],
+    bchilla: ['Besan chilla', 'बेसन चीला', 'બેસનનો ચિલ્લો', '2 pcs', '2 नग', '2 નંગ', 130, 250, 11, 'B', 'n', 'main', 31],
+    thepla: ['Methi thepla', 'मेथी थेपला', 'મેથીના થેપલા', '2 pcs', '2 नग', '2 નંગ', 70, 200, 6, 'BD', 'g', 'main', 19],
+    paratha: ['Aloo paratha (little oil)', 'आलू पराठा (कम तेल)', 'આલુ પરોઠા (ઓછું તેલ)', '1 pc', '1 नग', '1 નંગ', 100, 230, 5, 'B', 'n', 'main', -1],
+    handvo: ['Handvo', 'हांडवो', 'હાંડવો', '2 pieces', '2 टुकड़े', '2 ટુકડા', 150, 250, 9, 'BD', 'g', 'main', -1],
+    muthiya: ['Steamed muthiya', 'भाप वाले मुठिया', 'બાફેલા મુઠીયા', '4 pcs', '4 नग', '4 નંગ', 120, 190, 6, 'BS', 'g', 'main', 38],
+    dalia: ['Veg dalia', 'वेज दलिया', 'વેજ દલિયા', '1 bowl', '1 कटोरी', '1 વાટકી', 200, 220, 7, 'B', 'x', 'main', 14],
+    usal: ['Sprouts usal', 'अंकुरित उसल', 'ફણગાવેલા કઠોળનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 170, 11, 'BLD', 'x', 'sabzi', 35],
+    tuvar: ['Gujarati tuvar dal', 'गुजराती तुअर दाल', 'ગુજરાતી તુવેર દાળ', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 130, 6, 'LD', 'g', 'dal', -1],
+    moongd: ['Moong dal', 'मूँग दाल', 'મગની દાળ', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 150, 9, 'LD', 'x', 'dal', 9],
+    palakd: ['Palak moong dal', 'पालक मूँग दाल', 'પાલક-મગની દાળ', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 160, 10, 'LD', 'x', 'dal', 30],
+    masoor: ['Masoor dal', 'मसूर दाल', 'મસૂરની દાળ', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 160, 10, 'LD', 'n', 'dal', 50],
+    tadka: ['Dal tadka', 'दाल तड़का', 'દાળ તડકા', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 150, 7, 'LD', 'n', 'dal', -1],
+    laukichana: ['Lauki chana dal', 'लौकी चना दाल', 'દૂધી-ચણાની દાળ', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 170, 8, 'LD', 'n', 'dal', 36],
+    sambar: ['Sambar', 'सांभर', 'સાંભાર', '1 bowl', '1 कटोरी', '1 વાટકી', 200, 130, 6, 'LD', 's', 'dal', -1],
+    kadhi: ['Kadhi', 'कढ़ी', 'કઢી', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 90, 4, 'LD', 'g', 'dal', 29],
+    rajma: ['Rajma', 'राजमा', 'રાજમા', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 200, 10, 'L', 'n', 'dal', -1],
+    chole: ['Chole', 'छोले', 'છોલે', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 210, 10, 'L', 'n', 'dal', -1],
+    chanapalak: ['Chana palak', 'चना पालक', 'ચણા-પાલક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 210, 11, 'LD', 'n', 'dal', 41],
+    bhindi: ['Bhindi sabzi', 'भिंडी की सब्ज़ी', 'ભીંડાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 110, 3, 'LD', 'x', 'sabzi', 16],
+    dudhi: ['Dudhi sabzi', 'लौकी की सब्ज़ी', 'દૂધીનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 70, 2, 'LD', 'x', 'sabzi', -1],
+    turiya: ['Turiya sabzi', 'तोरई की सब्ज़ी', 'તુરિયાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 80, 2, 'LD', 'g', 'sabzi', 17],
+    cabpeas: ['Cabbage-peas sabzi', 'पत्ता गोभी-मटर', 'કોબી-વટાણાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 100, 4, 'LD', 'x', 'sabzi', 59],
+    aloogobi: ['Aloo gobi', 'आलू गोभी', 'ફ્લાવર-બટાકાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 140, 4, 'LD', 'n', 'sabzi', -1],
+    aloomatar: ['Aloo matar', 'आलू मटर', 'બટાકા-વટાણાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 160, 5, 'L', 'n', 'sabzi', -1],
+    methialoo: ['Methi aloo', 'मेथी आलू', 'મેથી-બટાકાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 130, 4, 'LD', 'x', 'sabzi', -1],
+    ringan: ['Ringan no olo (baingan bharta)', 'बैंगन भरता', 'રીંગણનો ઓળો', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 110, 3, 'LD', 'g', 'sabzi', -1],
+    guvar: ['Guvar sabzi', 'ग्वार की सब्ज़ी', 'ગુવારનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 100, 4, 'LD', 'g', 'sabzi', -1],
+    tindora: ['Tindora sabzi', 'कुंदरू की सब्ज़ी', 'ટીંડોળાનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 90, 2, 'LD', 'g', 'sabzi', -1],
+    mixveg: ['Mix veg sabzi', 'मिक्स वेज', 'મિક્સ શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 120, 4, 'LD', 'x', 'sabzi', -1],
+    palakpaneer: ['Palak paneer (little oil)', 'पालक पनीर (कम तेल)', 'પાલક પનીર (ઓછું તેલ)', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 220, 11, 'LD', 'n', 'sabzi', 58],
+    methimoong: ['Methi-moong sabzi', 'मेथी-मूँग', 'મેથી-મગનું શાક', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 170, 10, 'LD', 'g', 'sabzi', 62],
+    paneerb: ['Paneer bhurji', 'पनीर भुर्जी', 'પનીર ભુરજી', '1 bowl', '1 कटोरी', '1 વાટકી', 120, 220, 13, 'BD', 'n', 'sabzi', 6],
+    poriyal: ['Cabbage poriyal', 'पत्ता गोभी पोरियल', 'કોબીનો સંભારો', '1 bowl', '1 कटोरी', '1 વાટકી', 120, 70, 2, 'LD', 's', 'sabzi', 24],
+    khichdi: ['Moong dal khichdi', 'मूँग दाल खिचड़ी', 'મગની દાળની ખીચડી', '1 bowl', '1 कटोरी', '1 વાટકી', 200, 250, 9, 'D', 'x', 'onepot', 15],
+    bkhichdi: ['Bajra veg khichdi', 'बाजरा वेज खिचड़ी', 'બાજરીની વેજ ખીચડી', '1 bowl', '1 कटोरी', '1 વાટકી', 200, 240, 9, 'D', 'g', 'onepot', 34],
+    dhokli: ['Dal dhokli', 'दाल ढोकली', 'દાળ ઢોકળી', '1 bowl', '1 कटोरी', '1 વાટકી', 250, 300, 11, 'D', 'g', 'onepot', -1],
+    pulao: ['Veg pulao', 'वेज पुलाव', 'વેજ પુલાવ', '1 bowl', '1 कटोरी', '1 વાટકી', 180, 230, 5, 'D', 'x', 'onepot', -1],
+    phulka: ['Phulka', 'फुलका', 'ફુલકા રોટલી', '1 pc', '1 नग', '1 નંગ', 30, 70, 2.5, '', 'x', 'bread', -1],
+    bhakri: ['Bhakri', 'भाखरी', 'ભાખરી', '1 pc', '1 नग', '1 નંગ', 50, 150, 3.5, '', 'g', 'bread', -1],
+    rotla: ['Bajra rotla', 'बाजरे की रोटी', 'બાજરીનો રોટલો', '1 pc', '1 नग', '1 નંગ', 60, 160, 4, '', 'g', 'bread', -1],
+    rice: ['Rice (cooked)', 'चावल (पके)', 'ભાત', '', '', '', 75, 100, 2, '', 'x', 'rice', -1],
+    curd: ['Curd', 'दही', 'દહીં', '1 bowl', '1 कटोरी', '1 વાટકી', 100, 60, 3.5, '', 'x', 'side', -1],
+    salad: ['Salad (cucumber, tomato, carrot)', 'सलाद (खीरा, टमाटर, गाजर)', 'સલાડ (કાકડી, ટામેટું, ગાજર)', '1 bowl', '1 कटोरी', '1 વાટકી', 100, 30, 1, '', 'x', 'side', 27],
+    raita: ['Cucumber raita', 'खीरे का रायता', 'કાકડીનું રાયતું', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 90, 5, '', 'x', 'side', 7],
+    chaas: ['Chaas (buttermilk)', 'छाछ', 'છાશ', '1 glass', '1 गिलास', '1 ગ્લાસ', 200, 40, 2.5, 'MS', 'x', 'drink', 8, 'ml'],
+    milk: ['Toned milk', 'टोन्ड दूध', 'ટોન્ડ દૂધ', '1 glass', '1 गिलास', '1 ગ્લાસ', 200, 120, 6.5, '', 'x', 'drink', -1, 'ml'],
+    nariyel: ['Coconut water', 'नारियल पानी', 'નાળિયેર પાણી', '1 glass', '1 गिलास', '1 ગ્લાસ', 200, 45, 0.5, 'M', 'x', 'drink', -1, 'ml'],
+    fruit: ['1 seasonal fruit (apple / guava / orange / papaya)', '1 मौसमी फल (सेब / अमरूद / संतरा / पपीता)', '1 મોસમી ફળ (સફરજન / જામફળ / સંતરું / પપૈયું)', '1 medium', '1 मध्यम', '1 મધ્યમ', 150, 70, 1, 'MS', 'x', 'fruit', -1],
+    chana: ['Roasted chana', 'भुने चने', 'શેકેલા ચણા', '1 handful', '1 मुट्ठी', '1 મુઠ્ઠી', 30, 110, 6, 'S', 'x', 'snack', -1],
+    makhana: ['Roasted makhana', 'भुने मखाने', 'શેકેલા મખાના', '1 bowl', '1 कटोरी', '1 વાટકી', 25, 100, 3, 'S', 'x', 'snack', 13],
+    sprouts: ['Sprouts chaat', 'अंकुरित चाट', 'ફણગાવેલા મગની ચાટ', '1 bowl', '1 कटोरी', '1 વાટકી', 120, 110, 7, 'S', 'x', 'snack', 1],
+    chanachaat: ['Chana chaat', 'चना चाट', 'ચણા ચાટ', '1 bowl', '1 कटोरी', '1 વાટકી', 150, 180, 9, 'S', 'x', 'snack', 12],
+    bhel: ['Murmura bhel (dry)', 'मुरमुरा भेल (सूखी)', 'મમરાની ભેળ (સૂકી)', '1 bowl', '1 कटोरी', '1 વાટકી', 40, 150, 4, 'S', 'x', 'snack', -1],
+    khakhra: ['Khakhra', 'खाखरा', 'ખાખરા', '2 pcs', '2 नग', '2 નંગ', 30, 120, 4, 'S', 'g', 'snack', -1],
+    peanuts: ['Roasted peanuts', 'भुनी मूँगफली', 'શેકેલી સીંગ', '1 small handful', '1 छोटी मुट्ठी', '1 નાની મુઠ્ઠી', 20, 115, 5, 'S', 'x', 'snack', -1],
+    soup: ['Moong soup', 'मूँग सूप', 'મગનો સૂપ', '1 bowl', '1 कटोरी', '1 વાટકી', 250, 120, 7, 'SD', 'x', 'snack', 57],
+    vegsoup: ['Mixed veg soup', 'मिक्स वेज सूप', 'મિક્સ વેજ સૂપ', '1 bowl', '1 कटोरी', '1 વાટકી', 250, 80, 3, 'S', 'x', 'snack', 5],
+    lemon: ['Warm lemon water', 'गुनगुना नींबू पानी', 'હૂંફાળું લીંબુ પાણી', '1 glass', '1 गिलास', '1 ગ્લાસ', 250, 6, 0, 'E', 'x', 'drink', -1, 'ml'],
+    almonds: ['Soaked almonds', 'भीगे बादाम', 'પલાળેલી બદામ', '5 pcs', '5 नग', '5 નંગ', 6, 35, 1.3, 'E', 'x', 'snack', -1],
+    paneer: ['Paneer', 'पनीर', 'પનીર', '1 piece', '1 टुकड़ा', '1 ટુકડો', 50, 130, 9, '', 'x', 'side', -1]
   };
-  var SPLIT = { early: 0.05, b: 0.22, mid: 0.08, l: 0.32, s: 0.10, d: 0.23 };
+  var SPLIT = { early: 0.04, b: 0.23, mid: 0.06, l: 0.33, s: 0.10, d: 0.24 };
   var SLOTS = { 1: ['l'], 2: ['l', 'd'], 3: ['b', 'l', 'd'], 4: ['b', 'l', 's', 'd'], 5: ['b', 'mid', 'l', 's', 'd'], 6: ['early', 'b', 'mid', 'l', 's', 'd'] };
   var ICON = { early: '🌅', b: '🍳', mid: '🍎', l: '🍛', s: '🥗', d: '🍲' };
   var CU_KEY = ['g', 'n', 's', 'x'];
 
-  function rnd(seed) { var x = seed % 2147483647; if (x <= 0) x += 2147483646; return function () { x = x * 16807 % 2147483647; return (x - 1) / 2147483646; }; }
-  function side(k, q) { var s = SD[k], i = li(); return { n: s[i], u: s[3 + i], k: s[6] * (q || 1), p: s[7] * (q || 1), q: q || 1, side: k }; }
-  function recipe(i) { var r = self.GU.recipes[i]; return { n: r[0], u: r[2], k: r[1], p: RP[i] || 4, q: 1, r: i }; }
+  function mix(n) { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15); return n >>> 0; }
+  function rnd(seed) { var a = mix(mix(seed | 0) ^ 0x9e3779b9); return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function item(id, q) {
+    var f = F[id], i = li(); q = q || 1;
+    var g = id === 'rice' ? Math.round(f[6] * q / 25) * 25 : Math.round(f[6] * q), unit = f[3 + i], ml = f[13] === 'ml';
+    if (f[11] === 'bread' && q !== 1) unit = q + ' ' + unit.replace(/^1\s*/, '').replace(/^pc$/, 'pcs');
+    var lbl = id === 'rice' ? g + ' g' : (unit ? unit + ' · ' : '') + g + (ml ? ' ml' : ' g');
+    return { id: id, n: f[i], u: lbl, g: g, k: Math.round(f[7] * q), p: Math.round(f[8] * q * 10) / 10, q: q, r: f[12] >= 0 ? f[12] : null };
+  }
+  function dayNum(d) { return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12) / 864e5); }
 
   function needs() {
     var c = ctx() || {}, w = c.weights || [], cur = (c.cur && c.cur.w) || (w.length ? w[w.length - 1].w : 0) || 60;
     return { kcal: Math.round(c.kcalTarget || 1500), prot: Math.round(cur * 1.0), w: cur };
   }
 
-  // Build one day of meals.
-  function buildDay(o, dayIdx) {
-    var R = (self.GU && self.GU.recipes) || [], N = needs(), slots = SLOTS[o.meals] || SLOTS[3];
-    var cu = CU_KEY[o.cu] || 'x', pool = { b: [], m: [], d: [], s: [] };
-    R.forEach(function (r, i) {
-      var role = ROLE.charAt(i), c = CUIS.charAt(i) || 'x';
-      if (!pool[role]) return;
-      if (cu === 'x' || c === cu || c === 'x') pool[role].push(i);
-    });
-    ['b', 'm', 'd', 's'].forEach(function (k) { if (!pool[k].length) R.forEach(function (r, i) { if (ROLE.charAt(i) === k) pool[k].push(i); }); });
-    var sw = (o.swaps || {}), wsum = slots.reduce(function (a, k) { return a + SPLIT[k]; }, 0), used = {};
+  // One day of home meals; a different day number gives a different (but repeatable) menu.
+  function buildDay(o, dn) {
+    var N = needs(), slots = SLOTS[o.meals] || SLOTS[3], cu = CU_KEY[o.cu] || 'x';
+    var ok = function (id) { var c = F[id][10]; return cu === 'x' || c === 'x' || c === cu; };
+    var list = function (role, type) { return Object.keys(F).filter(function (id) { var f = F[id]; return (!role || f[9].indexOf(role) >= 0) && (!type || f[11] === type) && ok(id); }); };
+    var sw = o.swaps || {}, wsum = slots.reduce(function (a, k) { return a + SPLIT[k]; }, 0), used = {};
     var meals = slots.map(function (k, si) {
-      var g = rnd(o.seed * 97 + dayIdx * 1013 + si * 31 + (sw[dayIdx + '-' + k] || 0) * 7919 + 11);
-      var pick = function (arr) { for (var n = 0; n < 25; n++) { var i = arr[Math.floor(g() * arr.length)]; if (!used[i]) { used[i] = 1; return i; } } return arr[Math.floor(g() * arr.length)]; };
+      var g = rnd((o.seed || 1) * 131 + dn * 7919 + si * 104729 + (sw[dn + '-' + k] || 0) * 15485863);
+      var pick = function (arr) { arr = arr.length ? arr : Object.keys(F); for (var n = 0; n < 30; n++) { var id = arr[Math.floor(g() * arr.length)]; if (!used[id]) { used[id] = 1; return id; } } return arr[Math.floor(g() * arr.length)]; };
       var target = N.kcal * SPLIT[k] / wsum, items = [];
+      var push0 = items.push; items.push = function () { for (var z = 0; z < arguments.length; z++) used[arguments[z].id] = 1; return push0.apply(items, arguments); };
       var sum = function () { return items.reduce(function (a, x) { return a + x.k; }, 0); };
-      if (k === 'early') { items.push(side('lemon'), side('almonds')); }
-      else if (k === 'mid') { items.push(side(g() < 0.5 ? 'fruit' : 'chaas')); }
-      else if (k === 'b') { items.push(recipe(pick(pool.b))); if (target - sum() > 90) items.push(side(g() < 0.5 ? 'milk' : 'fruit')); }
-      else if (k === 's') { items.push(recipe(pick(pool.s))); if (target - sum() > 90) items.push(side('chana')); }
-      else if (k === 'l') {
-        items.push(recipe(pick(pool.m)));
-        if (cu === 'g' && g() < 0.6) items.push(recipe(pick(pool.m)));
-        items.push(side('salad'));
-        if (cu === 'g' || cu === 's' || g() < 0.4) items.push(side('rice'));
-        var rq = Math.max(1, Math.min(4, Math.round((target - sum() - 60) / 70)));
-        items.push(side('roti', rq)); if (target - sum() > 50) items.push(side('curd'));
+      var breads = function (room, kind) { var per = F[kind][7]; var q = Math.max(1, Math.min(4, Math.round(room / per))); items.push(item(kind, q)); };
+      if (k === 'early') items.push(item('lemon'), item('almonds'));
+      else if (k === 'mid') items.push(item(pick(list('M').filter(function (id) { return !used[id]; }))));
+      else if (k === 'b') {
+        var bm = pick(list('B')); items.push(item(bm));
+        if (bm === 'thepla' || bm === 'paratha') items.push(item('curd'));
+        if (target - sum() > 90) items.push(item(g() < 0.5 || used.fruit ? 'milk' : 'fruit'));
+      } else if (k === 's') {
+        items.push(item(pick(list('S'))));
+        if (target - sum() > 70 && !used.chaas) items.push(item('chaas'));
+      } else if (k === 'l') {
+        var dal = pick(list('L', 'dal')), sab = pick(list('L', 'sabzi'));
+        items.push(item(dal), item(sab), item('salad'));
+        if (cu === 's') { items.push(item('rice', 2)); if (target - sum() > 70) items.push(item('phulka', 1)); }
+        else {
+          items.push(item('rice', cu === 'n' ? 2 / 3 : 1));
+          breads(target - sum() - (cu === 'g' ? 40 : 60), 'phulka');
+        }
+        items.push(item(cu === 'g' ? 'chaas' : 'curd'));
       } else if (k === 'd') {
-        var onePot = g() < 0.45;
-        items.push(recipe(pick(onePot ? pool.d : pool.m)));
-        if (!onePot) { var dq = Math.max(1, Math.min(3, Math.round((target - sum() - 40) / 70))); items.push(cu === 'g' && g() < 0.4 ? side('rotla', Math.max(1, Math.round(dq / 2))) : side('roti', dq)); }
-        items.push(side(onePot ? 'curd' : 'salad'));
+        var style = g(), dish;
+        if (style < 0.35) { dish = pick(list('D', 'onepot')); items.push(item(dish), item(dish === 'pulao' ? 'raita' : (cu === 'g' && g() < 0.5 ? 'kadhi' : 'curd'))); }
+        else if (style < 0.55 && list('D', 'main').length) { dish = pick(list('D', 'main')); items.push(item(dish)); if (target - sum() > 50) items.push(item('salad')); }
+        else {
+          var sb = pick(list('D', 'sabzi')); items.push(item(sb));
+          if (g() < 0.5) items.push(item(pick(list('D', 'dal'))));
+          if (cu === 's') items.push(item('rice', Math.max(1, Math.min(2, Math.round((target - sum() - 30) / 100)))));
+          else { var bread = cu === 'g' && g() < 0.4 ? (g() < 0.5 ? 'bhakri' : 'rotla') : 'phulka'; breads(target - sum() - 30, bread); }
+          items.push(item('salad'));
+        }
       }
       return { slot: k, items: items };
     });
-    // more protein where there is room
     var tot = function (f) { return meals.reduce(function (a, m) { return a + m.items.reduce(function (b, x) { return b + x[f]; }, 0); }, 0); };
-    var boosters = ['sprouts', 'paneer', 'curd', 'chana'], bi = 0;
-    while (tot('p') < N.prot * 0.9 && bi < 3) {
-      var m = meals.filter(function (x) { return x.slot !== 'early'; })[bi % Math.max(1, meals.length - (slots[0] === 'early' ? 1 : 0))] || meals[0];
-      var add = side(boosters[(dayIdx + bi) % boosters.length]);
-      // make room: one roti less if the day would go far over
-      if (tot('k') + add.k > N.kcal * 1.08) {
-        meals.some(function (mm) { return mm.items.some(function (x) { if (x.side === 'roti' && x.q > 1) { x.q--; x.k -= 70; x.p -= 2.5; return true; } return false; }); });
-      }
-      m.items.push(add); bi++;
+    // more protein at home: curd, sprouts, roasted chana, paneer
+    var boost = ['curd', 'sprouts', 'chana', 'paneer'], bi = 0, main = meals.filter(function (m) { return m.slot !== 'early' && m.slot !== 'mid'; });
+    while (tot('p') < N.prot * 0.9 && bi < 3 && main.length) {
+      var inDay = function (id) { return meals.some(function (mm) { return mm.items.some(function (x) { return x.id === id; }); }); };
+      var bid = null; for (var z = 0; z < boost.length; z++) { var cand = boost[(dn + bi + z) % boost.length]; if (!inDay(cand)) { bid = cand; break; } }
+      if (!bid) break;
+      main[bi % main.length].items.push(item(bid)); bi++;
     }
-    // fill up to about the day's calories with phulka / rotla at lunch and dinner
-    for (var f = 0; f < 4 && tot('k') < N.kcal * 0.93; f++) {
-      var rr = null; meals.forEach(function (mm) { if (mm.slot === 'l' || mm.slot === 'd') mm.items.forEach(function (x) { if ((x.side === 'roti' || x.side === 'rotla') && x.q < 4 && (!rr || x.q < rr.q)) rr = x; }); });
-      if (!rr) { var lm = meals.filter(function (mm) { return mm.slot === 'l' || mm.slot === 'd'; })[0]; if (!lm) break; rr = side('roti', 0); rr.q = 0; rr.k = 0; rr.p = 0; lm.items.push(rr); }
-      var one = SD[rr.side]; rr.q++; rr.k += one[6]; rr.p += one[7];
+    // fit the calories: add or remove phulka / rotla / rice (rice in 25 g steps)
+    var adj = function (x) { return F[x.id][11] === 'bread' || x.id === 'rice'; };
+    var step = function (x) { return x.id === 'rice' ? 1 / 3 : 1; };
+    for (var f = 0; f < 8; f++) {
+      var k2 = tot('k'), lo = null, hi = null;
+      meals.forEach(function (mm) { mm.items.forEach(function (x, i) { if (!adj(x)) return; var c = { m: mm, i: i, x: x }; if (!lo || x.k < lo.x.k || (x.k === lo.x.k && mm.slot === 'l')) lo = c; if (!hi || x.k > hi.x.k) hi = c; }); });
+      if (!lo) break;
+      var cap = function (c) { return c.x.id === 'rice' ? 2 : c.m.slot === 'd' ? 3 : 4; };
+      if (k2 > N.kcal * 1.05 && hi.x.q - step(hi.x) >= step(hi.x) - 1e-9) hi.m.items[hi.i] = item(hi.x.id, hi.x.q - step(hi.x));
+      else if (k2 < N.kcal * 0.92 && lo.x.q + step(lo.x) <= cap(lo) + 1e-9) lo.m.items[lo.i] = item(lo.x.id, lo.x.q + step(lo.x));
+      else break;
     }
-    return { meals: meals, kcal: tot('k'), prot: tot('p') };
+    return { dn: dn, meals: meals, kcal: tot('k'), prot: tot('p') };
   }
-  function buildPlan(o) { var n = o.dur === 'week' ? 7 : 1, out = []; for (var d = 0; d < n; d++) out.push(buildDay(o, d)); return out; }
+  function buildPlan(o) { var n = o.dur === 'week' ? 7 : 1, t0 = dayNum(new Date()), out = []; for (var d = 0; d < n; d++) out.push(buildDay(o, t0 + d)); return out; }
 
   // ---------- page ----------
   var css = document.createElement('style');
@@ -228,15 +301,14 @@
   }
 
   function itemHtml(x, mi, ii) {
-    var head = '<summary><span><b>' + esc(x.n) + '</b><br><small>' + esc(x.q > 1 && x.side ? x.q + ' × ' + x.u : x.u) + ' · ' + Math.round(x.k) + ' kcal · 💪 ' + Math.round(x.p) + ' g</small></span>' + (x.r != null ? '<span>›</span>' : '') + '</summary>';
+    var head = '<summary><span><b>' + esc(x.n) + '</b><br><small>' + esc(x.u) + ' · ' + Math.round(x.k) + ' kcal · 💪 ' + Math.round(x.p) + ' g</small></span>' + (x.r != null ? '<span>›</span>' : '') + '</summary>';
     if (x.r == null) return '<div class="it"><details>' + head + '</details></div>';
     var r = self.GU.recipes[x.r];
     return '<div class="it"><details>' + head + '<div class="sub" style="margin-top:6px">⏱ ' + t('min', r[3]) + ' · <b>' + t('ing') + ':</b> ' + esc(r[4]) + '</div><ol>' + r[5].map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details></div>';
   }
   function showPlan() {
     var N = needs(), D = plan[day], dn = t('days');
-    var start = new Date(), first = (start.getDay() + 6) % 7;
-    var tabs = plan.length > 1 ? '<div class="tabs">' + plan.map(function (x, i) { return '<button type="button" data-dy="' + i + '" aria-pressed="' + (i === day) + '">' + dn[(first + i) % 7] + '</button>'; }).join('') + '</div>' : '';
+    var tabs = plan.length > 1 ? '<div class="tabs">' + plan.map(function (x, i) { var dt = new Date(x.dn * 864e5); return '<button type="button" data-dy="' + i + '" aria-pressed="' + (i === day) + '">' + dn[(dt.getDay() + 6) % 7] + ' ' + dt.getDate() + '</button>'; }).join('') + '</div>' : '';
     var pc = function (a, b) { return Math.min(100, Math.round(a / Math.max(1, b) * 100)); };
     page().innerHTML = '<div class="in">' + top() +
       '<h1 style="font-size:24px">' + t('ready') + '</h1><div class="sub">' + t('readySub') + '</div>' + tabs +
@@ -256,7 +328,7 @@
     var c = ctx(); if (!c || !c.saveDaily) return;
     var k = dstr(new Date()), cur = (c.daily || []).filter(function (x) { return x.d === k; })[0], x = cur ? JSON.parse(JSON.stringify(cur)) : { id: k, d: k };
     x.food = x.food || [];
-    plan[day].meals[mi].items.forEach(function (it) { x.food.push({ n: it.n, u: it.side ? it.u : it.u, k: Math.round(it.k / (it.q || 1)), p: Math.round(it.p / (it.q || 1) * 10) / 10, q: it.q || 1 }); });
+    plan[day].meals[mi].items.forEach(function (it) { x.food.push({ n: it.n, u: it.u, k: Math.round(it.k), p: it.p, q: 1 }); });
     c.saveDaily(x); flash(t('added', sl(plan[day].meals[mi].slot)));
   }
   function save() {
@@ -276,11 +348,11 @@
     if (b.dataset.ml != null) { opt.meals = +b.dataset.ml; showForm(); return; }
     if (b.dataset.du) { opt.dur = b.dataset.du; showForm(); return; }
     if (b.dataset.dy != null) { day = +b.dataset.dy; showPlan(); return; }
-    if (b.dataset.sw) { var key = day + '-' + b.dataset.sw; opt.swaps[key] = (opt.swaps[key] || 0) + 1; plan[day] = buildDay(opt, day); showPlan(); return; }
+    if (b.dataset.sw) { var dn0 = plan[day].dn, key = dn0 + '-' + b.dataset.sw; opt.swaps[key] = (opt.swaps[key] || 0) + 1; plan[day] = buildDay(opt, dn0); showPlan(); return; }
     if (b.dataset.ad != null) { addMeal(+b.dataset.ad); return; }
   }
   self.DIETPLAN = {
-    open: function () { opt = defaults(); var sp = saved(); if (sp) { plan = buildPlan(opt); var d0 = Math.floor((new Date(dstr(new Date()) + 'T12:00') - new Date(sp.start + 'T12:00')) / 864e5); day = plan.length > 1 ? ((d0 % 7) + 7) % 7 : 0; showPlan(); } else { plan = null; showForm(); } },
+    open: function () { opt = defaults(); day = 0; if (saved()) { plan = buildPlan(opt); showPlan(); } else { plan = null; showForm(); } },
     form: function () { opt = defaults(); plan = null; showForm(); }
   };
 
@@ -291,9 +363,8 @@
     if (!h) { h = document.createElement('div'); h.className = 'card'; h.id = 'xdph'; food.parentNode.insertBefore(h, food); h.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) self.DIETPLAN.open(); }); }
     var sp = saved();
     if (!sp) { h.innerHTML = '<h2>' + t('homeNone') + '</h2><div class="sub">' + t('homeSub') + '</div><button type="button" style="width:100%;margin-top:10px">✨ ' + t('make') + '</button>'; return; }
-    var o = { cu: sp.cu, meals: sp.meals, dur: sp.dur, seed: sp.seed, swaps: sp.swaps || {} }, P = buildPlan(o);
-    var d0 = Math.floor((new Date(dstr(new Date()) + 'T12:00') - new Date(sp.start + 'T12:00')) / 864e5), D = P[P.length > 1 ? ((d0 % 7) + 7) % 7 : 0];
-    h.innerHTML = '<h2>' + t('homeT') + '</h2><ul>' + D.meals.map(function (m) { return '<li><b>' + ICON[m.slot] + ' ' + sl(m.slot) + ':</b> ' + esc(m.items.filter(function (x) { return x.side !== 'salad'; }).map(function (x) { return x.n; }).slice(0, 3).join(', ')) + '</li>'; }).join('') + '</ul>' +
+    var o = { cu: sp.cu, meals: sp.meals, dur: sp.dur, seed: sp.seed, swaps: sp.swaps || {} }, D = buildDay(o, dayNum(new Date()));
+    h.innerHTML = '<h2>' + t('homeT') + '</h2><ul>' + D.meals.map(function (m) { return '<li><b>' + ICON[m.slot] + ' ' + sl(m.slot) + ':</b> ' + esc(m.items.filter(function (x) { return x.id !== 'salad'; }).map(function (x) { return x.n + ' (' + x.g + (F[x.id][13] === 'ml' ? ' ml' : ' g') + ')'; }).slice(0, 4).join(', ')) + '</li>'; }).join('') + '</ul>' +
       '<div class="sub">🔥 ' + fmt(D.kcal) + ' kcal · 💪 ' + Math.round(D.prot) + ' g</div><button type="button" class="ghost" style="width:100%;margin-top:10px">' + t('open') + ' →</button>';
   }
   function renderTips() {
