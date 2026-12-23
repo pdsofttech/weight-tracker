@@ -429,3 +429,50 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// Watchdog: sometimes the cloud data does not arrive when the app opens (slow or stuck connection).
+// After a few seconds it restarts the connection; if still stuck it reloads once, then offers buttons.
+(function () {
+  if (!self.FIREBASE_CONFIG) return;
+  var B = 'https://www.gstatic.com/firebasejs/10.12.2/', errs = [], s0 = null, t0 = Date.now(), done = false;
+  var L = function (a) { var i = Math.max(0, ['en', 'hi', 'gu'].indexOf((self.I18N && self.I18N.lang) || 'gu')); return a[i] || a[0]; };
+  window.addEventListener('error', function (e) { errs.push(String(e.message || e).slice(0, 120)); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; errs.push(String((r && (r.code || r.message)) || r).slice(0, 120)); });
+  function st() { var el = document.getElementById('status'); return el ? el.textContent : ''; }
+  function stuck() { var lg = document.getElementById('login'); return !done && st() === s0 && !(lg && !lg.hidden); }
+  function fb() { return Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-firestore.js')]).then(function (m) { var app = m[0].getApps()[0]; if (!app) throw new Error('no app'); return { F: m[1], fs: m[1].getFirestore(app) }; }); }
+  function kick() { fb().then(function (x) { return x.F.disableNetwork(x.fs).then(function () { return x.F.enableNetwork(x.fs); }); }).catch(function (e) { errs.push('kick: ' + (e.code || e.message)); }); }
+  function banner() {
+    if (document.getElementById('xstuck')) return;
+    var d = document.createElement('div'); d.id = 'xstuck';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:86px;z-index:9700;background:#1f2937;color:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px';
+    d.innerHTML = '<b>' + L(['Your data is taking long to load.', 'डेटा लोड होने में देर हो रही है।', 'ડેટા લોડ થવામાં વાર લાગે છે.']) + '</b><div style="opacity:.8;margin-top:4px">' + L(['Check the internet, then try again. Your data is safe in the cloud.', 'इंटरनेट देखें, फिर दोबारा कोशिश करें। आपका डेटा क्लाउड में सुरक्षित है।', 'ઇન્ટરનેટ તપાસો, પછી ફરી પ્રયત્ન કરો. તમારો ડેટા cloud માં સુરક્ષિત છે.']) + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" data-x="r" style="flex:1">🔄 ' + L(['Reload', 'फिर से लोड करें', 'ફરી લોડ કરો']) + '</button><button type="button" class="ghost" data-x="c" style="flex:1;background:#374151;color:#fff;border-color:#4b5563">🧹 ' + L(['Clear cache & reload', 'कैश साफ़ करके लोड करें', 'Cache સાફ કરી લોડ કરો']) + '</button></div>' +
+      (errs.length ? '<div style="opacity:.6;font-size:11px;margin-top:8px">' + errs.slice(-2).map(function (x) { return String(x).replace(/[<>&]/g, ''); }).join(' · ') + '</div>' : '');
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.x === 'r') location.reload();
+      if (b.dataset.x === 'c') { b.disabled = true; fb().then(function (x) { return x.F.terminate(x.fs).then(function () { return x.F.clearIndexedDbPersistence(x.fs); }); }).catch(function () {}).then(function () { location.reload(); }); }
+    });
+    document.body.appendChild(d);
+  }
+  // the status text while loading, read once the page has been built (before any data can arrive)
+  var gi = setInterval(function () { var v = st(); if (v) { s0 = v; clearInterval(gi); } }, 50);
+  function check() {
+    if (!s0) return;
+    if (!stuck()) { done = true; var b = document.getElementById('xstuck'); if (b) b.remove(); return; }
+    var sec = (Date.now() - t0) / 1000;
+    if (sec > 7 && !check.k) { check.k = 1; kick(); }
+    if (sec > 16 && !check.r) {
+      check.r = 1;
+      var key = 'wt-autoreload', last = 0; try { last = +sessionStorage.getItem(key) || 0; } catch (e) {}
+      if (Date.now() - last > 120000) { try { sessionStorage.setItem(key, Date.now()); } catch (e) {} location.reload(); return; }
+      banner();
+    }
+    if (sec > 30) banner();
+  }
+  var iv = setInterval(function () { check(); if (done) clearInterval(iv); }, 1500);
+  // after a long time in the background, wake the connection up when the app comes back
+  var hid = 0;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 5 * 60000) kick(); });
+})();
