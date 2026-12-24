@@ -77,6 +77,7 @@
   document.head.appendChild(css);
 
   // ---------- data from the app (captured each time the Home cards render) ----------
+  (function () { var d = document.createElement('script'); d.src = 'today.js'; (document.head || document.documentElement).appendChild(d); })();
   var ctx = null;
   // Wrap HEALTH.render to see the data each time the Home cards render. extra.js loads before health.js,
   // so catch the moment health.js sets self.HEALTH.
@@ -131,7 +132,7 @@
     spEl.innerHTML = '<img src="icon.svg" alt=""><h1></h1><div class="lbl tq"></div><div class="q"></div><div class="chips"></div><div class="mx"></div><div class="bar"></div>';
     document.documentElement.appendChild(spEl);
     spEl.addEventListener('click', closeSplash);
-    spT = setTimeout(closeSplash, spFull ? 9000 : 1800);
+    spT = setTimeout(closeSplash, spFull ? 5000 : 900);
   })();
   function closeSplash() {
     if (!spEl) return; clearTimeout(spT);
@@ -166,7 +167,7 @@
       var tp = document.createElement('div'); tp.className = 'tap'; tp.textContent = st('tap'); spEl.appendChild(tp);
     }
     spEl.classList.add('on');
-    var bar = spEl.querySelector('.bar'); if (bar && !bar.style.width) { var ms = spFull ? 9000 : 1800; bar.style.transitionDuration = ms + 'ms'; requestAnimationFrame(function () { bar.style.width = '100%'; }); }
+    var bar = spEl.querySelector('.bar'); if (bar && !bar.style.width) { var ms = spFull ? 5000 : 900; bar.style.transitionDuration = ms + 'ms'; requestAnimationFrame(function () { bar.style.width = '100%'; }); }
   }
   // a brand-new user sees the welcome screens instead
   setInterval(function () { if (spEl && document.getElementById('xob')) closeSplash(); }, 300);
@@ -361,7 +362,7 @@
       add(day, 22, 0, t('nNightT'), t('nNightB'));
     }
     // extra one-off alerts from other parts of the app (e.g. fasting end, from extra3.js)
-    try { (typeof self.__xalerts === 'function' ? self.__xalerts() : []).forEach(function (a) { if (a && a.at > Date.now() + 30000) list.push(a); }); } catch (e) {}
+    try { (typeof self.__xalerts === 'function' ? self.__xalerts() : []).concat(typeof self.__tdalerts === 'function' ? self.__tdalerts() : []).forEach(function (a) { if (a && a.at > Date.now() + 30000) list.push(a); }); } catch (e) {}
     var js = JSON.stringify(list);
     if (!force && js === lastSched) return;
     lastSched = js;
