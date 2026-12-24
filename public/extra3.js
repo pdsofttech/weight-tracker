@@ -140,6 +140,7 @@
     Object.keys(CATS).forEach(function (vid) {
       var sec = $(vid); if (!sec) return;
       sec.classList.add('xcat');
+      if (vid === 'v-home' && self.TODAY) { self.TODAY.arrange(); return; }   // today.js lays out Home
       var bar = sec.querySelector(':scope>.xchips');
       if (!bar) {
         bar = document.createElement('div'); bar.className = 'xchips'; sec.insertBefore(bar, sec.firstChild);
@@ -429,7 +430,7 @@
   if (self.I18N && self.I18N.on) self.I18N.on(function () { phKey = ''; setTimeout(all, 120); });
   if (self.__xctx) later();
   setTimeout(all, 1500); setTimeout(arrange, 4000);
-  self.XTRA3 = { arrange: arrange, all: all };
+  self.XTRA3 = { arrange: arrange, all: all, done: function () { var r = dayRec(dstr(new Date())), h = ((r && r.hab) || []).slice(); habits().forEach(function (k) { if (h.indexOf(k) < 0 && auto(k)) h.push(k); }); return h.length; } };
 
   ['extra4.js', 'gym.js'].forEach(function (f) { var d = document.createElement('script'); d.src = f; d.async = true; document.head.appendChild(d); });
 })();
